@@ -24,6 +24,6 @@ tests/out/
 .env.*
 
 # Built world, reproducible with tools/build_world.gd
-world/
+/world/
 
 __pycache__/
