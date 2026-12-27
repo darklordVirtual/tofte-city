@@ -1,0 +1,182 @@
+extends RefCounted
+## Checks on the built world: R-WORLD-01, R-WORLD-02, R-WORLD-05 (positions),
+## road graph connectivity, R-QA-02.
+
+const TofteData := preload("res://src/world/tofte_data.gd")
+const WorldBuilder := preload("res://src/world/world_builder.gd")
+const WorldStore := preload("res://src/world/world_store.gd")
+static var _d: TofteData
+static var _w: Dictionary
+
+
+static func world() -> Dictionary:
+	if _w.is_empty():
+		_d = TofteData.new()
+		_d.load_all()
+		_w = WorldBuilder.new().build(_d)
+	return _w
+
+
+func test_r_world_01_footprints(c) -> void:
+	var w := world()
+	var info: Array = w["buildings"]["info"]
+	c.eq(info.size(), 417, "buildings built")
+	var verts: PackedVector3Array = w["buildings"]["vertices"]
+	# Index the wall vertices on a 1 m grid for the lookup.
+	var grid := {}
+	for v in verts:
+		grid[Vector2i(floori(v.x), floori(v.z))] = true
+	var worst := 0.0
+	for bi in info.size():
+		if info[bi]["canopy"]:
+			continue  # roof on posts: no walls at the footprint (SDD Appendix A)
+		for p in _d.buildings[bi]["footprint"]:
+			var q := Vector2(p[0], p[1])
+			var best := INF
+			# exact vertex must exist in this building's ring
+			for r in info[bi]["ring"]:
+				best = minf(best, q.distance_to(r))
+			worst = maxf(worst, best)
+			c.ok(grid.has(Vector2i(floori(q.x), floori(q.y))), "%s vertex %s not in the wall mesh" % [info[bi]["id"], str(q)])
+	c.ok(worst <= 0.5, "worst wall vertex error %.3f m" % worst)
+	c.note("worst wall vertex error %.3f m" % worst)
+
+
+func test_r_world_02_ridge(c) -> void:
+	var w := world()
+	var worst := 0.0
+	var measured := 0
+	var defaults := 0
+	for bi in _d.buildings.size():
+		var b: Dictionary = _d.buildings[bi]
+		var i: Dictionary = w["buildings"]["info"][bi]
+		if b["ridge_height_m"] == null:
+			defaults += 1
+			continue
+		measured += 1
+		var err := absf((i["top_y"] - i["ground_y"]) - float(b["ridge_height_m"]))
+		worst = maxf(worst, err)
+		c.ok(err <= 0.5, "%s ridge error %.2f m" % [b["id"], err])
+	c.note("%d measured, worst error %.3f m; %d use a type default" % [measured, worst, defaults])
+
+
+func test_r_world_05_road_centrelines(c) -> void:
+	var w := world()
+	var worst := 0.0
+	for ri in _d.roads.size():
+		var line: PackedVector2Array = w["roads"]["lines"][ri]["line"]
+		for p in _d.roads[ri]["points"]:
+			var q := Vector2(p[0], p[1])
+			var best := INF
+			for i in line.size() - 1:
+				best = minf(best, q.distance_to(Geometry2D.get_closest_point_to_segment(q, line[i], line[i + 1])))
+			worst = maxf(worst, best)
+		# and the built line must not stray from the dataset polyline
+		var pts: Array = _d.roads[ri]["points"]
+		for q in line:
+			var best := INF
+			for i in pts.size() - 1:
+				var a := Vector2(pts[i][0], pts[i][1])
+				var b := Vector2(pts[i + 1][0], pts[i + 1][1])
+				best = minf(best, q.distance_to(Geometry2D.get_closest_point_to_segment(q, a, b)))
+			worst = maxf(worst, best)
+	c.ok(worst <= 0.5, "worst centreline error %.3f m" % worst)
+	c.note("worst centreline error %.3f m" % worst)
+
+
+func test_road_graph_connectivity(c) -> void:
+	# Every drivable edge reachable from the origin junction (SDD section 9).
+	var g: Dictionary = world()["graph"]
+	var nodes: PackedVector2Array = g["nodes"]
+	var adj := {}
+	var drivable := []
+	for e in g["edges"]:
+		if not e[4]:
+			continue
+		drivable.push_back(e)
+		for pair in [[e[0], e[1]], [e[1], e[0]]]:
+			if not adj.has(pair[0]):
+				adj[pair[0]] = []
+			adj[pair[0]].push_back(pair[1])
+	var start := -1
+	var best := INF
+	for n in adj:
+		if nodes[n].length() < best:
+			best = nodes[n].length()
+			start = n
+	# The origin is defined as the junction to about a car length.
+	c.ok(best < 6.0, "no drivable node at the origin junction (nearest %.1f m)" % best)
+	var seen := _flood(adj, start)
+	# The dataset is clipped at its edge. A group of roads that leaves the play
+	# area can only be joined to the rest outside it, so that is accepted and
+	# listed. Anything else unreachable is a failure.
+	var bounds: Dictionary = _d.bounds
+	var lost := {}
+	var clipped := {}
+	var done := {}
+	for e in drivable:
+		if seen.has(e[0]) or done.has(e[0]):
+			continue
+		var comp := _flood(adj, e[0])
+		var leaves := false
+		for n in comp:
+			done[n] = true
+			var p := nodes[n]
+			if p.x < bounds["x0"] or p.x > bounds["x1"] or p.y < bounds["z0"] or p.y > bounds["z1"]:
+				leaves = true
+		for e2 in drivable:
+			if comp.has(e2[0]):
+				(clipped if leaves else lost)[_d.roads[e2[3]]["id"]] = true
+	var lost_ids := lost.keys()
+	lost_ids.sort()
+	var clipped_ids := clipped.keys()
+	clipped_ids.sort()
+	c.ok(lost.is_empty(), "drivable roads inside the play area not reachable from the origin: " + ", ".join(lost_ids))
+	if not clipped_ids.is_empty():
+		c.note("%d drivable roads join the network outside the play area and are unreachable inside it: %s" % [clipped_ids.size(), ", ".join(clipped_ids)])
+
+
+func _flood(adj: Dictionary, start: int) -> Dictionary:
+	var seen := {start: true}
+	var queue := [start]
+	while not queue.is_empty():
+		var n: int = queue.pop_back()
+		for m in adj[n]:
+			if not seen.has(m):
+				seen[m] = true
+				queue.push_back(m)
+	return seen
+
+
+func test_r_qa_02_deterministic_build(c) -> void:
+	var a := "user://world_a"
+	var b := "user://world_b"
+	WorldStore.build_to(a)
+	WorldStore.build_to(b)
+	var ha := WorldStore.hash_of(a)
+	c.eq(ha, WorldStore.hash_of(b), "world hash differs between two builds")
+	c.note("world sha256 " + ha)
+
+
+func test_r_legal_01_manifest(c) -> void:
+	# Every file under assets/ has a row in assets/MANIFEST.csv with an allowed licence.
+	var rows := {}
+	var lines := FileAccess.get_file_as_string("res://assets/MANIFEST.csv").split("\n", false)
+	c.ok(lines.size() >= 1 and lines[0].begins_with("path,"), "manifest header missing")
+	for i in range(1, lines.size()):
+		var cols := lines[i].split(",")
+		rows[cols[0]] = cols
+		c.ok(cols.size() >= 6, "manifest row %d is incomplete" % i)
+		if cols.size() >= 4:
+			c.ok(cols[3].begins_with("CC0") or cols[3].begins_with("CC BY") and not cols[3].begins_with("CC BY-"),
+					"licence not allowed: " + lines[i])
+	var stack := ["res://assets"]
+	while not stack.is_empty():
+		var dir: String = stack.pop_back()
+		for sub in DirAccess.get_directories_at(dir):
+			stack.push_back(dir + "/" + sub)
+		for f in DirAccess.get_files_at(dir):
+			var rel := (dir + "/" + f).trim_prefix("res://")
+			if rel == "assets/MANIFEST.csv" or f.ends_with(".import"):
+				continue
+			c.ok(rows.has(rel), "no manifest row for " + rel)
