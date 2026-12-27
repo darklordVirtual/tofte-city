@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Tofte: åpen verden</title>
+<meta name="claude:search" content="Et 3D-spill med åpen verden i Tofte sentrum, bygget på ekte kartdata fra OpenStreetMap og Kartverkets høydemodell. Du går, løper og kjører bil i tredjeperson, tar leveringsoppdrag mellom butikkene og unngår politiet. Varm kveldssol, fjord, radar nede til venstre og berøringskontroller på mobil. Sjanger: open world, bilspill, sandkasse.">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<style>
+:root{--ink:#f4f1ea;--dim:rgba(244,241,234,.72);--panel:rgba(12,16,22,.62);--gold:#ffd23a;--green:#58d68d;--red:#ff4d4d;--f:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0c1016;color:var(--ink);font-family:var(--f);-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hud{position:fixed;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.85);z-index:2}
+#tr{top:12px;right:14px;text-align:right}
+#money{font-size:26px;font-weight:800;color:var(--green);letter-spacing:.01em;font-variant-numeric:tabular-nums}
+#stars{font-size:22px;letter-spacing:2px;line-height:1.1}
+#stars i{font-style:normal;color:rgba(255,255,255,.22)}#stars i.on{color:var(--gold)}
+#hpw{width:124px;height:7px;background:rgba(0,0,0,.5);border-radius:4px;margin:6px 0 0 auto;overflow:hidden}
+#hp{height:100%;width:100%;background:linear-gradient(90deg,#e94f4f,#ff8a6b);border-radius:4px}
+#obj{top:12px;left:14px;max-width:min(60vw,430px);background:var(--panel);padding:9px 13px;border-radius:10px;font-size:15px;line-height:1.35;border-left:3px solid var(--gold);display:none}
+#obj b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+#obj em{font-style:normal;font-weight:700;color:#fff}#timer{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:700;margin-left:4px}
+#radarWrap{position:fixed;left:14px;bottom:14px;width:158px;height:158px;border-radius:50%;border:3px solid rgba(8,10,14,.85);box-shadow:0 0 0 1px rgba(255,255,255,.18),0 6px 18px rgba(0,0,0,.45);overflow:hidden;z-index:2;cursor:pointer}
+#radar{width:100%;height:100%;display:block}
+#br{right:16px;bottom:14px;text-align:right}
+#street{font-size:22px;font-weight:700;font-style:italic}
+#veh{font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
+#hint{left:50%;bottom:76px;transform:translateX(-50%);font-size:15px;font-weight:600;white-space:nowrap}
+#toast{left:50%;top:22%;transform:translate(-50%,-8px);font-size:20px;font-weight:700;opacity:0;transition:opacity .3s,transform .3s;text-align:center;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.big{font-size:30px;color:var(--gold);letter-spacing:.02em}
+#fade{position:fixed;inset:0;background:rgba(6,8,12,.9);z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;opacity:0;pointer-events:none;transition:opacity .9s}
+#fade.show{opacity:1}#fade b{font-size:44px;letter-spacing:.12em;font-weight:800}#fade span{color:var(--dim);font-size:16px}
+.btn{position:fixed;z-index:3;display:none;width:74px;height:74px;border-radius:50%;border:2px solid rgba(255,255,255,.42);background:rgba(12,16,22,.42);color:#fff;font:700 15px var(--f);align-items:center;justify-content:center;touch-action:none}
+.btn.down{background:rgba(255,255,255,.3)}.btn.hot{border-color:var(--gold);color:var(--gold)}
+body.touch .btn.foot,body.touch.incar .btn.car{display:flex}
+#bAct{right:18px;bottom:186px}#bJump{right:112px;bottom:122px}#bGas{right:18px;bottom:88px;width:82px;height:82px}#bRev{right:118px;bottom:44px;width:62px;height:62px}
+body:not(.playing) .hud,body:not(.playing) #radarWrap,body:not(.playing) .btn,body:not(.playing) #bMute{display:none!important}
+body.touch #radarWrap{left:10px;top:10px;bottom:auto;width:108px;height:108px}
+body.touch #br{bottom:auto;top:86px;right:12px}body.touch #street{font-size:18px}
+body.touch #obj{top:128px;left:10px;right:10px;max-width:none;font-size:14px}
+body.touch #hint{bottom:auto;top:calc(34% + 34px)}body.touch #toast{top:34%;font-size:17px}body.touch #toast.big{font-size:22px}
+body.touch #bMute{top:10px;left:128px;right:auto}
+@media (orientation:landscape){body.touch #obj{top:10px;left:128px;right:auto;max-width:42vw}body.touch #bMute{top:auto;bottom:10px;left:10px}}
+#stick{position:fixed;z-index:3;display:none;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(12,16,22,.25);pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.55);transform:translate(-50%,-50%)}
+#bMute{position:fixed;z-index:3;right:14px;top:104px;pointer-events:auto;background:var(--panel);color:var(--dim);border:0;border-radius:8px;padding:5px 9px;font:600 12px var(--f)}
+#bigmap{position:fixed;inset:0;z-index:6;background:rgba(6,9,13,.93);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#bigmap.show{display:flex}#bigmap p{margin:0;color:var(--dim);font-size:13px;text-align:center;padding:0 12px}#bigc{border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#intro{position:fixed;inset:0;z-index:8;display:flex;align-items:flex-end;justify-content:flex-start;padding:clamp(18px,5vw,56px);background:linear-gradient(200deg,rgba(8,10,16,0) 30%,rgba(8,10,16,.82) 78%);transition:opacity .6s}
+#intro.hide{opacity:0;pointer-events:none}
+#card{max-width:520px}
+#card h1{margin:0;font-size:clamp(64px,17vw,148px);line-height:.86;font-weight:800;letter-spacing:-.03em;font-style:italic;text-shadow:0 4px 30px rgba(0,0,0,.5)}
+#card h1 small{display:block;font-size:max(11px,.13em);letter-spacing:.26em;white-space:nowrap;font-style:normal;font-weight:700;color:var(--gold);margin-bottom:.9em;text-transform:uppercase}
+#card p{margin:16px 0 0;color:var(--dim);font-size:15px;line-height:1.5;max-width:44ch}
+#keys{margin:14px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px;color:var(--dim)}
+#keys b{color:var(--ink);font-weight:700}
+#start{display:none;margin-top:20px;padding:14px 34px;border:0;border-radius:999px;background:var(--gold);color:#17130a;font:800 17px var(--f);letter-spacing:.04em;cursor:pointer}
+#start:active{transform:scale(.97)}#load{margin-top:20px;color:var(--gold);font-weight:700}
+#credit{margin-top:14px!important;font-size:11.5px!important;opacity:.75}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="obj" class="hud"></div>
+<div id="tr" class="hud"><div id="money">kr 0</div><div id="stars"></div><div id="hpw"><div id="hp"></div></div></div>
+<button id="bMute">Lyd på</button>
+<div id="radarWrap" title="Åpne kartet"><canvas id="radar" width="316" height="316"></canvas></div>
+<div id="br" class="hud"><div id="street">Tofte</div><div id="veh"></div></div>
+<div id="hint" class="hud"></div>
+<div id="toast" class="hud"></div>
+
+<div id="stick"><div id="knob"></div></div>
+<button id="bAct" class="btn foot car">Bil</button>
+<button id="bJump" class="btn foot car">Hopp</button>
+<button id="bGas" class="btn car">Gass</button>
+<button id="bRev" class="btn car">Rygg</button>
+
+<div id="fade"><b></b><span></span></div>
+<div id="bigmap"><canvas id="bigc"></canvas><p>Tofte sentrum. Trykk hvor som helst for å lukke kartet.</p></div>
+
+<div id="intro"><div id="card">
+  <h1><small>Hurumlandet · åpen verden</small>Tofte</h1>
+  <p>Hele sentrum, fra Apotekerstranda til saltkraftverket, bygget på ekte kartdata. Finn en bil, ta oppdrag mellom butikkene, og hold deg unna politiet.</p>
+  <div id="keys">
+    <b>WASD / piler</b><span>gå og kjør (mobil: styrespak til venstre)</span>
+    <b>Dra</b><span>se deg rundt</span>
+    <b>F</b><span>inn og ut av bil (mobil: Bil-knappen)</span>
+    <b>Shift · Mellomrom</b><span>løp · hopp, håndbrekk i bil</span>
+    <b>M</b><span>kart (eller trykk på radaren)</span>
+  </div>
+  <div id="load">Bygger Tofte …</div>
+  <button id="start">Start</button>
+  <p id="credit">Kartdata © OpenStreetMap-bidragsytere (ODbL). Høydedata © Kartverket. Trær, farger og takformer er generert.</p>
+</div></div>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>
