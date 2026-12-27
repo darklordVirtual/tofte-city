@@ -2,15 +2,39 @@
 
 An open-world game set in the real centre of Tofte (Asker, Norway), built from open map and elevation data.
 
-**Status:** Stage 0 of [SDD-TOFTE-001](SDD-TOFTE-001.md): documents only. The Godot
-game has no code yet. See [docs/stage-0-report.md](docs/stage-0-report.md).
+**Status:** Stage 1 of [SDD-TOFTE-001](SDD-TOFTE-001.md): a playable blockout in Godot.
+The real street layout, terrain and building heights, with placeholder boxes for
+buildings, cars and the player. See [docs/stage-1-report.md](docs/stage-1-report.md).
+
+## Run the game
+
+```
+brew install --cask godot      # Godot 4.8-stable
+godot --path .
+```
+
+WASD to walk or drive, mouse to look, Shift to run, Space to jump (handbrake in a car),
+F to get in or out of a car, R to put the car back on the road, Tab for the fly camera,
+Esc to release the mouse.
+
+## Tests
+
+```
+python3 -m unittest discover -s tests -p 'test_*.py'
+godot --headless --path . --import
+godot --headless --path . -s tests/run_tests.gd
+godot --headless --path . -s tests/smoke_run.gd
+```
 
 ## Contents
 
 - `SDD-TOFTE-001.md`: the specification for the Godot game.
 - `docs/`: stage reports, hardware record, engine verification, asset survey, data
   sources, risks, test plan and decisions.
-- `tests/poses.json`: the 10 fixed camera poses used for golden screenshots.
+- `data/tofte.json`: the layout dataset, rebuilt by `tools/rebuild_dataset.py`.
+  `data/height_2m.bin`: terrain heights from Kartverket DTM1.
+- `src/`, `project.godot`: the Godot game. `tools/`: dataset and world build.
+- `tests/`: automated tests and `poses.json`, the 10 fixed camera poses.
 
 - `reference/browser-prototype/`: a playable three.js prototype. Walk, drive, traffic, pedestrians, police and delivery jobs on the real street layout and terrain. It is the reference implementation for the data handling and the gameplay loop. Its graphics are stylised, not the final target.
 
@@ -18,10 +42,6 @@ game has no code yet. See [docs/stage-0-report.md](docs/stage-0-report.md).
 
 Godot **4.8-stable** (`4.8.stable.official.6b1d9928d`), pinned in `.godot-version`.
 Forward+ renderer on the Metal driver, macOS on Apple Silicon, GDScript only.
-
-```
-brew install --cask godot
-```
 
 ## Run the prototype
 

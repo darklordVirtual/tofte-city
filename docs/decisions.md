@@ -104,3 +104,73 @@ uncompressed output is checked in Stage 2.
 A list of further sources was checked, see `docs/data-sources.md`. None is adopted
 yet. Several are outside SDD 5.1 and adopting them changes a requirement, which is
 the owner's decision.
+
+## D-011 Dataset rebuilt on the owner's instruction (2026-12-27)
+
+The owner asked for `data/tofte.json` to be rebuilt from `data.js` and Kartverket
+(fallback in D-003). `tools/rebuild_dataset.py` does it, deterministically.
+
+Checked before trusting it:
+
+- **Alignment.** The local frame is a tangent plane at the origin
+  (`tools/geo.py`). The prototype's 20 m terrain grid was compared with the new 1 m
+  DTM at its 1195 land nodes while shifting the DTM by up to 6 m in each direction.
+  The error is smallest at zero shift, 0.15 m RMS (the grid is stored in 0.25 m
+  steps), and already 0.29 to 0.39 m at a 1 m shift. So the frame matches the
+  original to well under a metre.
+- **Counts against SDD 4.1.** Identical for everything decoded from `data.js`: 417
+  buildings with the same split by type, 173 rectangles, 199 roads with the same
+  split by class, 13.18 km, 14 names, 6 coastline chains, 21 areas, 8 bus stops,
+  6 crossings, 12 POIs, 46 x 38 terrain from -6 m to 132.75 m, 1748 land cover cells.
+
+Differences from the original, which the SDD says to report:
+
+| Item | SDD 4.1 | Rebuilt | Why |
+|---|---|---|---|
+| Measured ridge heights | 379 | 393 | Re-measured. Ridge is the 95th percentile of DOM1 minus DTM1 over 1 m samples inside the footprint, null below 2.2 m. The original method is not known. 24 buildings use a type default instead of 38. |
+| Canopy points | 1048 | 2243 | Re-measured. Highest DOM1 minus DTM1 sample in each 6 m cell of the play area, kept if at least 4 m, not sea, and not within 1.5 m of a building's bounding box. The original thresholds are not known, and it probably left out the forest: 1209 of the new points are in forest cells. |
+| Coordinates | full precision | 0.5 m steps (0.25 m and whole degrees for rectangles) | `data.js` is quantised. R-WORLD-01 is therefore measured against the rebuilt dataset, not against OSM. A fresh Overpass fetch would remove this. |
+| Area kinds | named | inferred | `data.js` stores one letter per kind. The mapping to names comes from the prototype's map colours and the counts, see `tools/prototype_data.py`. `bare_rock`, `playground` and `industrial_landuse` are the uncertain ones. |
+| POI kinds, road `ref` | given | generated | `kind` is assigned by hand per POI; `ref` is "Fv281" on the three primary roads. |
+
+R-WORLD-06 names 1048 canopy points. With the rebuilt set the same 95 % rule applies
+to 2243 points. If the original file turns up, drop it in and rerun the tests.
+
+## D-012 A 2 m height grid and playable placeholders brought forward (2026-12-27)
+
+The owner asked for a runnable game as fast as possible. Stage 1 therefore contains
+more than the SDD's blockout and fly camera:
+
+- **Terrain from DTM1 at 2 m** (`data/height_2m.bin`, 451 x 371, 669 kB, CC BY 4.0),
+  fetched in bulk over WCS (D-009). This is Stage 2 material, brought forward because
+  buildings and roads sit wrong on the 20 m grid. Sea cells take their depth from the
+  20 m grid. R-WORLD-03 and 04 are not claimed yet.
+- **A player on foot and five drivable cars**, as capsule and boxes. This is Stage 5
+  material in placeholder form. R-VEH and R-CHAR are not claimed.
+- **Third-person camera, Norwegian HUD with street name and speed.**
+
+The raw 1 m tiles (16 MB) stay in `data/cache/`, which is not committed.
+
+## D-013 Physics engine and vehicle orientation, observed (2026-12-27)
+
+`VehicleBody3D` works on Jolt in 4.8: in the headless smoke test the car rests on
+its suspension and reaches 66 km/h in 4 s. Positive `engine_force` drives towards
+local +Z, so the car model faces +Z. `HeightMapShape3D` for the terrain, scaled to
+2 m cells, collides correctly on Jolt (player and car rest on the visible surface).
+This settles the open point in `docs/engine.md` for the blockout; Stage 5 still
+compares tyre behaviour properly.
+
+## D-014 The world is built at first start if `world/` is missing (2026-12-27)
+
+`world/` (about 14 MB) is not committed. `tools/build_world.gd` builds it headless in
+about 0.3 s, and the game builds it on first start if it is absent. Layers are stored
+as Godot binary variants, one file each, and the SHA-256 over them is stable between
+runs (R-QA-02).
+
+## D-015 Nine drivable roads are cut off by the dataset edge (2026-12-27)
+
+`r008` (the north end of Klokkeveien), `r129`, `r130`, `r133`, `r134` in the north and
+`r027`, `r028`, `r030`, `r031` at the industrial site in the east connect to the rest
+of the network only outside the dataset. They cannot be reached by road inside the
+play area. The connectivity test accepts a disconnected group only if it leaves the
+play area, and lists it. Traffic and missions must not route to them.

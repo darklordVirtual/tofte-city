@@ -1,0 +1,89 @@
+# Stage 1 report
+
+Date 2026-12-27. Stage 1 plus the parts the owner asked to have early: a runnable,
+drivable game on the real layout. It is a blockout. Nothing in it is a final asset.
+
+## Run it
+
+```
+godot --path .
+```
+
+WASD to walk or drive, mouse to look, Shift to run, Space to jump (handbrake in a
+car), F to get in or out of a car, R to put the car back on the road, Tab for the
+fly camera, Esc to release the mouse.
+
+## What exists
+
+- `data/tofte.json`, rebuilt from the prototype and Kartverket (D-011), and a 2 m
+  height grid from DTM1.
+- A deterministic world build (`tools/build_world.gd`) into `world/`: terrain, 417
+  buildings as prisms at measured ridge height, 199 roads and paths as strips,
+  piers and breakwater, the road graph.
+- The game: terrain and building collision, a player on foot who can swim, five
+  drivable cars with suspension and a scripted gearbox, third-person camera with
+  collision, fly camera, POI labels, street name and speed on a Norwegian HUD. A car
+  driven into the fjord is lost and the player is put in the water (first cut of
+  R-GAME-03).
+- Tests and CI.
+
+## Measured against the exit criteria
+
+| Requirement | Result | Evidence |
+|---|---|---|
+| R-WORLD-01 footprints | **Met.** 417 present, worst wall vertex error 0.000 m | `test_r_world_01_footprints`. Measured against the rebuilt dataset, which is itself quantised to 0.5 m (D-011). |
+| R-WORLD-02 ridge height | **Met** for the 393 measured buildings, worst error 0.000 m. 24 use a type default. | `test_r_world_02_ridge`. A flat top at ridge height, not a roof. |
+| R-WORLD-05 positions | **Met.** Worst centreline error 0.000 m. | `test_r_world_05_road_centrelines`. The "no terrain poking through, no gap" half is Stage 3 and is **not** met, see defects. |
+| R-QA-01 | **Met locally**: import, build, tests and smoke run exit 0. The GitHub workflow is added in this PR; its first run is the check. | `.github/workflows/ci.yml` |
+| R-QA-02 | **Met.** Two builds give the same SHA-256. | `test_r_qa_02_deterministic_build` |
+| R-LEGAL-01 | Met trivially: no assets, empty manifest. | `test_r_legal_01_manifest` |
+| Dataset invariants | Met, except the two re-measured counts (393 for 379, 2243 for 1048), reported in D-011. | `test_dataset.gd` |
+| Coordinate round trip | Met, under 1 cm. | `tests/test_geo.py` |
+| Road graph connectivity | Met inside the play area. 9 roads are cut off by the dataset edge (D-015). | `test_road_graph_connectivity` |
+
+18 tests: 13 in Godot, 5 in Python, all passing. The headless smoke run checks that
+the player and a car rest on the terrain and that the car drives 44 m in 4 s.
+
+Not measured: performance. A windowed run held 60 fps (the display's refresh rate)
+at the start position, which only says the blockout is light.
+
+## Screenshots
+
+The 10 poses in `tests/poses.json`, captured on the target Mac at 1440 x 900.
+All poses now have fixed coordinates.
+
+| | |
+|---|---|
+| ![1](stage-1/pose_01_aerial_reference.png) 1 aerial | ![2](stage-1/pose_02_origin_junction.png) 2 origin junction |
+| ![3](stage-1/pose_03_vestre_strandvei_beach.png) 3 Vestre Strandvei | ![4](stage-1/pose_04_ostre_strandvei_shops.png) 4 Østre Strandvei |
+| ![5](stage-1/pose_05_skoledalen_crest.png) 5 Skoledalen | ![6](stage-1/pose_06_tofte_skole.png) 6 Tofte skole |
+| ![7](stage-1/pose_07_ringveien_gardens.png) 7 Ringveien | ![8](stage-1/pose_08_apotekerstranda_shore.png) 8 Apotekerstranda |
+| ![9](stage-1/pose_09_pier.png) 9 pier | ![10](stage-1/pose_10_west_hill_path.png) 10 west hill |
+
+What they show, plainly: the layout, the heights and the shoreline are recognisably
+Tofte from the air. At street level it is boxes on green ground. Nothing here meets
+the realism goal, and it is not meant to yet.
+
+Pose 1 has not been compared with the reference photo. The photo is still not on the
+Mac.
+
+## Known defects
+
+| # | Defect | Fix in |
+|---|---|---|
+| 1 | Roads are flat strips laid over the terrain. At junctions strips overlap at different heights, and on side slopes one edge floats. Terrain is not smoothed under roads. | Stage 3 |
+| 2 | The terrain is 2 m, not 1 m, and is not checked against DTM1 or the OSM coastline. | Stage 2 |
+| 3 | Buildings are flat-topped prisms in generated colours. No roofs, windows or doors. | Stage 4 |
+| 4 | The sea is a flat tinted plane. | Stage 2 |
+| 5 | Player and cars are a capsule and boxes with no animation. Car handling is a first guess. No engine sound. | Stage 5 |
+| 6 | No trees. The canopy points are in the dataset but not used. | Stage 4 |
+| 7 | No traffic, pedestrians, police, missions, map or save. | Stages 6 and 7 |
+| 8 | Pose 8 is resolved on a coarse search and may not stand exactly at the waterline. | Stage 2 |
+| 9 | The CI container tag `barichello/godot-ci:4.8` is taken from the project's release list and has not run before this PR. | this PR's first run |
+
+## Next
+
+Stage 2 as in the SDD: 1 m terrain with a check against DTM1 (R-WORLD-03), shoreline
+against the OSM coast (R-WORLD-04), sea shader, sky and sun, base ground materials,
+and the three-way GI measurement on this Mac. The Stage 0 questions (asset policy,
+Blender, cars) still need answers before Stage 4 and 5.
