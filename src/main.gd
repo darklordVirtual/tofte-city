@@ -19,6 +19,15 @@ const CAR_SPOTS := [
 	[100.0, -20.0, Color(0.12, 0.12, 0.13)],
 ]
 
+## CC0 sky photograph (Poly Haven). The sun in it is at this azimuth
+## (clockwise from -Z, as Godot shows the panorama) and elevation; measured
+## from the brightest pixel and checked by looking for it in the rendered sky.
+const SKY_HDR := "res://assets/sky/kloofendal_48d_partly_cloudy_puresky_2k.hdr"
+const SKY_SUN_AZIMUTH_DEG := 214.2
+const SKY_SUN_ELEVATION_DEG := 47.9
+const SUN_AZIMUTH_DEG := 225.0  # GENERATED time of day: clockwise from north
+
+var sun_dir := Vector3.UP
 var world: Node3D
 var player: CharacterBody3D
 var cars: Array = []
@@ -82,8 +91,12 @@ func _nearest_road_point(p: Vector2) -> Vector2:
 func _add_sky() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
-	# Mid-afternoon in summer at 59.5 N: sun in the south-west, about 42 degrees up.
-	sun.rotation_degrees = Vector3(-42.0, -140.0, 0.0)
+	# Afternoon sun in the south-west. The elevation is that of the sun in
+	# the sky photograph, which is turned so its sun sits at SUN_AZIMUTH.
+	var az := deg_to_rad(SUN_AZIMUTH_DEG)
+	var el := deg_to_rad(SKY_SUN_ELEVATION_DEG)
+	sun_dir = Vector3(sin(az) * cos(el), sin(el), -cos(az) * cos(el))
+	sun.basis = Basis.looking_at(-sun_dir)
 	sun.light_energy = 1.1
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
@@ -91,13 +104,20 @@ func _add_sky() -> void:
 	add_child(sun)
 	var env := Environment.new()
 	var sky := Sky.new()
-	var sm := ProceduralSkyMaterial.new()
-	sm.sun_angle_max = 2.0
-	sm.sky_top_color = Color(0.20, 0.40, 0.72)
-	sm.sky_horizon_color = Color(0.66, 0.76, 0.86)
-	sm.ground_horizon_color = Color(0.66, 0.76, 0.86)
-	sm.ground_bottom_color = Color(0.25, 0.32, 0.36)
-	sky.sky_material = sm
+	if ResourceLoader.exists(SKY_HDR):
+		var pm := PanoramaSkyMaterial.new()
+		pm.panorama = load(SKY_HDR)
+		pm.energy_multiplier = 0.55
+		sky.sky_material = pm
+		env.sky_rotation = Vector3(0.0, deg_to_rad(SKY_SUN_AZIMUTH_DEG - SUN_AZIMUTH_DEG), 0.0)
+	else:
+		var sm := ProceduralSkyMaterial.new()
+		sm.sun_angle_max = 2.0
+		sm.sky_top_color = Color(0.20, 0.40, 0.72)
+		sm.sky_horizon_color = Color(0.66, 0.76, 0.86)
+		sm.ground_horizon_color = Color(0.66, 0.76, 0.86)
+		sm.ground_bottom_color = Color(0.25, 0.32, 0.36)
+		sky.sky_material = sm
 	env.sky = sky
 	env.background_mode = Environment.BG_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY

@@ -234,3 +234,77 @@ What this says about the plan:
   or probe-based route.
 - Retina rendering is off (`allow_hidpi=false`); the game renders at the logical
   1440 x 900 that R-PERF-02 names.
+
+## D-018 Owner decisions on Blender, assets and aerial imagery (2026-12-27)
+
+The owner said the graphics still do not resemble the real place, and answered three
+open questions from the Stage 0 report in the session:
+
+- **Blender: approved.** Installed with `brew install --cask blender`. Used headless
+  for asset processing only (`tools/bake_tree_impostors.py`).
+- **Assets: a private local layer is allowed** in addition to CC0 and CC BY. Private
+  assets (for example Megascans from Fab, bought car models) stay on the owner's Mac
+  and out of the public repository; the repository must still build and run with
+  CC0 and CC BY assets alone. Nothing from a private layer is in use yet. This
+  changes SDD R-LEGAL in practice and should be written into the SDD by the owner.
+- **Aerial imagery: check the terms first.** Checked, and the answer is no for now:
+  - Every Norge i bilder WMS and WMTS record in Geonorge is marked "Norge digitalt
+    begrenset", not open data, licence "Norge digitalt-lisens". Not NLOD, not CC BY.
+  - Kartverket's terms of use (kartverket.no/api-og-data/vilkar-for-bruk) say all
+    aerial photos on norgeskart.no and norgeibilder.no are licensed products, and
+    that Geovekst data in the map services may not be copied or otherwise used
+    without special permission from the rights holders (post@kartverket.no).
+  - The services refuse requests without a token.
+  - Tofte is covered at 0.10 m (Asker - Bærum 2026, photographed 2026-04-21), so
+    the imagery exists; only the permission is missing.
+  - No imagery was downloaded. Using it as a ground texture needs written
+    permission from Kartverket/Geovekst, which only the owner can ask for.
+- The 200 MB single-download limit still applies. The mature Poly Haven pine and fir
+  (627 MB and 275 MB) were not fetched for that reason.
+
+## D-019 Second visual pass: houses, ground, gardens, sky (2026-12-27)
+
+The owner picked houses, ground and trees/gardens as what looked most wrong.
+
+- **Houses.** Roofs overhang the walls (0.5 m, outbuildings 0.3 m) with soffit and
+  white fascia and bargeboards; the ridge is still at the measured height and the
+  walls stop 0.16 m under the roof covering. Timber houses have corner boards,
+  windows with frame, glazing bars and sill, a door with steps and a small canopy,
+  and a chimney. Flat-roofed buildings have a parapet with metal capping. Shops
+  have a glazed front with a plain sign board (no brands). Rendered walls, steel
+  cladding and concrete foundations use three more ambientCG sets. All of this is
+  GENERATED (SDD 4.2): the dataset knows footprint and ridge height, nothing else.
+- **Ground.** Sand only inside the mapped beach areas and on the seabed; the rest
+  of the shore below about 2.4 m is bare rock, tinted towards the pink-red of the
+  local granite. Where the shore really is rock and where it is lawn or quay is
+  not in the dataset, so this is a GENERATED rule. Grass is less saturated.
+- **Gardens.** A new world layer, `gardens`: hedges and board fences along the road
+  in front of houses, with gaps at junctions and at the way in. The dataset has no
+  property boundaries; which house has a hedge, a fence or nothing is invented.
+  The hedge material is a moss scan standing in for a hedge scan.
+- **Sky.** A CC0 sky photograph from Poly Haven replaces the procedural gradient.
+  It is turned so that its sun matches the directional light.
+- **Sun direction was wrong.** The light's yaw put the sun in the north-west, which
+  cannot happen at 59.5 N in the afternoon. It is now built from an azimuth
+  (225 degrees, south-west) and the elevation of the sun in the sky photograph
+  (47.9 degrees).
+
+## D-020 Trees are baked impostors of scanned Poly Haven trees (2026-12-27)
+
+- `tools/fetch_trees.py` fetches four CC0 glTF trees into `data/cache/trees/`
+  (257 MB together, each under 200 MB, not in git). `tools/bake_tree_impostors.py`
+  renders each in headless Blender (three side views and a top view, albedo with
+  alpha and a normal map) into `assets/trees/` (17 MB, in git, in the manifest).
+- In the game a tree is a cross of three cards with that texture
+  (`src/shaders/tree_impostor.gdshader`), scaled to the measured canopy height.
+- What is wrong with them, seen in our own screenshots:
+  - The "pine" is a 1.3 m sapling scaled up to 10 to 20 m. It is bushy to the
+    ground and has no bare red trunk, so it is not a mature Scots pine. The mature
+    scans are 627 MB and 275 MB and need the owner's go-ahead (200 MB rule).
+  - The broadleaf scans are South African trees, not birch or maple.
+  - Up close the cards are visibly flat and the leaves pixelate. Trees cast
+    shadows but do not receive them.
+- Performance: 60 fps (display limit) at the start position with houses, gardens,
+  sky and trees of this pass. A lower figure (36) measured during the work was
+  taken while a second copy of the game was running and is not valid. Still one
+  camera position only, not an R-PERF result.

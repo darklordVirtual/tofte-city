@@ -93,3 +93,21 @@ Stage 2 as in the SDD: 1 m terrain with a check against DTM1 (R-WORLD-03), shore
 against the OSM coast (R-WORLD-04), sea shader, sky and sun, base ground materials,
 and the three-way GI measurement on this Mac. The Stage 0 questions (asset policy,
 Blender, cars) still need answers before Stage 4 and 5.
+
+## Second visual pass (2026-12-27)
+
+After the owner said the graphics still did not resemble the real place. See
+decisions D-018 to D-020. Screenshots in `docs/stage-1/` are from this pass.
+
+- Done: roof overhang, fascia, corner boards, chimneys, better windows and doors,
+  shop fronts, parapets; bare rock along the shore with a pink tint; hedges and
+  fences along roads; photographed sky; sun moved to the south-west; trees baked
+  from scanned models.
+- Tests: 13 of 13 in Godot, 5 of 5 in Python, smoke run passed. 60 fps at the start
+  position (one position only).
+- Still wrong, by our own screenshots: it still looks like a game, not like Tofte.
+  The ground has no aerial imagery (not permitted, D-018). Houses are generated from
+  footprint and ridge height, so no individual house looks like its real self.
+  Pines are scaled-up saplings. Hedges are plain boxes with a moss texture, and
+  short pieces stand alone. Cars and the player are still simple generated shapes.
+  No kerbs, pavements, signs or street lights.

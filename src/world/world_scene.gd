@@ -7,7 +7,11 @@ const TofteData := preload("res://src/world/tofte_data.gd")
 const TreeMesh := preload("res://src/world/tree_mesh.gd")
 const WORLD_DIR := "res://world"
 const TEX := "res://assets/textures/%s/%s.jpg"
-const TREE_VARIANTS := 4
+## Scanned trees (Poly Haven, CC0) and their share per dataset tree class.
+const TREE_SPECIES := {
+	"broadleaf": [["tree_small_02", 0.55], ["island_tree_02", 0.45]],
+	"pine": [["pine_sapling_small", 0.7], ["fir_sapling_medium", 0.3]],
+}
 const TREE_CELL := 120.0
 
 var data: TofteData
@@ -34,6 +38,8 @@ func _ready() -> void:
 		"timber": _pbr("Planks010", true, Color(1.45, 1.45, 1.42)), "brick": _pbr("Bricks020", true), "plain": _flat(0.85),
 		"glass": glass, "roof_red": _pbr("RoofingTiles012A", true), "roof_dark": _pbr("RoofingTiles013A", true),
 		"roof_flat": _pbr("Gravel022", true, Color(0.55, 0.55, 0.56)),
+		"plaster": _pbr("Plaster001", true), "steel": _pbr("CorrugatedSteel005", true),
+		"concrete": _pbr("Concrete034", true),
 	})
 	_add_collision("BuildingsBody", world["buildings"]["collision"])
 	var marking := _flat(0.6)
@@ -45,6 +51,10 @@ func _ready() -> void:
 		"wood": _pbr("Planks010", true, Color(0.75, 0.62, 0.48)), "rock": _pbr("Rock020", true),
 	})
 	_add_collision("StructuresBody", world["structures"]["collision"])
+	_add_surfaces("Gardens", world["gardens"]["surfaces"], {
+		"hedge": _pbr("Moss002", true, Color(0.80, 1.00, 0.62)), "fence": _pbr("Planks010", true, Color(1.4, 1.4, 1.38)),
+	})
+	_add_collision("GardensBody", world["gardens"]["collision"])
 	_add_trees()
 	_add_water()
 	_add_poi_labels()
@@ -195,31 +205,29 @@ func _add_terrain() -> void:
 
 
 func _add_trees() -> void:
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.vertex_color_is_srgb = true
-	mat.roughness = 0.95
-	mat.normal_enabled = true
-	mat.normal_texture = _noise(0.05, true, 3)
-	mat.uv1_triplanar = true
-	mat.uv1_scale = Vector3(6, 6, 6)
-	mat.backlight_enabled = true
-	mat.backlight = Color(0.10, 0.16, 0.05)
 	var root := Node3D.new()
 	root.name = "Trees"
 	add_child(root)
 	for kind in ["broadleaf", "pine"]:
 		var recs: PackedFloat32Array = world["trees"][kind]
+		var species: Array = TREE_SPECIES[kind]
 		var meshes := []
-		for v in TREE_VARIANTS:
-			var m: ArrayMesh = TreeMesh.broadleaf(v) if kind == "broadleaf" else TreeMesh.pine(v)
-			m.surface_set_material(0, mat)
-			meshes.push_back(m)
+		var fit := []  # a very wide scan is scaled down so its crown stays plausible
+		for sp in species:
+			meshes.push_back(TreeMesh.impostor(sp[0]))
+			var inf := TreeMesh.info(sp[0])
+			fit.push_back(minf(1.0, 1.25 * float(inf["height_m"]) / float(inf["width_m"])))
 		# One MultiMesh per 120 m cell and variant: a MultiMesh is culled as a
 		# whole, so cells let the engine skip what is off screen or far away.
 		var cells := {}
 		for i in recs.size() / 6:
-			var key := Vector3i(floori(recs[i * 6] / TREE_CELL), floori(recs[i * 6 + 2] / TREE_CELL), i % TREE_VARIANTS)
+			# GENERATED species choice, stable per tree.
+			var pick := fposmod(recs[i * 6 + 5] * 7.31 + recs[i * 6 + 4], 1.0)
+			var sp_i := 0
+			while sp_i < species.size() - 1 and pick > float(species[sp_i][1]):
+				pick -= float(species[sp_i][1])
+				sp_i += 1
+			var key := Vector3i(floori(recs[i * 6] / TREE_CELL), floori(recs[i * 6 + 2] / TREE_CELL), sp_i)
 			if not cells.has(key):
 				cells[key] = []
 			cells[key].push_back(i)
@@ -233,12 +241,12 @@ func _add_trees() -> void:
 			mm.instance_count = list.size()
 			for k in list.size():
 				var o: int = list[k] * 6
-				var h := recs[o + 3]
-				var width := h * (0.85 + 0.3 * recs[o + 5])
+				var h := recs[o + 3] * float(fit[key.z])
+				var width := h * (0.9 + 0.25 * recs[o + 5])
 				var basis := Basis(Vector3.UP, recs[o + 4]).scaled(Vector3(width, h, width))
 				mm.set_instance_transform(k, Transform3D(basis, Vector3(recs[o], recs[o + 1], recs[o + 2]) - origin))
-				var tint := 0.82 + 0.36 * recs[o + 5]
-				mm.set_instance_color(k, Color(tint, tint * (0.95 + 0.1 * recs[o + 5]), tint * 0.9))
+				var tint := 0.88 + 0.24 * recs[o + 5]
+				mm.set_instance_color(k, Color(tint, tint * (0.97 + 0.06 * recs[o + 5]), tint * 0.94))
 			var mmi := MultiMeshInstance3D.new()
 			mmi.multimesh = mm
 			mmi.position = origin

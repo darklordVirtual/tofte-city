@@ -1,0 +1,52 @@
+{
+ "id": "pine_sapling_small",
+ "source": "https://polyhaven.com/a/pine_sapling_small",
+ "licence": "CC0 1.0",
+ "source_polygons": 142506,
+ "height_m": 1.299,
+ "width_m": 0.9218,
+ "sides": [
+  {
+   "azimuth_deg": 0.0,
+   "uv": [
+    0.0,
+    0.0,
+    0.25,
+    1.0
+   ],
+   "width_m": 0.9494814604520798,
+   "height_m": 1.8989629209041596
+  },
+  {
+   "azimuth_deg": 60.0,
+   "uv": [
+    0.25,
+    0.0,
+    0.5,
+    1.0
+   ],
+   "width_m": 0.9494814604520798,
+   "height_m": 1.8989629209041596
+  },
+  {
+   "azimuth_deg": 120.0,
+   "uv": [
+    0.5,
+    0.0,
+    0.75,
+    1.0
+   ],
+   "width_m": 0.9494814604520798,
+   "height_m": 1.8989629209041596
+  }
+ ],
+ "top": {
+  "uv": [
+   0.75,
+   0.0,
+   1.0,
+   0.5
+  ],
+  "size_m": 0.9494814604520798
+ }
+}

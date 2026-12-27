@@ -22,18 +22,21 @@ of how to work, plus things learned along the way.
 
 ## Ask the owner before
 
-- Installing software (Godot 4.8 is approved and installed; Blender is not yet approved).
+- Installing software (Godot 4.8 and Blender are approved and installed).
 - Any single download over 200 MB, or a total asset footprint over 3 GB.
 - Adding a dependency (including Godot addons and test frameworks).
 - Changing a requirement in the SDD.
-- Downloading or using any orthophoto or other aerial imagery.
+- Downloading or using any orthophoto or other aerial imagery. Norge i bilder is
+  licensed, not open (D-018): do not fetch it without the owner's written permission
+  from Kartverket.
 
 ## Never commit
 
 - `reference/tofte-flyfoto.jpg` or any other imagery of unknown licence.
 - Orthophotos, elevation tiles over 50 MB, secrets.
 - Assets that are not CC0 or CC BY, or any file under `assets/` without a row in
-  `assets/MANIFEST.csv`.
+  `assets/MANIFEST.csv`. The owner allows a private asset layer on their own Mac
+  (decision D-018); it never goes into git, and the repo must run without it.
 - Brand logos, content from other games, depictions of real persons.
 
 ## Engine

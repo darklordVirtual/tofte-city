@@ -39,6 +39,8 @@ const BREAKWATER_Y := 1.7
 const WALL_UV := 0.75     # texture repeats per metre
 const ROOF_UV := 0.45
 const ROAD_UV := 0.22
+const ROOF_T := 0.16      # GENERATED roof build-up above the wall plate
+const TRIM := Color(0.95, 0.95, 0.93)
 
 var d  # TofteData
 var _verge := PackedFloat32Array()  # 0..1 per height-grid vertex: how much a road shapes it
@@ -54,6 +56,7 @@ func build(data) -> Dictionary:
 		"buildings": buildings,
 		"roads": _roads(),
 		"structures": _structures(),
+		"gardens": _gardens(buildings["info"]),
 		"trees": _trees(buildings["info"]),
 		"graph": _graph(),
 	}
@@ -215,6 +218,15 @@ func _terrain() -> Dictionary:
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
 	var weights := PackedColorArray()
+	var beaches := []
+	var bare_rock := []
+	for ar in d.areas:
+		if ar["kind"] in ["beach", "bare_rock"]:
+			var poly := _poly(ar["points"])
+			var box := Rect2(poly[0], Vector2.ZERO)
+			for q in poly:
+				box = box.expand(q)
+			(beaches if ar["kind"] == "beach" else bare_rock).push_back([box.grow(1.0), poly])
 	verts.resize(cols * rows)
 	norms.resize(cols * rows)
 	weights.resize(cols * rows)
@@ -232,8 +244,25 @@ func _terrain() -> Dictionary:
 			var nrm := Vector3(hl - hr, 2.0 * s, hu - hd).normalized()
 			norms[i] = nrm
 			# GENERATED ground material weights: r rock, g sand, b forest floor, a road verge.
+			# Sand only on the mapped beaches and the seabed; the rest of the
+			# shore is bare rock (svaberg), as is anything steep.
 			var rock := smoothstep(0.86, 0.74, nrm.y)
-			var sand := smoothstep(1.3, 0.5, h) * (1.0 - rock)
+			var sand := smoothstep(0.2, -0.4, h)
+			if h < 2.6:
+				var p2 := Vector2(x, z)
+				var on_beach := false
+				for bp in beaches:
+					if (bp[0] as Rect2).has_point(p2) and Geometry2D.is_point_in_polygon(p2, bp[1]):
+						on_beach = true
+						break
+				if on_beach:
+					sand = maxf(sand, smoothstep(2.4, 1.2, h))
+				elif h > -0.6:
+					rock = maxf(rock, smoothstep(2.4, 1.3, h) * smoothstep(-0.6, 0.0, h))
+			for bp in bare_rock:
+				if (bp[0] as Rect2).has_point(Vector2(x, z)) and Geometry2D.is_point_in_polygon(Vector2(x, z), bp[1]):
+					rock = 1.0
+			sand *= 1.0 - rock
 			var forest := 0.0
 			if d.landcover(x, z) == "S":
 				forest = 1.0
@@ -297,7 +326,8 @@ func _wall_color(index: int) -> Color:
 
 func _buildings() -> Dictionary:
 	var surf := {"timber": Soup.new(), "brick": Soup.new(), "plain": Soup.new(), "glass": Soup.new(),
-			"roof_red": Soup.new(), "roof_dark": Soup.new(), "roof_flat": Soup.new()}
+			"roof_red": Soup.new(), "roof_dark": Soup.new(), "roof_flat": Soup.new(),
+			"plaster": Soup.new(), "steel": Soup.new(), "concrete": Soup.new()}
 	var info := []
 	# GENERATED colours. Outbuildings take the colour of the nearest house
 	# (the prototype's garage rule).
@@ -370,7 +400,7 @@ func _buildings() -> Dictionary:
 			wall_surf = surf["brick"]
 			wall_col = Color(1, 1, 1)
 		elif PLAIN_WALLS.has(type):
-			wall_surf = surf["plain"]
+			wall_surf = surf["steel"] if type == "industrial" else surf["plaster"]
 			wall_col = PLAIN_WALLS[type]
 		var roof_surf: Soup = surf["roof_flat"]
 		var roof_col := Color(0.55, 0.55, 0.55)
@@ -381,38 +411,42 @@ func _buildings() -> Dictionary:
 			rec["roof"] = "gable"
 
 		# Foundation
-		_box_walls(surf["plain"], ring, cen, base, floor_y, Color(0.45, 0.45, 0.44))
+		_box_walls(surf["concrete"], ring, cen, base, floor_y, Color(0.78, 0.78, 0.76))
 
 		var rise := 0.0
 		if pitched:
 			rise = minf(float(obb["hw"]) * 0.70, (top - floor_y) * 0.42)  # GENERATED pitch, at most 35 degrees
-		var eave := top - rise
 		var c: Vector2 = obb["c"]
 		var u: Vector2 = obb["u"]
 		var v: Vector2 = obb["v"]
 		var hw: float = obb["hw"]
 		var slope_len := sqrt(hw * hw + rise * rise) / maxf(hw, 0.01)
+		# Top of the roof covering. The ridge is at the measured height; the
+		# walls stop ROOF_T below the covering.
 		var roof_y := func(p: Vector2) -> float:
-			return top - rise * clampf(absf((p - c).dot(v)) / maxf(hw, 0.01), 0.0, 1.0)
+			return top - rise * absf((p - c).dot(v)) / maxf(hw, 0.01)
+		var wall_drop := ROOF_T if pitched else 0.0
+		var eave := top - rise - wall_drop
+		var parapet: bool = not pitched and type != "outbuilding" and height > 3.5
+		var roof_flat_y := top - (0.35 if parapet else 0.0)
 
 		var pieces: Array = [ring]
+		var roof_pieces: Array = []
+		var roof_ring := ring
 		if pitched:
-			pieces = []
-			for side in [1.0, -1.0]:
-				var big := PackedVector2Array([c - u * 500.0, c + u * 500.0,
-						c + u * 500.0 + v * 500.0 * side, c - u * 500.0 + v * 500.0 * side])
-				if Geometry2D.is_polygon_clockwise(big):
-					big.reverse()
-				for piece in Geometry2D.intersect_polygons(ring, big):
-					if piece.size() >= 3:
-						pieces.push_back(piece)
+			# GENERATED overhang at eaves and gables.
+			var over := 0.30 if type == "outbuilding" else 0.50
+			var best_area := 0.0
+			for g: PackedVector2Array in Geometry2D.offset_polygon(ring, over, Geometry2D.JOIN_MITER):
+				var ar := absf(_area(g))
+				if ar > best_area:
+					best_area = ar
+					roof_ring = g
+			pieces = _split_at_ridge(ring, c, u, v)
+			roof_pieces = _split_at_ridge(roof_ring, c, u, v)
 
-		var door_done := false
-		var longest := 0.0
-		for i in ring.size():
-			longest = maxf(longest, ring[i].distance_to(ring[(i + 1) % ring.size()]))
-		for piece: PackedVector2Array in pieces:
-			# roof
+		# roof covering, soffit and fascia boards
+		for piece: PackedVector2Array in roof_pieces:
 			var idx := Geometry2D.triangulate_polygon(piece)
 			for i in range(0, idx.size(), 3):
 				var pa := piece[idx[i]]
@@ -421,9 +455,42 @@ func _buildings() -> Dictionary:
 				var uvs := []
 				for p in [pa, pb, pc]:
 					uvs.push_back(Vector2((p - c).dot(u), absf((p - c).dot(v)) * slope_len) * ROOF_UV)
-				roof_surf.tri(Vector3(pa.x, roof_y.call(pa), pa.y), Vector3(pb.x, roof_y.call(pb), pb.y),
-						Vector3(pc.x, roof_y.call(pc), pc.y), Vector3.UP, roof_col, uvs[0], uvs[1], uvs[2])
-			# walls
+				var ya0: float = roof_y.call(pa)
+				var yb0: float = roof_y.call(pb)
+				var yc0: float = roof_y.call(pc)
+				roof_surf.tri(Vector3(pa.x, ya0, pa.y), Vector3(pb.x, yb0, pb.y), Vector3(pc.x, yc0, pc.y),
+						Vector3.UP, roof_col, uvs[0], uvs[1], uvs[2])
+				surf["plain"].tri(Vector3(pa.x, ya0 - ROOF_T, pa.y), Vector3(pb.x, yb0 - ROOF_T, pb.y),
+						Vector3(pc.x, yc0 - ROOF_T, pc.y), Vector3.DOWN, TRIM.darkened(0.12))
+			for i in piece.size():
+				var a := piece[i]
+				var bb := piece[(i + 1) % piece.size()]
+				if absf((a - c).dot(v)) < 0.03 and absf((bb - c).dot(v)) < 0.03:
+					continue
+				var e := bb - a
+				if e.length() < 0.05:
+					continue
+				var nrm := Vector2(e.y, -e.x).normalized()
+				if Geometry2D.is_point_in_polygon((a + bb) * 0.5 + nrm * 0.05, roof_ring):
+					nrm = -nrm
+				var ya: float = roof_y.call(a)
+				var yb: float = roof_y.call(bb)
+				surf["plain"].quad(Vector3(a.x, ya - ROOF_T - 0.05, a.y), Vector3(bb.x, yb - ROOF_T - 0.05, bb.y),
+						Vector3(bb.x, yb + 0.02, bb.y), Vector3(a.x, ya + 0.02, a.y), Vector3(nrm.x, 0, nrm.y), TRIM)
+		if not pitched:
+			var idx := Geometry2D.triangulate_polygon(ring)
+			for i in range(0, idx.size(), 3):
+				var pa := ring[idx[i]]
+				var pb := ring[idx[i + 1]]
+				var pc := ring[idx[i + 2]]
+				roof_surf.tri(Vector3(pa.x, roof_flat_y, pa.y), Vector3(pb.x, roof_flat_y, pb.y),
+						Vector3(pc.x, roof_flat_y, pc.y), Vector3.UP, roof_col, pa * ROOF_UV, pb * ROOF_UV, pc * ROOF_UV)
+
+		var door_done := false
+		var longest := 0.0
+		for i in ring.size():
+			longest = maxf(longest, ring[i].distance_to(ring[(i + 1) % ring.size()]))
+		for piece: PackedVector2Array in pieces:
 			for i in piece.size():
 				var a := piece[i]
 				var bb := piece[(i + 1) % piece.size()]
@@ -434,20 +501,49 @@ func _buildings() -> Dictionary:
 				if len < 0.05:
 					continue
 				var nrm := Vector2(e.y, -e.x).normalized()
-				if nrm.dot((a + bb) * 0.5 - cen) < 0.0 and Geometry2D.is_point_in_polygon((a + bb) * 0.5 + nrm * 0.1, ring):
+				if Geometry2D.is_point_in_polygon((a + bb) * 0.5 + nrm * 0.1, ring):
 					nrm = -nrm
-				var ya: float = roof_y.call(a)
-				var yb: float = roof_y.call(bb)
+				var ya: float = roof_y.call(a) - wall_drop if pitched else top
+				var yb: float = roof_y.call(bb) - wall_drop if pitched else top
 				var n3 := Vector3(nrm.x, 0, nrm.y)
 				wall_surf.quad(Vector3(a.x, floor_y, a.y), Vector3(bb.x, floor_y, bb.y),
 						Vector3(bb.x, yb, bb.y), Vector3(a.x, ya, a.y), n3, wall_col,
 						Vector2(0, -floor_y) * WALL_UV, Vector2(len, -floor_y) * WALL_UV,
 						Vector2(len, -yb) * WALL_UV, Vector2(0, -ya) * WALL_UV)
+				if parapet:
+					# GENERATED parapet: inner face and metal capping
+					var ia := a - nrm * 0.25
+					var ib := bb - nrm * 0.25
+					surf["plain"].quad(Vector3(a.x, top, a.y), Vector3(bb.x, top, bb.y), Vector3(ib.x, top, ib.y),
+							Vector3(ia.x, top, ia.y), Vector3.UP, Color(0.42, 0.43, 0.45))
+					surf["plain"].quad(Vector3(ia.x, roof_flat_y, ia.y), Vector3(ib.x, roof_flat_y, ib.y),
+							Vector3(ib.x, top, ib.y), Vector3(ia.x, top, ia.y), -n3, wall_col.darkened(0.25))
 				# GENERATED openings
 				var want_door := not door_done and len > longest * 0.45 and len > 2.2
-				_openings(surf, a, bb, nrm, floor_y, ya, yb, type, bi * 31 + i, want_door, wall_col)
+				_openings(surf, a, bb, nrm, floor_y, minf(ya, yb) if pitched else roof_flat_y, type, bi * 31 + i,
+						want_door, wall_col, eave if pitched else roof_flat_y)
 				if want_door:
 					door_done = true
+
+		# GENERATED corner boards on timber houses
+		if wall_surf == surf["timber"]:
+			for i in ring.size():
+				var p := ring[i]
+				var d1 := (p - ring[(i - 1 + ring.size()) % ring.size()]).normalized()
+				var d2 := (ring[(i + 1) % ring.size()] - p).normalized()
+				if absf(d1.cross(d2)) < 0.5:
+					continue
+				var post := PackedVector2Array([p + (-d1 - d2) * 0.07, p + (d1 - d2) * 0.07,
+						p + (d1 + d2) * 0.07, p + (-d1 + d2) * 0.07])
+				_box_walls(surf["plain"], post, p, floor_y, roof_y.call(p) - wall_drop, TRIM)
+
+		# GENERATED chimney
+		if pitched and type in ["house", "terrace"] and float(obb["hl"]) > 3.5:
+			var cp := c + u * ((_rnd(bi, 41) - 0.5) * float(obb["hl"])) + v * (hw * 0.18)
+			if Geometry2D.is_point_in_polygon(cp, ring):
+				var ch := PackedVector2Array([cp - u * 0.32 - v * 0.26, cp + u * 0.32 - v * 0.26,
+						cp + u * 0.32 + v * 0.26, cp - u * 0.32 + v * 0.26])
+				_box(surf["brick"], ch, roof_y.call(cp) - 0.5, top + 0.55, Color(0.66, 0.62, 0.60), Color(0.15, 0.15, 0.15))
 		rec["eave_y"] = eave
 		info.push_back(rec)
 
@@ -469,33 +565,103 @@ func _box_walls(s: Soup, ring: PackedVector2Array, cen: Vector2, y0: float, y1: 
 		var nrm := Vector2(e.y, -e.x)
 		if nrm.dot((a + b) * 0.5 - cen) < 0.0:
 			nrm = -nrm
+		var l := e.length() * WALL_UV
 		s.quad(Vector3(a.x, y0, a.y), Vector3(b.x, y0, b.y), Vector3(b.x, y1, b.y), Vector3(a.x, y1, a.y),
-				Vector3(nrm.x, 0, nrm.y), col)
+				Vector3(nrm.x, 0, nrm.y), col,
+				Vector2(0, -y0 * WALL_UV), Vector2(l, -y0 * WALL_UV), Vector2(l, -y1 * WALL_UV), Vector2(0, -y1 * WALL_UV))
 
 
-## GENERATED windows, doors and garage doors. Positions are invented.
-func _openings(surf: Dictionary, a: Vector2, b: Vector2, nrm: Vector2, floor_y: float, ya: float, yb: float,
-		type: String, seed_: int, door: bool, wall_col: Color) -> void:
+static func _area(p: PackedVector2Array) -> float:
+	var s := 0.0
+	for i in p.size():
+		s += p[i].cross(p[(i + 1) % p.size()])
+	return s * 0.5
+
+
+## The two halves of a footprint on either side of the ridge line.
+static func _split_at_ridge(ring: PackedVector2Array, c: Vector2, u: Vector2, v: Vector2) -> Array:
+	var out := []
+	for side in [1.0, -1.0]:
+		var big := PackedVector2Array([c - u * 500.0, c + u * 500.0,
+				c + u * 500.0 + v * 500.0 * side, c - u * 500.0 + v * 500.0 * side])
+		if Geometry2D.is_polygon_clockwise(big):
+			big.reverse()
+		for piece in Geometry2D.intersect_polygons(ring, big):
+			if piece.size() >= 3:
+				out.push_back(piece)
+	return out
+
+
+## GENERATED windows, doors, shop fronts and garage doors. Positions are invented.
+## `wall_top` is the lowest point of the wall's top edge, `eave_y` the eave height.
+func _openings(surf: Dictionary, a: Vector2, b: Vector2, nrm: Vector2, floor_y: float, wall_top: float,
+		type: String, seed_: int, door: bool, wall_col: Color, eave_y: float) -> void:
 	var len := a.distance_to(b)
 	var along := (b - a) / len
 	var plain: Soup = surf["plain"]
 	var glass: Soup = surf["glass"]
-	var trim := Color(0.95, 0.95, 0.93) if wall_col.get_luminance() < 0.75 else Color(0.80, 0.80, 0.78)
+	var trim := TRIM if wall_col.get_luminance() < 0.8 else Color(0.87, 0.87, 0.85)
+	var n3 := Vector3(nrm.x, 0, nrm.y)
 	var rect := func(s: Soup, centre: float, y0: float, y1: float, w: float, off: float, col: Color) -> void:
 		var p0 := a + along * (centre - w * 0.5) + nrm * off
 		var p1 := a + along * (centre + w * 0.5) + nrm * off
-		s.quad(Vector3(p0.x, y0, p0.y), Vector3(p1.x, y0, p1.y), Vector3(p1.x, y1, p1.y), Vector3(p0.x, y1, p0.y),
-				Vector3(nrm.x, 0, nrm.y), col)
+		s.quad(Vector3(p0.x, y0, p0.y), Vector3(p1.x, y0, p1.y), Vector3(p1.x, y1, p1.y), Vector3(p0.x, y1, p0.y), n3, col)
+	var block := func(s: Soup, centre: float, y0: float, y1: float, w: float, depth: float, col: Color) -> void:
+		var p0 := a + along * (centre - w * 0.5)
+		var p1 := a + along * (centre + w * 0.5)
+		_box(s, PackedVector2Array([p0, p1, p1 + nrm * depth, p0 + nrm * depth]), y0, y1, col, col)
+	var window := func(centre: float, y0: float, w: float, h: float, bars: int, transom: bool) -> void:
+		rect.call(plain, centre, y0 - 0.10, y0 + h + 0.10, w + 0.20, 0.03, trim)
+		rect.call(glass, centre, y0, y0 + h, w, 0.045, Color(1, 1, 1))
+		for k in bars:
+			rect.call(plain, centre - w * 0.5 + w * float(k + 1) / float(bars + 1), y0, y0 + h, 0.05, 0.055, trim)
+		if transom:
+			rect.call(plain, centre, y0 + h * 0.66, y0 + h * 0.66 + 0.05, w, 0.055, trim)
+		block.call(plain, centre, y0 - 0.15, y0 - 0.10, w + 0.30, 0.09, trim)
+	var steps := func(centre: float, w: float) -> void:
+		block.call(surf["concrete"], centre, floor_y - 1.4, floor_y - 0.02, w, 0.95, Color(0.8, 0.8, 0.78))
+		block.call(surf["concrete"], centre, floor_y - 1.4, floor_y - 0.20, w + 0.3, 1.30, Color(0.8, 0.8, 0.78))
+
 	if type == "outbuilding":
-		if door and len > 3.2 and minf(ya, yb) - floor_y > 2.3:
-			rect.call(plain, len * 0.5, floor_y, floor_y + 2.05, minf(2.5, len - 0.8), 0.03, wall_col.darkened(0.35))
+		if door and len > 3.2 and wall_top - floor_y > 2.3:
+			var gw := minf(2.5, len - 0.8)
+			var gc := wall_col.lightened(0.25) if wall_col.get_luminance() < 0.5 else wall_col.darkened(0.30)
+			rect.call(plain, len * 0.5, floor_y, floor_y + 2.15, gw + 0.2, 0.025, trim)
+			rect.call(plain, len * 0.5, floor_y, floor_y + 2.05, gw, 0.04, gc)
+			for k in 3:
+				rect.call(plain, len * 0.5, floor_y + 0.5 * (k + 1), floor_y + 0.5 * (k + 1) + 0.025, gw, 0.05, gc.darkened(0.35))
+		elif len > 2.5 and wall_top - floor_y > 2.1 and _rnd(seed_, 3) < 0.35:
+			window.call(len * 0.5, floor_y + 1.1, 0.8, 0.8, 1, false)
 		return
+
+	if type == "retail":
+		if not door or len < 6.0 or wall_top - floor_y < 3.3:
+			# side and back walls: a row of high windows per storey
+			var nw := int((len - 2.0) / 4.5)
+			for k in nw:
+				var s := 0
+				while floor_y + 1.9 + s * 3.4 + 1.3 < wall_top and s < 4:
+					window.call((len - (nw - 1) * 4.5) * 0.5 + k * 4.5, floor_y + 1.9 + s * 3.4, 1.8, 0.9, 2, false)
+					s += 1
+			return
+		# shop front: glazing band, entrance, plain sign board (no brand)
+		var w := len - 2.0
+		rect.call(plain, len * 0.5, floor_y + 0.15, floor_y + 2.75, w + 0.2, 0.03, Color(0.22, 0.23, 0.25))
+		rect.call(glass, len * 0.5, floor_y + 0.25, floor_y + 2.65, w, 0.045, Color(1, 1, 1))
+		var nb := maxi(1, int(w / 2.4))
+		for k in nb + 1:
+			rect.call(plain, len * 0.5 - w * 0.5 + w * float(k) / float(nb), floor_y + 0.25, floor_y + 2.65, 0.07, 0.055,
+					Color(0.22, 0.23, 0.25))
+		rect.call(plain, len * 0.5, floor_y + 2.95, floor_y + 3.75, w + 0.2, 0.05, Color(0.30, 0.31, 0.33))
+		block.call(plain, len * 0.5, floor_y + 2.75, floor_y + 2.9, minf(w, 6.0), 1.2, Color(0.30, 0.31, 0.33))
+		return
+
 	var big := PLAIN_WALLS.has(type) or type == "school"
-	var win_w := 2.0 if big else 1.05
-	var win_h := 1.5 if big else 1.25
-	var pitch := 3.4 if big else 2.7
-	var sill := 0.9
-	var storey := 3.2 if big else 2.7
+	var win_h := 1.45 if big else 1.25
+	var pitch := 3.2 if big else 2.6
+	if type == "industrial":
+		pitch = 6.0
+	var storey := 3.1 if big else 2.7
 	var n := int((len - 0.9) / pitch)
 	if n < 1:
 		return
@@ -503,25 +669,146 @@ func _openings(surf: Dictionary, a: Vector2, b: Vector2, nrm: Vector2, floor_y: 
 	var door_slot := int(_rnd(seed_, 5) * n) if door else -1
 	for k in n:
 		var centre := margin + k * pitch
-		var roof_here := lerpf(ya, yb, centre / len)
 		var s := 0
 		while true:
-			var y0 := floor_y + sill + s * storey
-			var y1 := y0 + win_h
-			if y1 + 0.35 > roof_here:
+			var y0 := floor_y + 0.9 + s * storey
+			if y0 + win_h + 0.30 > wall_top or (type == "industrial" and s > 0):
 				break
 			if s == 0 and k == door_slot:
 				var dc := Color(0.25, 0.30, 0.36) if _rnd(seed_, 7) < 0.5 else Color(0.42, 0.16, 0.12)
-				rect.call(plain, centre, floor_y, floor_y + 2.15, 1.16, 0.025, trim)
-				rect.call(plain, centre, floor_y, floor_y + 2.08, 1.0, 0.05, dc)
+				if _rnd(seed_, 9) < 0.25:
+					dc = Color(0.90, 0.90, 0.88)
+				rect.call(plain, centre, floor_y, floor_y + 2.20, 1.20, 0.03, trim)
+				rect.call(plain, centre, floor_y, floor_y + 2.08, 0.98, 0.045, dc)
+				rect.call(glass, centre, floor_y + 1.30, floor_y + 1.85, 0.42, 0.055, Color(1, 1, 1))
+				steps.call(centre, 1.7)
+				if not big:
+					block.call(plain, centre, floor_y + 2.28, floor_y + 2.36, 1.8, 0.85, Color(0.30, 0.30, 0.31))
+			elif big:
+				window.call(centre, y0, 1.7, win_h, 2, false)
 			else:
-				rect.call(plain, centre, y0 - 0.08, y1 + 0.08, win_w + 0.16, 0.025, trim)
-				rect.call(glass, centre, y0, y1, win_w, 0.05, Color(1, 1, 1))
-				# mullion
-				rect.call(plain, centre, y0, y1, 0.05, 0.06, trim)
+				var wide := _rnd(seed_ + k * 7 + s * 13, 3) < 0.30
+				window.call(centre, y0, 1.55 if wide else 1.0, win_h, 2 if wide else 1, true)
 			s += 1
 			if s > 5:
 				break
+
+
+# ---------------------------------------------------------------- gardens
+
+## GENERATED hedges and board fences along the road in front of houses. The
+## dataset has no property boundaries: which plots have one, and of what
+## kind, is invented (one choice per house).
+func _gardens(info: Array) -> Dictionary:
+	var hedge := Soup.new()
+	var fence := Soup.new()
+	var houses := []  # [centre, index, ring]
+	for bi in info.size():
+		if info[bi]["type"] in ["house", "terrace"]:
+			var cen := Vector2.ZERO
+			for p in info[bi]["ring"]:
+				cen += p
+			houses.push_back([cen / (info[bi]["ring"] as PackedVector2Array).size(), bi])
+	# road samples on an 8 m grid, to leave gaps at junctions and driveways
+	var cell := 8.0
+	var grid := {}
+	for ri in d.roads.size():
+		var hw: float = float(d.roads[ri]["assumed_width_m"]) * 0.5
+		for p: Vector2 in _road_cache[ri]:
+			var key := Vector2i(floori(p.x / cell), floori(p.y / cell))
+			if not grid.has(key):
+				grid[key] = []
+			grid[key].push_back([p, ri, hw])
+	for ri in d.roads.size():
+		var r: Dictionary = d.roads[ri]
+		if not (r["class"] in ["residential", "unclassified", "primary"]) or "bridge" in r["flags"]:
+			continue
+		var line: PackedVector2Array = _road_cache[ri]
+		var hw: float = float(r["assumed_width_m"]) * 0.5
+		for side in [1.0, -1.0]:
+			for i in line.size() - 1:
+				var dir := (line[i + 1] - line[i]).normalized()
+				var out: Vector2 = Vector2(-dir.y, dir.x) * float(side)
+				var a: Vector2 = line[i] + out * (hw + 1.4)
+				var b: Vector2 = line[i + 1] + out * (hw + 1.4)
+				var mid: Vector2 = (a + b) * 0.5
+				var best := 24.0
+				var hi := -1
+				for h in houses:
+					var dd: float = (h[0] as Vector2).distance_to(mid)
+					if dd < best and ((h[0] as Vector2) - mid).dot(out) > 2.0:
+						best = dd
+						hi = h[1]
+				if hi < 0:
+					continue
+				var hc := Vector2.ZERO
+				for h in houses:
+					if h[1] == hi:
+						hc = h[0]
+				if absf((mid - hc).dot(dir)) < 2.2:
+					continue  # the way in to the house
+				var style := _rnd(hi, 51)
+				if style > 0.72:
+					continue
+				var blocked := false
+				var key := Vector2i(floori(mid.x / cell), floori(mid.y / cell))
+				for dx in range(-1, 2):
+					for dy in range(-1, 2):
+						for e in grid.get(key + Vector2i(dx, dy), []):
+							if e[1] != ri and (e[0] as Vector2).distance_to(mid) < float(e[2]) + 1.6:
+								blocked = true
+				if blocked or Geometry2D.is_point_in_polygon(mid, info[hi]["ring"]):
+					continue
+				var near_wall := false
+				for q: Vector2 in info[hi]["ring"]:
+					if q.distance_to(mid) < 1.8:
+						near_wall = true
+				var ga: float = d.ground(a.x, a.y)
+				var gb: float = d.ground(b.x, b.y)
+				if near_wall or minf(ga, gb) < 1.2 or absf(ga - gb) > 1.2:
+					continue
+				if style < 0.45:
+					var hh := 1.0 + _rnd(hi, 53) * 0.7
+					var tint := Color(1, 1, 1).darkened(_rnd(hi, 57) * 0.25)
+					_strip_box(hedge, a, b, out * 0.38, ga, gb, hh, tint, false)
+				else:
+					var col := TRIM if _rnd(hi, 59) < 0.7 else Color(0.45, 0.30, 0.20)
+					_strip_box(fence, a, b, out * 0.025, ga, gb, 0.85, col, true)
+					_strip_box(fence, a - dir * 0.05, a + dir * 0.05, out * 0.05, ga, ga, 0.95, col, true)
+	var collision := PackedVector3Array()
+	collision.append_array(hedge.v)
+	collision.append_array(fence.v)
+	return {"surfaces": {"hedge": hedge.out(), "fence": fence.out()}, "collision": collision}
+
+
+## A box along a to b that follows the ground at both ends.
+func _strip_box(s: Soup, a: Vector2, b: Vector2, half: Vector2, ga: float, gb: float, h: float, col: Color,
+		upright_uv: bool) -> void:
+	var len := a.distance_to(b)
+	var k := WALL_UV
+	for sgn in [1.0, -1.0]:
+		var o: Vector2 = half * sgn
+		var p0 := a + o
+		var p1 := b + o
+		var u0 := Vector2(0, -(ga - 0.3)) * k
+		var u1 := Vector2(len, -(gb - 0.3)) * k
+		var u2 := Vector2(len, -(gb + h)) * k
+		var u3 := Vector2(0, -(ga + h)) * k
+		if upright_uv:
+			u0 = Vector2(u0.y, u0.x); u1 = Vector2(u1.y, u1.x); u2 = Vector2(u2.y, u2.x); u3 = Vector2(u3.y, u3.x)
+		s.quad(Vector3(p0.x, ga - 0.3, p0.y), Vector3(p1.x, gb - 0.3, p1.y), Vector3(p1.x, gb + h, p1.y),
+				Vector3(p0.x, ga + h, p0.y), Vector3(o.x, 0, o.y).normalized(), col, u0, u1, u2, u3)
+	var w := half.length() * 2.0
+	s.quad(Vector3(a.x + half.x, ga + h, a.y + half.y), Vector3(b.x + half.x, gb + h, b.y + half.y),
+			Vector3(b.x - half.x, gb + h, b.y - half.y), Vector3(a.x - half.x, ga + h, a.y - half.y), Vector3.UP, col,
+			Vector2(0, 0), Vector2(len, 0) * k, Vector2(len, w) * k, Vector2(0, w) * k)
+	var dir := (b - a).normalized()
+	for e in [[a, -dir, ga], [b, dir, gb]]:
+		var p: Vector2 = e[0]
+		var g: float = e[2]
+		s.quad(Vector3(p.x + half.x, g - 0.3, p.y + half.y), Vector3(p.x - half.x, g - 0.3, p.y - half.y),
+				Vector3(p.x - half.x, g + h, p.y - half.y), Vector3(p.x + half.x, g + h, p.y + half.y),
+				Vector3(e[1].x, 0, e[1].y), col, Vector2(0, 0), Vector2(w, 0) * k, Vector2(w, h) * k, Vector2(0, h) * k)
 
 
 # ---------------------------------------------------------------- roads

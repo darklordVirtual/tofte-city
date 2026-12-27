@@ -33,6 +33,10 @@ ASSETS = {
     "Ground024": "forest floor",
     "Ground055S": "beach sand",
     "Rock020": "sea-worn rock",
+    "Plaster001": "rendered walls (shops, flats)",
+    "Concrete034": "foundations, steps, kerbs",
+    "CorrugatedSteel005": "industrial cladding",
+    "Moss002": "clipped garden hedges (stand-in for a hedge scan)",
 }
 
 
@@ -63,10 +67,15 @@ def main():
             sha = hashlib.sha256(open(p, "rb").read()).hexdigest()
             rows.append(["assets/textures/%s/%s" % (aid, f), "https://ambientcg.com/a/" + aid,
                          AUTHOR, LICENCE, sha, today])
+    # Rows for other asset kinds (written by other tools) are kept as they are.
+    other = []
+    if os.path.exists(MANIFEST):
+        with open(MANIFEST, newline="", encoding="utf8") as f:
+            other = [r for r in list(csv.reader(f))[1:] if r and not r[0].startswith("assets/textures/")]
     with open(MANIFEST, "w", newline="", encoding="utf8") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["path", "source_url", "author", "licence", "sha256", "date"])
-        w.writerows(rows)
+        w.writerows(rows + other)
     print(len(rows), "files in manifest")
 
 

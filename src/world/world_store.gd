@@ -4,7 +4,7 @@ extends RefCounted
 
 const TofteData := preload("res://src/world/tofte_data.gd")
 const WorldBuilder := preload("res://src/world/world_builder.gd")
-const LAYERS := ["terrain", "buildings", "roads", "structures", "trees", "graph"]
+const LAYERS := ["terrain", "buildings", "roads", "structures", "gardens", "trees", "graph"]
 
 
 static func build_to(dir: String) -> Dictionary:
