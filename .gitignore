@@ -22,3 +22,8 @@ tests/out/
 # Secrets
 .env
 .env.*
+
+# Built world, reproducible with tools/build_world.gd
+world/
+
+__pycache__/
