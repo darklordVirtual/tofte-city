@@ -97,17 +97,26 @@ func _add_sky() -> void:
 	var el := deg_to_rad(SKY_SUN_ELEVATION_DEG)
 	sun_dir = Vector3(sin(az) * cos(el), sin(el), -cos(az) * cos(el))
 	sun.basis = Basis.looking_at(-sun_dir)
-	sun.light_energy = 1.1
+	# Sun and sky in a plausible ratio for a clear afternoon: the sun gives
+	# roughly five times the light of the sky, so shade is blue and readable,
+	# not black. The sun is slightly warm; the sky photograph supplies the blue.
+	sun.light_energy = 2.6
+	sun.light_color = Color(1.0, 0.96, 0.90)
+	sun.light_angular_distance = 0.0
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sun.directional_shadow_max_distance = 160.0
+	sun.directional_shadow_max_distance = 170.0
+	sun.directional_shadow_blend_splits = true
+	sun.shadow_bias = 0.04
+	sun.shadow_normal_bias = 1.2
+	sun.shadow_blur = 1.2
 	add_child(sun)
 	var env := Environment.new()
 	var sky := Sky.new()
 	if ResourceLoader.exists(SKY_HDR):
 		var pm := PanoramaSkyMaterial.new()
 		pm.panorama = load(SKY_HDR)
-		pm.energy_multiplier = 0.55
+		pm.energy_multiplier = 0.65
 		sky.sky_material = pm
 		env.sky_rotation = Vector3(0.0, deg_to_rad(SKY_SUN_AZIMUTH_DEG - SUN_AZIMUTH_DEG), 0.0)
 	else:
@@ -121,17 +130,29 @@ func _add_sky() -> void:
 	env.sky = sky
 	env.background_mode = Environment.BG_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	# AgX keeps bright roofs and white walls from clipping and desaturates
+	# highlights the way a camera does. No saturation boost.
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_exposure = 1.0
+	env.tonemap_white = 6.0
 	env.ssao_enabled = true
+	env.ssao_radius = 1.2
+	env.ssao_intensity = 1.6
+	env.ssao_power = 1.4
+	env.ambient_light_energy = 0.85
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.08
-	env.adjustment_contrast = 1.05
-	env.fog_enabled = true
-	env.fog_light_color = Color(0.70, 0.78, 0.86)
-	env.fog_density = 0.00035
+	env.adjustment_contrast = 1.10
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.glow_enabled = true        # measured at 0.4 ms or less; lets the sun on white walls and water bloom a little
+	env.glow_intensity = 0.35
+	env.glow_bloom = 0.02
+	env.glow_hdr_threshold = 1.1
+	env.fog_enabled = true         # aerial perspective, in the colour of the sky photograph's horizon
+	env.fog_light_color = Color(0.72, 0.79, 0.88)
+	env.fog_sun_scatter = 0.12
+	env.fog_density = 0.00030
+	env.fog_aerial_perspective = 0.6
 	env.fog_sky_affect = 0.0
-	env.ambient_light_energy = 1.15
-	env.tonemap_white = 4.0
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -197,7 +218,21 @@ func _reset() -> void:
 		driving.reset_to(Vector3(p.x, world.ground(p.x, p.y) + 1.0, p.y))
 
 
+## The play area's edge (SDD 4.1): the player and the car being driven are held inside it.
+func _hold_inside_play_area(body: Node3D) -> void:
+	var p := body.global_position
+	if world.data.inside_play(p.x, p.z):
+		return
+	var b: Dictionary = world.data.bounds
+	p.x = clampf(p.x, float(b["x0"]), float(b["x1"]))
+	p.z = clampf(p.z, float(b["z0"]), float(b["z1"]))
+	body.global_position = p
+	if body is RigidBody3D:
+		(body as RigidBody3D).linear_velocity *= 0.2
+
+
 func _process(_dt: float) -> void:
+	_hold_inside_play_area(driving if driving else player)
 	if driving and driving.sunk:
 		_toggle_car()  # R-GAME-03: the car is lost, the player swims out
 	var subject: Node3D = fly if flying else (driving if driving else player)

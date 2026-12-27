@@ -27,3 +27,5 @@ tests/out/
 /world/
 
 __pycache__/
+/assets_private/
+.godot-window.lock/

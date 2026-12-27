@@ -18,16 +18,24 @@ uniform vec3 rock_tint : source_color = vec3(1.50, 1.20, 1.08);
 
 varying vec3 wpos;
 varying vec4 w;
+varying float far_w;
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	w = COLOR;
+	far_w = smoothstep(40.0, 400.0, distance(wpos, CAMERA_POSITION_WORLD));
 	TANGENT = normalize(cross(vec3(0.0, 0.0, 1.0), NORMAL));
 	BINORMAL = normalize(cross(NORMAL, TANGENT));
 }
 
+// Near, middle and far copies of a scan, rotated against each other, weighted
+// by distance: detail close up, no visible repeat far away.
 vec3 two_scale(sampler2D t, vec2 uv, float s) {
-	return mix(texture(t, uv * s).rgb, texture(t, uv * s * 0.137 + 0.31).rgb, 0.45);
+	vec2 r = vec2(uv.x * 0.8 - uv.y * 0.6, uv.x * 0.6 + uv.y * 0.8);
+	vec3 near = texture(t, uv * s).rgb;
+	vec3 mid = texture(t, r * s * 0.137 + 0.31).rgb;
+	vec3 far = texture(t, uv * s * 0.031 + 0.7).rgb;
+	return mix(mix(near, mid, 0.45), far, 0.25 + 0.35 * far_w);
 }
 
 void fragment() {
@@ -39,7 +47,12 @@ void fragment() {
 	grass *= mix(vec3(0.62, 0.70, 0.50), vec3(0.92, 0.90, 0.70), m);   // patchy lawn and meadow
 	grass = mix(grass, grass * vec3(1.20, 1.08, 0.72), smoothstep(0.55, 0.8, m2) * 0.5);
 	vec3 rock = two_scale(rock_a, uv, 0.16) * rock_tint;
+	rock = mix(rock, rock * vec3(0.30, 0.32, 0.26), smoothstep(0.75, 0.15, wpos.y + (m2 - 0.5) * 0.4));
+	rock *= mix(0.82, 1.12, m);
 	vec3 sand = two_scale(sand_a, uv, 0.30);
+	// wet sand and rock at the waterline, and the dark band of weed on rock
+	float wet = smoothstep(0.55, 0.12, wpos.y + (m2 - 0.5) * 0.25);
+	sand *= mix(1.0, 0.55, wet);
 	vec3 forest = two_scale(forest_a, uv, 0.25) * vec3(0.80, 0.82, 0.70);
 	vec3 gravel = two_scale(gravel_a, uv, 0.30) * vec3(0.9, 0.86, 0.8);
 
@@ -54,7 +67,7 @@ void fragment() {
 	n = mix(n, texture(sand_n, uv * 0.30).rgb, w.g);
 	n = mix(n, texture(rock_n, uv * 0.16).rgb, rw);
 	NORMAL_MAP = n;
-	NORMAL_MAP_DEPTH = 1.0;
-	ROUGHNESS = mix(0.95, 0.78, rw);
+	NORMAL_MAP_DEPTH = mix(mix(1.0, 2.2, rw), 0.4, far_w);
+	ROUGHNESS = mix(mix(0.95, 0.78, rw), 0.35, wet * max(w.g, rw));
 	SPECULAR = 0.25;
 }

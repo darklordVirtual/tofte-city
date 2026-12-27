@@ -33,6 +33,8 @@ const ROAD_LIFT := {
 	"cycleway": 0.06, "footway": 0.055, "path": 0.05, "steps": 0.06,
 }
 const ROAD_SAMPLE_M := 2.0
+const PYLON_AT := Vector2(10.0, -12.0)        # fuel station price pylon, from road photos
+const PYLON_FACE := Vector2(-0.857, 0.515)    # its south-west face looks this way (along Fv281)
 const CANOPY_BUILDING_AT := Vector2(6.5, -17.5)  # fuel station roof on posts (SDD App. A)
 const PIER_WIDTH := 2.6
 const PIER_Y := 1.2
@@ -329,7 +331,7 @@ func _wall_color(index: int) -> Color:
 func _buildings() -> Dictionary:
 	var surf := {"timber": Soup.new(), "brick": Soup.new(), "plain": Soup.new(), "glass": Soup.new(),
 			"roof_red": Soup.new(), "roof_dark": Soup.new(), "roof_flat": Soup.new(),
-			"plaster": Soup.new(), "steel": Soup.new(), "concrete": Soup.new(), "asphalt": Soup.new()}
+			"plaster": Soup.new(), "steel": Soup.new(), "concrete": Soup.new(), "asphalt": Soup.new(), "sign": Soup.new()}
 	var info := []
 	# GENERATED colours. Outbuildings take the colour of the nearest house
 	# (the prototype's garage rule).
@@ -342,7 +344,10 @@ func _buildings() -> Dictionary:
 			cen += Vector2(p[0], p[1])
 		cen /= (b["footprint"] as Array).size()
 		var ov = d.overrides.get(b["id"])
-		if ov != null:  # real colour, read from a road photo
+		if d.facades.has(b["id"]):  # the other walls take the colour of the photographed one
+			var m: Array = d.facades[b["id"]][0]["mean_rgb"]
+			colors.push_back(Color(m[0], m[1], m[2]))
+		elif ov != null:  # real colour, read from a road photo
 			colors.push_back(Color(ov["wall_rgb"][0], ov["wall_rgb"][1], ov["wall_rgb"][2]))
 		else:
 			colors.push_back(_wall_color(bi))
@@ -388,7 +393,7 @@ func _buildings() -> Dictionary:
 		var rec := {"id": b["id"], "ring": ring, "base_y": base, "top_y": top, "ground_y": ground_c,
 				"height": height, "measured": measured, "canopy": is_canopy, "type": type, "roof": "flat"}
 		if is_canopy:
-			_fuel_station(surf, ring, _obb(b, ring), base, top)
+			rec["signs"] = _fuel_station(surf, ring, _obb(b, ring), base, top)
 			info.push_back(rec)
 			continue
 
@@ -419,6 +424,11 @@ func _buildings() -> Dictionary:
 				for p in ring:
 					hw = maxf(hw, absf((p - c).dot(v)))
 					hl = maxf(hl, absf((p - c).dot(u)))
+		elif d.facades.has(b["id"]) and hw > 1.2:
+			# Photographed walls but no trustworthy roof fit (mansards, dormers, wings):
+			# a hipped roof keeps a level eave on every side, so no gable or
+			# bargeboard cuts across the photo. GENERATED.
+			shape = "hip"
 		elif type in PITCHED and hw > 1.2:
 			shape = "gable"
 		if hw < 0.8:
@@ -431,7 +441,7 @@ func _buildings() -> Dictionary:
 			wall_col = Color(1, 1, 1)
 		elif PLAIN_WALLS.has(type):
 			wall_surf = surf["steel"] if type == "industrial" else surf["plaster"]
-			wall_col = colors[bi] if d.overrides.has(b["id"]) else PLAIN_WALLS[type]
+			wall_col = colors[bi] if d.overrides.has(b["id"]) or d.facades.has(b["id"]) else PLAIN_WALLS[type]
 		var roof_surf: Soup = surf["roof_flat"]
 		var roof_col := Color(0.55, 0.55, 0.55)
 		if pitched:
@@ -534,6 +544,7 @@ func _buildings() -> Dictionary:
 						Vector3(pc.x, roof_flat_y, pc.y), Vector3.UP, roof_col, pa * ROOF_UV, pb * ROOF_UV, pc * ROOF_UV)
 
 		var door_done := false
+		var photos: Array = d.facades.get(b["id"], [])
 		var longest := 0.0
 		for i in ring.size():
 			longest = maxf(longest, ring[i].distance_to(ring[(i + 1) % ring.size()]))
@@ -554,10 +565,35 @@ func _buildings() -> Dictionary:
 				var ya: float = roof_y.call(a) - wall_drop if pitched else top
 				var yb: float = roof_y.call(bb) - wall_drop if pitched else top
 				var n3 := Vector3(nrm.x, 0, nrm.y)
-				wall_surf.quad(Vector3(a.x, floor_y, a.y), Vector3(bb.x, floor_y, bb.y),
-						Vector3(bb.x, yb, bb.y), Vector3(a.x, ya, a.y), n3, wall_col,
-						Vector2(0, -floor_y) * WALL_UV, Vector2(len, -floor_y) * WALL_UV,
-						Vector2(len, -yb) * WALL_UV, Vector2(0, -ya) * WALL_UV)
+				# A wall photographed from the road (Vegbilder, NLOD) carries its real
+				# windows, doors and signs; nothing is generated on it.
+				var photo = _photo_for(photos, a, bb)
+				if photo != null:
+					var key := "photo_%d" % int(photo["atlas"])
+					if not surf.has(key):
+						surf[key] = Soup.new()
+					var pa := Vector2(photo["a"][0], photo["a"][1])
+					var pb := Vector2(photo["b"][0], photo["b"][1])
+					var py0: float = ground_c + float(photo["y0"])
+					var py1: float = ground_c + float(photo["y1"])
+					var rc: Array = photo["rect"]
+					var puv := func(p: Vector2, y: float) -> Vector2:
+						var s := clampf((p - pa).dot(pb - pa) / (pb - pa).length_squared(), 0.0, 1.0)
+						var t := clampf((py1 - y) / (py1 - py0), 0.0, 1.0)
+						return Vector2(float(rc[0]) + s * float(rc[2]), float(rc[1]) + t * float(rc[3]))
+					# The photo reaches down to the ground, in front of the generated foundation.
+					var a2 := a + nrm * 0.03
+					var b2 := bb + nrm * 0.03
+					var low := minf(d.ground(a.x, a.y), d.ground(bb.x, bb.y)) - 0.15
+					(surf[key] as Soup).quad(Vector3(a2.x, low, a2.y), Vector3(b2.x, low, b2.y),
+							Vector3(b2.x, yb, b2.y), Vector3(a2.x, ya, a2.y), n3, Color(1, 1, 1),
+							puv.call(a, low), puv.call(bb, low), puv.call(bb, yb), puv.call(a, ya))
+					door_done = true
+				else:
+					wall_surf.quad(Vector3(a.x, floor_y, a.y), Vector3(bb.x, floor_y, bb.y),
+							Vector3(bb.x, yb, bb.y), Vector3(a.x, ya, a.y), n3, wall_col,
+							Vector2(0, -floor_y) * WALL_UV, Vector2(len, -floor_y) * WALL_UV,
+							Vector2(len, -yb) * WALL_UV, Vector2(0, -ya) * WALL_UV)
 				if parapet:
 					# GENERATED parapet: inner face and metal capping
 					var ia := a - nrm * 0.25
@@ -566,6 +602,8 @@ func _buildings() -> Dictionary:
 							Vector3(ia.x, top, ia.y), Vector3.UP, Color(0.42, 0.43, 0.45))
 					surf["plain"].quad(Vector3(ia.x, roof_flat_y, ia.y), Vector3(ib.x, roof_flat_y, ib.y),
 							Vector3(ib.x, top, ib.y), Vector3(ia.x, top, ia.y), -n3, wall_col.darkened(0.25))
+				if photo != null:
+					continue
 				# GENERATED openings
 				var want_door := not door_done and len > longest * 0.45 and len > 2.2
 				_openings(surf, a, bb, nrm, floor_y, minf(ya, yb) if pitched else roof_flat_y, type, bi * 31 + i,
@@ -574,7 +612,7 @@ func _buildings() -> Dictionary:
 					door_done = true
 
 		# GENERATED corner boards on timber houses
-		if wall_surf == surf["timber"]:
+		if wall_surf == surf["timber"] and photos.is_empty():
 			for i in ring.size():
 				var p := ring[i]
 				var d1 := (p - ring[(i - 1 + ring.size()) % ring.size()]).normalized()
@@ -599,7 +637,7 @@ func _buildings() -> Dictionary:
 	var collision := PackedVector3Array()
 	for k in surf:
 		out["surfaces"][k] = (surf[k] as Soup).out()
-		if k != "glass" and k != "asphalt":
+		if k != "glass" and k != "asphalt" and k != "sign":
 			collision.append_array((surf[k] as Soup).v)
 	out["collision"] = collision
 	return out
@@ -610,7 +648,8 @@ func _buildings() -> Dictionary:
 ## islands, an asphalt forecourt and a price pylon by the road. The footprint and
 ## roof height are real. GENERATED: column and pump positions, the pylon's
 ## position, all sizes. No brand name or logo is reproduced.
-func _fuel_station(surf: Dictionary, ring: PackedVector2Array, obb: Dictionary, base: float, top: float) -> void:
+func _fuel_station(surf: Dictionary, ring: PackedVector2Array, obb: Dictionary, base: float, top: float) -> Array:
+	var signs := []
 	var plain: Soup = surf["plain"]
 	var c: Vector2 = obb["c"]
 	var u: Vector2 = obb["u"]
@@ -629,6 +668,15 @@ func _fuel_station(surf: Dictionary, ring: PackedVector2Array, obb: Dictionary, 
 				Vector3(ring[idx[i + 2]].x, under, ring[idx[i + 2]].y), Vector3.DOWN, Color(0.90, 0.90, 0.88))
 	for g: PackedVector2Array in Geometry2D.offset_polygon(ring, 0.14, Geometry2D.JOIN_ROUND):
 		_box(plain, g, top - 0.78, top - 0.20, yellow, yellow.darkened(0.15))
+	for g: PackedVector2Array in Geometry2D.offset_polygon(ring, 0.16, Geometry2D.JOIN_ROUND):
+		_box(plain, g, top - 0.52, top - 0.46, Color(0.86, 0.24, 0.08), Color(0.86, 0.24, 0.08))
+	# lit sign box in the middle of each long side, with the logo from the road photo
+	for sv in [1.0, -1.0]:
+		var sc0: Vector2 = c + v * ((hw + 0.14) * sv)
+		var nb: Vector2 = v * sv
+		_box(plain, PackedVector2Array([sc0 - u * 0.85, sc0 + u * 0.85, sc0 + u * 0.85 + nb * 0.14, sc0 - u * 0.85 + nb * 0.14]),
+				top - 0.97, top - 0.03, yellow.lightened(0.15), yellow)
+		_photo_sign(surf["sign"], sc0 + nb * 0.145, nb, top - 0.5, 1.62, 0.88, Rect2(0.02, 0.07, 0.45, 0.24))
 	# forecourt
 	var asphalt: Soup = surf["asphalt"]
 	var reach := 9.0
@@ -665,33 +713,32 @@ func _fuel_station(surf: Dictionary, ring: PackedVector2Array, obb: Dictionary, 
 			var p: Vector2 = c + u * (hl * t) + v * (hw * sv)
 			var lamp := PackedVector2Array([p - u * 0.25 - v * 0.25, p + u * 0.25 - v * 0.25, p + u * 0.25 + v * 0.25, p - u * 0.25 + v * 0.25])
 			_box(plain, lamp, under - 0.06, under, Color(1.0, 0.98, 0.90), Color(1, 1, 1))
-	# price pylon between the canopy and the nearest main road
-	var best := INF
-	var road_p := c + v * 20.0
-	for ri in d.roads.size():
-		if d.roads[ri]["class"] != "primary":
-			continue
-		for p: Vector2 in _road_cache[ri]:
-			if p.distance_to(c) < best:
-				best = p.distance_to(c)
-				road_p = p
-	var to_road := (road_p - c).normalized()
-	var pp := road_p - to_road * 6.0
-	var side := Vector2(-to_road.y, to_road.x)
+	# price pylon. Position and facing are real: triangulated from two road photos
+	# (Vegbilder FV00281 m07230 and m07260), good to a metre or two. Both faces
+	# carry the photographed south-west face (logo and prices as on 31 July 2024).
+	var pp := PYLON_AT
+	var face_n := PYLON_FACE
+	var side := Vector2(face_n.y, -face_n.x)  # the cabinet hangs on this side of the pole
 	var pg: float = d.ground(pp.x, pp.y)
-	_box(plain, PackedVector2Array([pp - side * 0.28 - to_road * 0.28, pp + side * 0.28 - to_road * 0.28,
-			pp + side * 0.28 + to_road * 0.28, pp - side * 0.28 + to_road * 0.28]), pg - 0.5, pg + 9.2, yellow, yellow)
-	var sc := pp - side * 1.55
-	var cab := PackedVector2Array([sc - side * 1.25 - to_road * 0.22, sc + side * 1.25 - to_road * 0.22,
-			sc + side * 1.25 + to_road * 0.22, sc - side * 1.25 + to_road * 0.22])
-	_box(plain, cab, pg + 5.4, pg + 9.1, yellow, yellow.darkened(0.15))
+	_box(plain, _ngon(pp, 0.27, 12), pg - 0.5, pg + 8.9, yellow, yellow)
+	var sc := pp + side * 1.25
+	var cab := PackedVector2Array([sc - side * 1.0 - face_n * 0.20, sc + side * 1.0 - face_n * 0.20,
+			sc + side * 1.0 + face_n * 0.20, sc - side * 1.0 + face_n * 0.20])
+	_box(plain, cab, pg + 5.2, pg + 9.1, yellow, yellow.darkened(0.15))
 	for face in [1.0, -1.0]:
-		for k in 2:  # blank price displays
-			var y0 := pg + 5.75 + k * 1.2
-			var f: Vector2 = sc + to_road * (0.225 * face)
-			plain.quad(Vector3(f.x - side.x * 0.85, y0, f.y - side.y * 0.85), Vector3(f.x + side.x * 0.85, y0, f.y + side.y * 0.85),
-					Vector3(f.x + side.x * 0.85, y0 + 0.7, f.y + side.y * 0.85), Vector3(f.x - side.x * 0.85, y0 + 0.7, f.y - side.y * 0.85),
-					Vector3(to_road.x * face, 0, to_road.y * face), Color(0.12, 0.10, 0.10))
+		_photo_sign(surf["sign"], sc + face_n * (0.205 * face), face_n * face, pg + 7.15, 1.98, 3.86, Rect2(0.0, 0.0, 0.5, 1.0))
+	return signs
+
+
+## A flat sign face textured with part of assets/signs/fuel_pylon.png.
+func _photo_sign(sg: Soup, at: Vector2, n: Vector2, y: float, w: float, h: float, uv: Rect2) -> void:
+	var right := Vector2(n.y, -n.x)  # to the viewer's right when facing the sign
+	var a := at - right * (w * 0.5)
+	var b := at + right * (w * 0.5)
+	sg.quad(Vector3(a.x, y - h * 0.5, a.y), Vector3(b.x, y - h * 0.5, b.y), Vector3(b.x, y + h * 0.5, b.y),
+			Vector3(a.x, y + h * 0.5, a.y), Vector3(n.x, 0, n.y), Color(1, 1, 1),
+			Vector2(uv.position.x, uv.end.y), Vector2(uv.end.x, uv.end.y),
+			Vector2(uv.end.x, uv.position.y), Vector2(uv.position.x, uv.position.y))
 
 
 static func _ngon(c: Vector2, r: float, n: int) -> PackedVector2Array:
@@ -713,6 +760,17 @@ func _box_walls(s: Soup, ring: PackedVector2Array, cen: Vector2, y0: float, y1: 
 		s.quad(Vector3(a.x, y0, a.y), Vector3(b.x, y0, b.y), Vector3(b.x, y1, b.y), Vector3(a.x, y1, a.y),
 				Vector3(nrm.x, 0, nrm.y), col,
 				Vector2(0, -y0 * WALL_UV), Vector2(l, -y0 * WALL_UV), Vector2(l, -y1 * WALL_UV), Vector2(0, -y1 * WALL_UV))
+
+
+## The photographed wall, if any, that the wall piece a-b is part of.
+static func _photo_for(photos: Array, a: Vector2, b: Vector2):
+	for ph in photos:
+		var pa := Vector2(ph["a"][0], ph["a"][1])
+		var pb := Vector2(ph["b"][0], ph["b"][1])
+		if Geometry2D.get_closest_point_to_segment(a, pa, pb).distance_to(a) < 0.05 \
+				and Geometry2D.get_closest_point_to_segment(b, pa, pb).distance_to(b) < 0.05:
+			return ph
+	return null
 
 
 static func _area(p: PackedVector2Array) -> float:
@@ -778,14 +836,17 @@ func _openings(surf: Dictionary, a: Vector2, b: Vector2, nrm: Vector2, floor_y: 
 	var rect := func(s: Soup, centre: float, y0: float, y1: float, w: float, off: float, col: Color) -> void:
 		var p0 := a + along * (centre - w * 0.5) + nrm * off
 		var p1 := a + along * (centre + w * 0.5) + nrm * off
-		s.quad(Vector3(p0.x, y0, p0.y), Vector3(p1.x, y0, p1.y), Vector3(p1.x, y1, p1.y), Vector3(p0.x, y1, p0.y), n3, col)
+		s.quad(Vector3(p0.x, y0, p0.y), Vector3(p1.x, y0, p1.y), Vector3(p1.x, y1, p1.y), Vector3(p0.x, y1, p0.y), n3, col,
+				Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0))
 	var block := func(s: Soup, centre: float, y0: float, y1: float, w: float, depth: float, col: Color) -> void:
 		var p0 := a + along * (centre - w * 0.5)
 		var p1 := a + along * (centre + w * 0.5)
 		_box(s, PackedVector2Array([p0, p1, p1 + nrm * depth, p0 + nrm * depth]), y0, y1, col, col)
 	var window := func(centre: float, y0: float, w: float, h: float, bars: int, transom: bool) -> void:
 		rect.call(plain, centre, y0 - 0.10, y0 + h + 0.10, w + 0.20, 0.03, trim)
-		rect.call(glass, centre, y0, y0 + h, w, 0.045, Color(1, 1, 1))
+		# the pane's colour carries two random numbers for the window shader
+		var ws := seed_ * 7 + int(centre * 13.0) + int(y0 * 5.0)
+		rect.call(glass, centre, y0, y0 + h, w, 0.045, Color(_rnd(ws, 61), _rnd(ws, 67), 0.0))
 		for k in bars:
 			rect.call(plain, centre - w * 0.5 + w * float(k + 1) / float(bars + 1), y0, y0 + h, 0.05, 0.055, trim)
 		if transom:
@@ -820,7 +881,7 @@ func _openings(surf: Dictionary, a: Vector2, b: Vector2, nrm: Vector2, floor_y: 
 		# shop front: glazing band, entrance, plain sign board (no brand)
 		var w := len - 2.0
 		rect.call(plain, len * 0.5, floor_y + 0.15, floor_y + 2.75, w + 0.2, 0.03, Color(0.22, 0.23, 0.25))
-		rect.call(glass, len * 0.5, floor_y + 0.25, floor_y + 2.65, w, 0.045, Color(1, 1, 1))
+		rect.call(glass, len * 0.5, floor_y + 0.25, floor_y + 2.65, w, 0.045, Color(0.5, 0.5, 1.0))
 		var nb := maxi(1, int(w / 2.4))
 		for k in nb + 1:
 			rect.call(plain, len * 0.5 - w * 0.5 + w * float(k) / float(nb), floor_y + 0.25, floor_y + 2.65, 0.07, 0.055,
@@ -853,7 +914,7 @@ func _openings(surf: Dictionary, a: Vector2, b: Vector2, nrm: Vector2, floor_y: 
 					dc = Color(0.90, 0.90, 0.88)
 				rect.call(plain, centre, floor_y, floor_y + 2.20, 1.20, 0.03, trim)
 				rect.call(plain, centre, floor_y, floor_y + 2.08, 0.98, 0.045, dc)
-				rect.call(glass, centre, floor_y + 1.30, floor_y + 1.85, 0.42, 0.055, Color(1, 1, 1))
+				rect.call(glass, centre, floor_y + 1.30, floor_y + 1.85, 0.42, 0.055, Color(0.0, 0.3, 0.0))
 				steps.call(centre, 1.7)
 				if not big:
 					block.call(plain, centre, floor_y + 2.28, floor_y + 2.36, 1.8, 0.85, Color(0.30, 0.30, 0.31))
@@ -941,9 +1002,7 @@ func _gardens(info: Array) -> Dictionary:
 				if near_wall or minf(ga, gb) < 1.2 or absf(ga - gb) > 1.2:
 					continue
 				if style < 0.45:
-					var hh := 1.0 + _rnd(hi, 53) * 0.7
-					var tint := Color(1, 1, 1).darkened(_rnd(hi, 57) * 0.25)
-					_strip_box(hedge, a, b, out * 0.38, ga, gb, hh, tint, false)
+					pass  # was a generated hedge; bushes now come from measured low vegetation (_trees)
 				else:
 					var col := TRIM if _rnd(hi, 59) < 0.7 else Color(0.45, 0.30, 0.20)
 					_strip_box(fence, a, b, out * 0.025, ga, gb, 0.85, col, true)
@@ -991,6 +1050,16 @@ func _roads() -> Dictionary:
 	var lines := []
 	var white := Color(0.92, 0.92, 0.90)
 	var yellow := Color(0.93, 0.74, 0.16)
+	# surveyed kerb lines from NVDB, as points every metre on a 4 m grid
+	var kerb_grid := {}
+	for k in d.nvdb.get("kerbs", []):
+		if not k.get("exact", false):
+			continue
+		for q: Vector2 in _resample(k["points"], 1.0):
+			var key := Vector2i(floori(q.x / 4.0), floori(q.y / 4.0))
+			if not kerb_grid.has(key):
+				kerb_grid[key] = PackedVector2Array()
+			kerb_grid[key].push_back(q)
 	for ri in d.roads.size():
 		var r: Dictionary = d.roads[ri]
 		var line: PackedVector2Array = _road_cache[ri]
@@ -1008,35 +1077,80 @@ func _roads() -> Dictionary:
 		var mid := PackedVector3Array()
 		var sides := PackedVector2Array()
 		var dist := PackedFloat32Array()
+		var wl := PackedFloat32Array()  # half width to the left (+side) and right at each sample
+		var wr := PackedFloat32Array()
 		var run := 0.0
 		for i in line.size():
 			var a := line[maxi(i - 1, 0)]
 			var b := line[mini(i + 1, line.size() - 1)]
 			var dir := (b - a).normalized()
 			var side := Vector2(-dir.y, dir.x)
+			sides.push_back(side)
+			# A surveyed kerb (NVDB) inside the assumed carriageway is the real
+			# edge: the carriageway stops there on that side.
+			var lim := Vector2(hw, hw)
+			if not gravel and cls in ["primary", "unclassified", "residential"]:
+				lim = _kerb_limits(kerb_grid, line[i], dir, side, hw)
+			wl.push_back(lim.x)
+			wr.push_back(lim.y)
+		for _pass in 2:  # no sudden steps in width
+			var sl := wl.duplicate()
+			var sr := wr.duplicate()
+			for i in line.size():
+				for k in [-2, -1, 1, 2]:
+					var j := clampi(i + k, 0, line.size() - 1)
+					sl[i] = minf(sl[i], wl[j] + 0.15 * absi(k))
+					sr[i] = minf(sr[i], wr[j] + 0.15 * absi(k))
+			wl = sl
+			wr = sr
+		for i in line.size():
+			var side := sides[i]
 			var p := line[i]
-			var l := p + side * hw
-			var rr := p - side * hw
+			var l := p + side * wl[i]
+			var rr := p - side * wr[i]
 			var y: float = maxf(d.ground(p.x, p.y), maxf(d.ground(l.x, l.y), d.ground(rr.x, rr.y))) + lift
 			if i > 0:
 				run += line[i].distance_to(line[i - 1])
 			left.push_back(Vector3(l.x, y, l.y))
 			right.push_back(Vector3(rr.x, y, rr.y))
 			mid.push_back(Vector3(p.x, y, p.y))
-			sides.push_back(side)
 			dist.push_back(run)
 		for i in line.size() - 1:
-			s.quad(left[i], right[i], right[i + 1], left[i + 1], Vector3.UP, tint,
-					Vector2(0, dist[i]) * ROAD_UV, Vector2(hw * 2.0, dist[i]) * ROAD_UV,
-					Vector2(hw * 2.0, dist[i + 1]) * ROAD_UV, Vector2(0, dist[i + 1]) * ROAD_UV)
+			if gravel:
+				s.quad(left[i], right[i], right[i + 1], left[i + 1], Vector3.UP, tint,
+						Vector2(0, dist[i]) * ROAD_UV, Vector2(hw * 2.0, dist[i]) * ROAD_UV,
+						Vector2(hw * 2.0, dist[i + 1]) * ROAD_UV, Vector2(0, dist[i + 1]) * ROAD_UV)
+			else:
+				# For the road shader the vertex colour is data, not a colour:
+				# r tint / 2, g signed distance from the centreline (0.5 + m / 16),
+				# b this side's half width / 8.
+				var cl0 := Color(tint.r * 0.5, 0.5 + wl[i] / 16.0, wl[i] / 8.0)
+				var cl1 := Color(tint.r * 0.5, 0.5 + wl[i + 1] / 16.0, wl[i + 1] / 8.0)
+				var cr0 := Color(tint.r * 0.5, 0.5 - wr[i] / 16.0, wr[i] / 8.0)
+				var cr1 := Color(tint.r * 0.5, 0.5 - wr[i + 1] / 16.0, wr[i + 1] / 8.0)
+				var q := [[left[i], cl0, Vector2(0, dist[i])], [left[i + 1], cl1, Vector2(0, dist[i + 1])],
+						[right[i + 1], cr1, Vector2(hw * 2.0, dist[i + 1])], [right[i], cr0, Vector2(hw * 2.0, dist[i])]]
+				# Godot front faces wind clockwise: front normal is (c - a) x (b - a).
+				if ((q[2][0] as Vector3) - (q[0][0] as Vector3)).cross((q[1][0] as Vector3) - (q[0][0] as Vector3)).y < 0.0:
+					q.reverse()
+				for k in [0, 1, 2, 0, 2, 3]:
+					s.v.push_back(q[k][0])
+					s.n.push_back(Vector3.UP)
+					s.c.push_back(q[k][1])
+					s.uv.push_back((q[k][2] as Vector2) * ROAD_UV)
 		# GENERATED markings, Norwegian convention on Fv281: yellow dashed
 		# centre line, white edge lines. Zebra stripes on mapped crossings.
 		var m: Soup = surf["marking"]
 		var up := Vector3(0, 0.012, 0)
 		if cls == "primary":
 			for i in line.size() - 1:
-				for off in [hw - 0.25, -(hw - 0.25)]:
-					_stripe(m, mid[i] + up, mid[i + 1] + up, sides[i], sides[i + 1], off, 0.10, white)
+				for sgn in [1.0, -1.0]:
+					var o0: float = ((wl[i] if sgn > 0.0 else wr[i]) - 0.25) * sgn
+					var o1: float = ((wl[i + 1] if sgn > 0.0 else wr[i + 1]) - 0.25) * sgn
+					var s0 := Vector3(sides[i].x, 0, sides[i].y)
+					var s1 := Vector3(sides[i + 1].x, 0, sides[i + 1].y)
+					m.quad(mid[i] + up + s0 * (o0 - 0.05), mid[i] + up + s0 * (o0 + 0.05),
+							mid[i + 1] + up + s1 * (o1 + 0.05), mid[i + 1] + up + s1 * (o1 - 0.05), Vector3.UP, white)
 				if fmod(dist[i], 12.0) < 3.0:  # 3 m line, 9 m gap
 					_stripe(m, mid[i] + up, mid[i + 1] + up, sides[i], sides[i + 1], 0.0, 0.10, yellow)
 		if "crossing" in flags:
@@ -1053,6 +1167,29 @@ func _roads() -> Dictionary:
 	for k in surf:
 		out["surfaces"][k] = (surf[k] as Soup).out()
 	return out
+
+
+## Half widths (left, right) of a carriageway at p, cut back to a surveyed
+## kerb that lies inside the assumed width.
+static func _kerb_limits(grid: Dictionary, p: Vector2, dir: Vector2, side: Vector2, hw: float) -> Vector2:
+	var lim := Vector2(hw, hw)
+	if grid.is_empty():
+		return lim
+	var key := Vector2i(floori(p.x / 4.0), floori(p.y / 4.0))
+	for dx in range(-2, 3):
+		for dy in range(-2, 3):
+			for q: Vector2 in grid.get(key + Vector2i(dx, dy), PackedVector2Array()):
+				var rel := q - p
+				if absf(rel.dot(dir)) > 1.2:
+					continue
+				var lat := rel.dot(side)
+				if absf(lat) < 1.6 or absf(lat) > hw + 0.2:
+					continue
+				if lat > 0.0:
+					lim.x = minf(lim.x, lat - 0.03)
+				else:
+					lim.y = minf(lim.y, -lat - 0.03)
+	return lim
 
 
 func _stripe(m: Soup, a: Vector3, b: Vector3, sa: Vector2, sb: Vector2, off: float, width: float, col: Color) -> void:
@@ -1136,7 +1273,23 @@ func _trees(info: Array) -> Dictionary:
 			pine.append_array(PackedFloat32Array(rec))
 		else:
 			broad.append_array(PackedFloat32Array(rec))
-	return {"broadleaf": broad, "pine": pine}
+	# Bushes and hedges: real positions and heights from the surface model
+	# (tools/low_vegetation.py). That they are bushes is an assumption: the
+	# data cannot tell a hedge from a parked car or a shed.
+	var shrub := PackedFloat32Array()
+	for si in d.low_vegetation.size():
+		var q: Array = d.low_vegetation[si]
+		var sx: float = q[0]
+		var sz: float = q[1]
+		var c := clampi(roundi((sx - d.h_x0) / d.h_step), 0, cols - 1)
+		var r := clampi(roundi((sz - d.h_z0) / d.h_step), 0, d.h_rows - 1)
+		if _verge[r * cols + c] > 0.6:
+			continue
+		var sy: float = d.ground(sx, sz)
+		if sy < 0.6:
+			continue
+		shrub.append_array(PackedFloat32Array([sx, sy - 0.08, sz, float(q[2]) + 0.2, _rnd(si, 13) * TAU, _rnd(si, 17)]))
+	return {"broadleaf": broad, "pine": pine, "shrub": shrub}
 
 
 # ---------------------------------------------------------------- road graph

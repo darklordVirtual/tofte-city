@@ -389,3 +389,105 @@ Wrong in our own screenshots: on Østre Strandvei a real pavement still lies par
 inside the drawn carriageway (the centreline from the dataset and NVDB's pavement
 do not agree); retaining walls are plain grey boxes that do not hold the slope;
 fences are flat panels.
+
+## D-024 Owner lifts the logo rule for photographed shop fronts, and the download limit for two trees (2026-12-27)
+
+- The owner asked for everything to be made as photorealistic as possible and,
+  when told that road photos of shops contain signs and logos, wrote "få med
+  butikker og logoer også". Shop fronts are therefore photo-textured from
+  Vegbilder with their real signs. This overrides the SDD line "Do not reproduce
+  brand logos or trade dress" for what the road photos show; the owner should
+  amend the SDD. Trademarks remain their owners'; the repository is public, and
+  that exposure is the owner's decision. Recognisable people are still left out.
+- The same message ("se på alle muligheter") was read as approval to fetch the
+  two mature Poly Haven tree scans over 200 MB (pine 627 MB, fir 275 MB) that had
+  been asked about twice. They are CC0 and stay in the git-ignored cache.
+
+## D-025 Brand sign on the fuel station, from the road photos (2026-12-27)
+
+The owner asked for the logo on the fuel station too, and then for the sign to be
+taken from the road photos so that it is exactly alike. `tools/rectify_sign.py`
+(run with Blender's Python) rectifies the price pylon's face from Vegbilder
+FV00281 S3D1 m07240 (and m07210 for the shaded face) into
+`assets/signs/fuel_pylon.png` (NLOD, in the manifest). The south-west, sunlit face
+is used on both sides of the pylon, with the prices of 31 July 2024, and its logo
+part on a sign box on each long side of the canopy. The source is about 140 pixels
+wide, so the sign is soft at close range. The pylon's position (10, -12) and
+facing are triangulated from two photos, good to a metre or two; the canopy also
+has the orange-red stripe. This is the owner's exception to the SDD's logo rule,
+as in D-024.
+
+## D-026 Numeric limits checked with the owner's MGAV (2026-12-27)
+
+The owner asked for MGAV (darklordVirtual/REMORA-vault, private) to be used to make
+sure all mathematical limits are correct. What MGAV's server can and cannot do
+here: it validates a rule written as a family (finite integer domains and
+predicates), by checking that two independent evaluators agree on every case and
+that always-true and always-false controls fail. It does not run the game; its
+claim level for this is SYNTHETIC_DEVELOPMENT_ONLY.
+
+Five limits were written as families and validated (all VALID_CANDIDATE, no
+evaluator disagreement): the play area, the height grid's index range, the pitch
+at which a fitted roof counts as pitched (7.0 degrees), the lowest ridge that
+counts as measured (2.2 m), and the depth at which a car is lost (below -1.2 m).
+They are in `data/bounds_families.json` with MGAV's spec hashes. Nothing was
+written to MGAV's ledger (`propose_family` was not called).
+
+`tests/test_bounds.gd` and `tests/test_bounds.py` then run the game's own
+functions on every case of every family (102 cases, each value at, just inside
+and just outside its limit). All agree.
+
+Found while doing this: **the play area was not enforced at all.** The player and
+the car could leave it. `main.gd` now holds the player and the driven car inside
+(`inside_play` in `tofte_data.gd`).
+
+Not covered: limits that are not simple comparisons (the coordinate
+transformation, the terrain interpolation, the roof fit itself). The coordinate
+frame was checked earlier against Kartverket's terrain (D-011, RMS 0.15 m).
+
+## D-027 Photorealism round: what the six tracks delivered and what is still wrong (2026-12-28)
+
+After the owner asked for everything to be made as photorealistic as possible and
+then listed faults (objects painted on facades, every building to be reviewed,
+asphalt, pavements, signs, lighting, landscape, figure, cars).
+
+- **Facades.** Walls along Fv281 carry rectified Vegbilder photos. Removing
+  foreground objects automatically (median over several photos and years) did
+  not work: recorded photo positions differ by up to 1.3 m, which gave blur and
+  doubled windows. All 103 candidate walls were therefore reviewed by eye;
+  46 walls on 27 buildings are kept, each with its verdict in
+  `docs/facade-review.md`. Kiwi, Sparebanken and the kiosk were dropped because
+  of cars, people and parasols in front.
+- **Every building** is listed in `docs/building-audit.md` (size against the laser
+  model, height, roof, colour, photographed walls). 378 buildings cannot be seen
+  from Fv281 and have no open image source.
+- **Lighting and ground.** AgX tonemap, sun and sky rebalanced, weathered asphalt
+  and worn markings (shaders), 3D grass around the camera, wet sand, calmer sea.
+  SSIL and SDFGI were measured and rejected (about 3.6 ms each): shade has no
+  bounced light.
+- **Street.** 70 of 100 sign plates have the official drawing (Wikimedia Commons,
+  public domain), 22 their real text; lowered kerbs, manholes, bins, real mast
+  types, retaining walls that hold the slope.
+- **Vegetation.** Mature pine and fir (Poly Haven, CC0) as hemi-octahedral
+  impostors with real meshes within 24 m; 29 010 bushes where the surface model
+  shows low vegetation. Broadleaf trees are still two South African scans.
+- **Player.** MakeHuman figure (CC0 assets, MPFB add-on GPL-3 installed in
+  Blender) with Quaternius animations (CC0).
+- **Cars.** One realistic CC BY model (Khronos CarConcept); four generated
+  everyday cars. No realistic everyday car is available under CC0 or CC BY
+  without a login; candidates for the owner to download are in
+  `docs/asset-survey.md`.
+- **Process.** Background jobs opened too many game windows at once;
+  `tools/one_godot.sh` now lets one through at a time.
+
+Tests on the combined state: 17 of 17 in Godot, 7 of 7 in Python, smoke run
+passed; 60 fps at the start position on a quiet machine (one position only).
+
+Wrong in our own screenshots of the combined state:
+- The cream corner building's photographed wall is taller than the real wall, so
+  the photo's roof and sky show on it, and a fascia board crosses it.
+- Grey anonymising blobs show in shop windows; a painted eave line shows on the
+  gable of a photographed house.
+- Black bands run along some kerbs.
+- A pavement end stands up as a white wedge on Østre Strandvei.
+- The sports car is out of place; the generated cars are plain.

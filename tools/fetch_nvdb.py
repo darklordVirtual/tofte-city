@@ -35,6 +35,7 @@ X0, X1, Z0, Z1 = -420.0, 480.0, -420.0, 320.0
 # NVDB object type ids (checked against the catalogue 2026-12-27).
 T_GUARDRAIL, T_FENCE, T_KERB, T_SHELTER, T_SIDEWALK, T_WALL = 5, 7, 9, 25, 48, 62
 T_LIGHT, T_SIGNPOST, T_SIGN, T_HUMP, T_SPEED, T_DIVIDER, T_CROSSING, T_WIDTH = 87, 95, 96, 103, 105, 172, 174, 838
+T_LOWERED_KERB, T_BIN, T_MANHOLE, T_MAST, T_BOARD, T_TACTILE = 10, 27, 83, 181, 766, 859
 
 
 def get(url):
@@ -216,12 +217,6 @@ def main():
             out.append(rec)
         return out
 
-    def num(v):
-        try:
-            return float(v)
-        except (TypeError, ValueError):
-            return None
-
     def sign_extra(o, p):
         full = p.get("Skiltnummer") or ""
         no = full.split(" - ")[0].strip()
@@ -236,6 +231,34 @@ def main():
                 rec[key.lower().replace("ø", "o")] = p[key]
         return rec
 
+    def num(v):
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            return None
+
+    # Mast type, visible length and arm come from the Lysmast objects, matched
+    # to the lighting points by their place on the road centreline.
+    masts = []
+    for o in objs(T_MAST):
+        _, cpts = parse_wkt(o.get("lokasjon", {}).get("geometri", {}).get("wkt"))
+        if cpts:
+            pr = props(o)
+            masts.append((cpts[0], pr.get("Type") or "", num(pr.get("Mastelengde, synlig")), pr.get("Utligger") or ""))
+
+    def light_extra(o, p):
+        rec = {"owner": p.get("Eier") or ""}
+        _, cpts = parse_wkt(o.get("lokasjon", {}).get("geometri", {}).get("wkt"))
+        if cpts:
+            best = min(masts, key=lambda m: math.hypot(m[0][0] - cpts[0][0], m[0][1] - cpts[0][1]), default=None)
+            if best and math.hypot(best[0][0] - cpts[0][0], best[0][1] - cpts[0][1]) < 1.5:
+                rec["mast"] = best[1]
+                if best[2] is not None:
+                    rec["height"] = best[2]
+                if best[3]:
+                    rec["arm"] = best[3] == "Ja"
+        return rec
+
     data = {
         "meta": {
             "source": "Nasjonal vegdatabank (NVDB), Statens vegvesen, API Les V4",
@@ -248,7 +271,7 @@ def main():
                     "road centreline and a side (V left, H right of the link direction; 'left' is that "
                     "direction's unit normal).",
         },
-        "lights": point_layer(T_LIGHT, lambda o, p: {"owner": p.get("Eier") or ""}),
+        "lights": point_layer(T_LIGHT, light_extra),
         "signs": point_layer(T_SIGN, sign_extra),
         "humps": point_layer(T_HUMP, lambda o, p: {"type": p.get("Type") or ""}),
         "kerbs": line_layer(T_KERB, lambda o, p: {"material": p.get("Materialtype") or ""}),
@@ -266,6 +289,12 @@ def main():
         "road_widths": line_layer(T_WIDTH, lambda o, p: {"width": num(p.get("Dekkebredde")) or num(p.get("Kjørebanebredde"))}),
         "crossings": poly_layer(T_CROSSING, lambda o, p: {"raised": p.get("Hevet") == "Ja",
                                                           "island": p.get("Trafikkøy") == "Ja"}),
+        "manholes": point_layer(T_MANHOLE, lambda o, p: {"cover": p.get("Lokk/rist, type") or "",
+                                                         "place": p.get("Plassering") or ""}),
+        "lowered_kerbs": point_layer(T_LOWERED_KERB, lambda o, p: {"length": num(p.get("Lengde"))}),
+        "bins": point_layer(T_BIN, lambda o, p: {"type": p.get("Type") or ""}),
+        "timetables": point_layer(T_BOARD, lambda o, p: {"mount": p.get("Oppsettingsutstyr") or ""}),
+        "tactile": line_layer(T_TACTILE, lambda o, p: {"use": p.get("Bruksområde") or ""}),
         "shelters": poly_layer(T_SHELTER, lambda o, p: {"material": p.get("Materialtype") or ""}),
     }
     with open(OUT, "w", encoding="utf8") as f:

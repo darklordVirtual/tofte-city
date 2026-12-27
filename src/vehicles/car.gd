@@ -14,6 +14,8 @@ const PEAK_TORQUE := 250.0  # Nm
 const BRAKE_FORCE := 38.0
 const BRAKE_BIAS_FRONT := 0.62
 const MAX_STEER := 0.60
+const MODEL_DIRS := ["res://assets_private/vehicles/", "res://assets/vehicles/"]
+static var _spawned := 0
 
 var body_color := Color(0.7, 0.1, 0.1)
 var controlled := false
@@ -22,6 +24,9 @@ var sunk := false
 var external_input: Variant = null
 var gear := 1  # -1 reverse, 1..5
 var rpm := IDLE_RPM
+## Name of the car model (see available_models). Empty: the next one in turn.
+var model := ""
+var wheel_radius_m := WHEEL_R
 var _front: Array[VehicleWheel3D] = []
 var _rear: Array[VehicleWheel3D] = []
 
@@ -30,12 +35,152 @@ func _ready() -> void:
 	mass = 1350.0
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = Vector3(0, -0.25, 0.1)
+	if model.is_empty():
+		var names := available_models()
+		if not names.is_empty():
+			model = names[_spawned % names.size()]
+		_spawned += 1
+	var spec := _load_model(model)
+	var r := WHEEL_R
+	var wheel_at := {"fl": Vector3(0.80, 0, 1.35), "fr": Vector3(-0.80, 0, 1.35),
+			"rl": Vector3(0.80, 0, -1.30), "rr": Vector3(-0.80, 0, -1.30)}
+	var size := Vector3(1.75, 1.45, 4.3)
+	if not spec.is_empty():
+		var info: Dictionary = spec["info"]
+		r = float(info["radius"])
+		size = Vector3(info["size"][0], info["size"][1], info["size"][2])
+		for k in wheel_at:
+			wheel_at[k] = Vector3(info["wheels"][k][0], 0, info["wheels"][k][2])
+		mass = 1100.0 + 95.0 * size.x * size.y * size.z / 3.0   # GENERATED: heavier when bigger
+	wheel_radius_m = r
+	# The body origin rests about (r + 0.095) m over the road (measured with the
+	# suspension below), so the model's ground plane goes that far under it.
+	var floor_y := -(r + 0.095)
 	var cs := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(1.75, 0.75, 4.3)
+	var body_h := maxf(size.y * 0.62, 0.6)
+	box.size = Vector3(minf(size.x, 2.0) * 0.94, body_h, size.z * 0.97)
 	cs.shape = box
-	cs.position = Vector3(0, 0.25, 0)
+	cs.position = Vector3(0, floor_y + 0.24 + body_h * 0.5, (wheel_at["fl"].z + wheel_at["rl"].z) * 0.5)
 	add_child(cs)
+
+	var wheel_meshes := {}
+	if spec.is_empty():
+		_build_blockout_body()
+	else:
+		var root: Node3D = (spec["scene"] as PackedScene).instantiate()
+		root.position.y = floor_y
+		add_child(root)
+		_apply_materials(root)
+		for k in wheel_at:
+			var wn := root.find_child("wheel_" + k, true, false)
+			if wn:
+				wheel_meshes[k] = wn
+
+	for k in ["fl", "fr", "rl", "rr"]:
+		var front: bool = k.begins_with("f")
+		var w := VehicleWheel3D.new()
+		w.position = Vector3(wheel_at[k].x, 0.05, wheel_at[k].z)
+		w.wheel_radius = r
+		w.wheel_rest_length = 0.20
+		w.suspension_travel = 0.22
+		w.suspension_stiffness = 42.0
+		w.suspension_max_force = 9000.0 * mass / 1350.0
+		w.damping_compression = 2.6
+		w.damping_relaxation = 3.4
+		w.wheel_friction_slip = 2.6 if front else 2.4
+		w.wheel_roll_influence = 0.25
+		w.use_as_steering = front
+		w.use_as_traction = front  # front-wheel drive
+		add_child(w)
+		if wheel_meshes.has(k):
+			var wn: Node3D = wheel_meshes[k]
+			# keep the wheel's own orientation relative to the car, centred on the wheel node
+			var rel: Transform3D = global_transform.affine_inverse() * wn.global_transform
+			wn.get_parent().remove_child(wn)
+			w.add_child(wn)
+			wn.transform = Transform3D(rel.basis, Vector3.ZERO)
+		else:
+			_build_blockout_wheel(w, r)
+		(_front if front else _rear).push_back(w)
+
+
+## Car models: `<name>.glb` with a `body` mesh and `wheel_fl|fr|rl|rr` nodes whose
+## origins are the wheel centres, front toward +Z, ground at y = 0, plus
+## `<name>.json` (wheels, radius, size). Models in assets_private/vehicles/ (not
+## in git, the owner's own downloads) replace the ones in assets/vehicles/.
+static func available_models() -> Array:
+	for dir in MODEL_DIRS:
+		var names := []
+		var d := DirAccess.open(dir)
+		if d == null:
+			continue
+		var files := Array(d.get_files())
+		files.sort()
+		for f in files:
+			if (f as String).ends_with(".json") and ResourceLoader.exists(dir + (f as String).get_basename() + ".glb"):
+				names.push_back((f as String).get_basename())
+		if not names.is_empty():
+			return names
+	return []
+
+
+static func _load_model(name_: String) -> Dictionary:
+	if name_.is_empty():
+		return {}
+	for dir in MODEL_DIRS:
+		var glb: String = dir + name_ + ".glb"
+		var text := FileAccess.get_file_as_string(dir + name_ + ".json")
+		if ResourceLoader.exists(glb) and not text.is_empty():
+			var scene = load(glb)
+			var info = JSON.parse_string(text)
+			if scene is PackedScene and info is Dictionary:
+				return {"scene": scene, "info": info}
+	return {}
+
+
+## Paint takes the car's colour; glass and the second paint are replaced so
+## they look the same from every source. Other materials stay as imported.
+func _apply_materials(root: Node) -> void:
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = body_color
+	paint.metallic = 0.55
+	paint.roughness = 0.28
+	paint.clearcoat_enabled = true
+	paint.clearcoat = 1.0
+	paint.clearcoat_roughness = 0.08
+	var second := StandardMaterial3D.new()
+	second.albedo_color = Color(0.06, 0.06, 0.065)
+	second.metallic = 0.4
+	second.roughness = 0.35
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.03, 0.04, 0.05)
+	glass.metallic = 0.9
+	glass.roughness = 0.05
+	var see_through := StandardMaterial3D.new()
+	see_through.albedo_color = Color(0.10, 0.13, 0.15, 0.45)
+	see_through.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	see_through.metallic = 0.6
+	see_through.roughness = 0.04
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		if mesh == null:
+			continue
+		for i in mesh.get_surface_count():
+			var m := mesh.surface_get_material(i)
+			var n := m.resource_name if m else ""
+			if n == "paint" or n.begins_with("Paint 1"):
+				(mi as MeshInstance3D).set_surface_override_material(i, paint)
+			elif n.begins_with("Paint 2"):
+				(mi as MeshInstance3D).set_surface_override_material(i, second)
+			elif n == "glass":
+				(mi as MeshInstance3D).set_surface_override_material(i, glass)
+			elif n == "Glass":   # a model with an interior behind the glass
+				(mi as MeshInstance3D).set_surface_override_material(i, see_through)
+
+
+## Fallback when no car model has been imported: the old extruded profile.
+func _build_blockout_body() -> void:
 	var paint := StandardMaterial3D.new()
 	paint.albedo_color = body_color
 	paint.metallic = 0.5
@@ -70,47 +215,21 @@ func _ready() -> void:
 	for sx in [-0.62, 0.62]:
 		_box(Vector3(0.34, 0.12, 0.05), Vector3(sx, 0.30, 2.15), lamp)
 		_box(Vector3(0.26, 0.16, 0.05), Vector3(sx, 0.36, -2.17), tail)
+
+
+func _build_blockout_wheel(w: VehicleWheel3D, r: float) -> void:
 	var tyre := StandardMaterial3D.new()
 	tyre.albedo_color = Color(0.06, 0.06, 0.06)
 	tyre.roughness = 0.9
-	for spec in [[0.80, 1.35, true], [-0.80, 1.35, true], [0.80, -1.30, false], [-0.80, -1.30, false]]:
-		var w := VehicleWheel3D.new()
-		w.position = Vector3(spec[0], 0.05, spec[1])
-		w.wheel_radius = WHEEL_R
-		w.wheel_rest_length = 0.20
-		w.suspension_travel = 0.22
-		w.suspension_stiffness = 42.0
-		w.suspension_max_force = 9000.0
-		w.damping_compression = 2.6
-		w.damping_relaxation = 3.4
-		w.wheel_friction_slip = 2.6 if spec[2] else 2.4
-		w.wheel_roll_influence = 0.25
-		w.use_as_steering = spec[2]
-		w.use_as_traction = spec[2]  # front-wheel drive
-		var mi := MeshInstance3D.new()
-		var cyl := CylinderMesh.new()
-		cyl.top_radius = WHEEL_R
-		cyl.bottom_radius = WHEEL_R
-		cyl.height = 0.22
-		mi.mesh = cyl
-		mi.rotation.z = PI * 0.5
-		mi.material_override = tyre
-		w.add_child(mi)
-		var rim := MeshInstance3D.new()
-		var rc := CylinderMesh.new()
-		rc.top_radius = WHEEL_R * 0.62
-		rc.bottom_radius = WHEEL_R * 0.62
-		rc.height = 0.235
-		rim.mesh = rc
-		rim.rotation.z = PI * 0.5
-		var rm := StandardMaterial3D.new()
-		rm.albedo_color = Color(0.72, 0.73, 0.75)
-		rm.metallic = 0.9
-		rm.roughness = 0.35
-		rim.material_override = rm
-		w.add_child(rim)
-		add_child(w)
-		(_front if spec[2] else _rear).push_back(w)
+	var mi := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = r
+	cyl.bottom_radius = r
+	cyl.height = 0.22
+	mi.mesh = cyl
+	mi.rotation.z = PI * 0.5
+	mi.material_override = tyre
+	w.add_child(mi)
 
 
 ## Prism from a side profile, mirrored across the car's width.
@@ -170,6 +289,14 @@ func forward_speed() -> float:
 	return linear_velocity.dot(global_transform.basis.z)
 
 
+## R-GAME-03: a car this deep is lost. Strictly below, so a car at exactly SINK_Y is not.
+const SINK_Y := -1.2
+
+
+static func is_sunk_at(y: float) -> bool:
+	return y < SINK_Y
+
+
 static func torque_at(r: float) -> float:
 	# Flat-topped petrol engine curve, peak around 3500 rpm.
 	var x := clampf(r / MAX_RPM, 0.0, 1.0)
@@ -198,7 +325,7 @@ func _physics_process(_dt: float) -> void:
 		steer = external_input.y
 		hand = external_input.z > 0.5
 	drive(throttle, steer, hand)
-	if not sunk and global_position.y < -1.2:
+	if not sunk and is_sunk_at(global_position.y):
 		sunk = true  # in the fjord: the car is lost (R-GAME-03)
 		linear_damp = 3.0
 		angular_damp = 3.0
@@ -214,7 +341,7 @@ func drive(throttle: float, steer: float, handbrake: bool) -> void:
 	elif throttle > 0.1 and gear == -1 and v > -0.8:
 		gear = 1
 	var ratio: float = (REVERSE if gear == -1 else GEARS[gear - 1]) * FINAL
-	rpm = clampf(speed / WHEEL_R * ratio * 60.0 / TAU, IDLE_RPM, MAX_RPM)
+	rpm = clampf(speed / wheel_radius_m * ratio * 60.0 / TAU, IDLE_RPM, MAX_RPM)
 	if gear > 0:
 		if rpm > 5600.0 and gear < GEARS.size():
 			gear += 1
@@ -224,12 +351,12 @@ func drive(throttle: float, steer: float, handbrake: bool) -> void:
 	var brake_f := 0.0
 	if gear == -1:
 		if throttle < 0.0:
-			force = throttle * torque_at(rpm) * ratio / WHEEL_R
+			force = throttle * torque_at(rpm) * ratio / wheel_radius_m
 		elif throttle > 0.0:
 			brake_f = BRAKE_FORCE
 	else:
 		if throttle > 0.0 and rpm < MAX_RPM - 50.0:
-			force = throttle * torque_at(rpm) * ratio / WHEEL_R
+			force = throttle * torque_at(rpm) * ratio / wheel_radius_m
 		elif throttle < 0.0:
 			brake_f = BRAKE_FORCE * -throttle
 	if not controlled and external_input == null:

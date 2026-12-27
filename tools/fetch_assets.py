@@ -20,7 +20,7 @@ DEST = os.path.join(ROOT, "assets", "textures")
 MANIFEST = os.path.join(ROOT, "assets", "MANIFEST.csv")
 AUTHOR = "ambientCG (Lennart Demes)"
 LICENCE = "CC0 1.0"
-KEEP = ("Color", "NormalGL", "Roughness", "AmbientOcclusion")
+KEEP = ("Color", "NormalGL", "Roughness", "AmbientOcclusion", "Opacity")
 # id -> what it is used for
 ASSETS = {
     "Planks010": "painted timber cladding",
@@ -37,6 +37,10 @@ ASSETS = {
     "Concrete034": "foundations, steps, kerbs",
     "CorrugatedSteel005": "industrial cladding",
     "Moss002": "clipped garden hedges (stand-in for a hedge scan)",
+    "Asphalt031": "pavements: worn light asphalt",
+    "Granite005A": "granite kerb stones",
+    "Fence003": "chain-link fences (with opacity map)",
+    "Rock030": "natural stone retaining walls",
 }
 
 

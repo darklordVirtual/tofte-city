@@ -57,6 +57,11 @@ def point_in_polygon(poly, x, z):
     return inside
 
 
+def ridge_is_measured(height_m):
+    """SDD Appendix A: a ridge lower than MIN_RIDGE is not a measurement (tests/test_bounds.py)."""
+    return height_m >= MIN_RIDGE
+
+
 def measure_ridge(fp, dtm, dom):
     xs = [p[0] for p in fp]
     zs = [p[1] for p in fp]
@@ -89,7 +94,7 @@ def main():
     for i, b in enumerate(d["buildings"]):
         ridge, raw = measure_ridge(b["footprint"], dtm, dom)
         e = {"id": "b%03d" % (i + 1), "type": b["type"], "osm_levels": b["osm_levels"],
-             "ridge_height_m": r3(ridge) if ridge is not None and ridge >= MIN_RIDGE else None,
+             "ridge_height_m": r3(ridge) if ridge is not None and ridge_is_measured(ridge) else None,
              "ridge_height_raw_m": r3(raw) if raw is not None else None,
              "footprint": pts(b["footprint"])}
         if "rect" in b:

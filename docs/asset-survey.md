@@ -208,3 +208,40 @@ public repository redistributes nothing.
    source outside the current policy.
 3. **Blender:** both fallbacks and MPFB2 need it (about 1 GB, free, GPL; a build tool
    only, nothing of it ships).
+
+## Cars, second survey (2026-12-27)
+
+Asked for by the owner ("realistiske biler"). Checked for realistic cars under CC0 or
+CC BY that can be fetched without an account:
+
+| Source | Found | Usable without login |
+|---|---|---|
+| Poly Haven (API, category vehicles) | nothing; `covered_car` is a car under a tarpaulin | - |
+| Khronos glTF-Sample-Assets `CarConcept` | realistic concept sports car, CC BY 4.0 (Khronos logos excluded from the licence), made from the public-domain "Free Concept Car 004" by Unity Fan | yes, used |
+| Sketchfab search API, CC0, cars | 1:24 scale models of real makes by Nozich (Renault 12, Renault 5, VW Golf Mk1, Peugeot 205, Tofaş Şahin) | no: download answers 401 without a token |
+| Sketchfab search API, CC BY, cars | "Generic passenger car pack" and "Generic civil service vehicles pack" by Comrade1280 (unbranded modern cars); fictional makes by Daniel Zhabotins (estates, vans, pickups, about 20k triangles each) | no: needs a Sketchfab login |
+| OpenGameArt, itch.io, Quaternius, Kenney | CC0 cars exist but are low-poly or stylised, not realistic | not used |
+| three.js example `ferrari.glb` | a real make (Ferrari 458), CC BY | not used: a branded supercar |
+
+Result: one realistic model could be used (the concept car). No realistic everyday
+car (estate, hatchback, SUV, van) is available under these licences without an
+account. Four generic everyday cars are therefore GENERATED in Blender
+(`tools/build_generic_cars.py`); they have the right proportions and proper
+wheels but are plain, without door lines, interiors or detailed lamps.
+
+Best candidates for the owner to download (Sketchfab login, free), into
+`assets_private/vehicles/` (git-ignored; `car.gd` prefers that folder):
+
+- Generic passenger car pack, Comrade1280, CC BY 4.0:
+  https://sketchfab.com/3d-models/20f9af9b8a404d5cb022ac6fe87f21f5
+- Generic civil service vehicles pack, Comrade1280, CC BY 4.0:
+  https://sketchfab.com/3d-models/8ff2a13f30914932a70c7950cfa58465
+- Fairheaven SW '84 (estate), Daniel Zhabotins, CC BY 4.0:
+  https://sketchfab.com/3d-models/aa0becb6e854422596cac6b21bf79787
+- Shvan '92 (van), Daniel Zhabotins, CC BY 4.0:
+  https://sketchfab.com/3d-models/09d718c9cf72401b8534d265a06a803f
+
+Licences above are as the Sketchfab API reported them; check each page before use.
+A downloaded model needs the same preparation as `tools/prepare_car_concept.py`
+does (a `body` mesh, `wheel_fl|fr|rl|rr` nodes centred on the wheels, front toward
++Z, ground at y = 0, and a `<name>.json` with wheel positions, radius and size).

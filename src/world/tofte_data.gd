@@ -13,6 +13,8 @@ var areas: Array
 var pois: Array
 var bounds: Dictionary
 var overrides := {}  # per-building corrections, data/overrides.json (tools/facade_colours.py)
+var facades := {}  # building id -> photographed walls, data/facades.json (tools/bake_facades.py)
+var low_vegetation: Array = []  # bushes and hedges [x, z, height], tools/low_vegetation.py
 var nvdb := {}  # empty if data/nvdb.json is missing: the world then has no roadside objects
 
 var h_cols := 0
@@ -37,6 +39,12 @@ func load_all() -> bool:
 	var ov_text := FileAccess.get_file_as_string("res://data/overrides.json")
 	if not ov_text.is_empty():
 		overrides = JSON.parse_string(ov_text)["buildings"]
+	var fa_text := FileAccess.get_file_as_string("res://data/facades.json")
+	if not fa_text.is_empty():
+		facades = JSON.parse_string(fa_text)["buildings"]
+	var lv_text := FileAccess.get_file_as_string("res://data/low_vegetation.json")
+	if not lv_text.is_empty():
+		low_vegetation = JSON.parse_string(lv_text)["points"]
 	var nv_text := FileAccess.get_file_as_string(NVDB_PATH)
 	if not nv_text.is_empty():
 		nvdb = JSON.parse_string(nv_text)
@@ -73,6 +81,15 @@ func ground(x: float, z: float) -> float:
 	if tx + tz <= 1.0:
 		return h00 + (h10 - h00) * tx + (h01 - h00) * tz
 	return h11 + (h01 - h11) * (1.0 - tx) + (h10 - h11) * (1.0 - tz)
+
+
+## Limits checked case by case in tests/test_bounds.gd (data/bounds_families.json).
+func inside_play(x: float, z: float) -> bool:
+	return x >= float(bounds["x0"]) and x <= float(bounds["x1"]) and z >= float(bounds["z0"]) and z <= float(bounds["z1"])
+
+
+func has_sample(col: int, row: int) -> bool:
+	return col >= 0 and col <= h_cols - 1 and row >= 0 and row <= h_rows - 1
 
 
 func landcover(x: float, z: float) -> String:

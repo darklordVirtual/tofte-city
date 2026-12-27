@@ -3,50 +3,12 @@
  "source": "https://polyhaven.com/a/tree_small_02",
  "licence": "CC0 1.0",
  "source_polygons": 2062487,
- "height_m": 4.5567,
- "width_m": 5.8543,
- "sides": [
-  {
-   "azimuth_deg": 0.0,
-   "uv": [
-    0.0,
-    0.0,
-    0.5,
-    0.5
-   ],
-   "width_m": 6.029882364273071,
-   "height_m": 6.029882364273071
-  },
-  {
-   "azimuth_deg": 60.0,
-   "uv": [
-    0.5,
-    0.0,
-    1.0,
-    0.5
-   ],
-   "width_m": 6.029882364273071,
-   "height_m": 6.029882364273071
-  },
-  {
-   "azimuth_deg": 120.0,
-   "uv": [
-    0.0,
-    0.5,
-    0.5,
-    1.0
-   ],
-   "width_m": 6.029882364273071,
-   "height_m": 6.029882364273071
-  }
- ],
- "top": {
-  "uv": [
-   0.5,
-   0.5,
-   1.0,
-   1.0
-  ],
-  "size_m": 6.029882364273071
- }
+ "height_m": 4.5317,
+ "width_m": 4.5515,
+ "frames": 6,
+ "frame_w_m": 5.4117,
+ "frame_h_m": 5.4117,
+ "centre_y_m": 2.2659,
+ "centre_x_m": 0.1444,
+ "centre_z_m": 0.7508
 }

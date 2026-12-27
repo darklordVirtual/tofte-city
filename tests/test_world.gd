@@ -168,7 +168,9 @@ func test_r_legal_01_manifest(c) -> void:
 		rows[cols[0]] = cols
 		c.ok(cols.size() >= 6, "manifest row %d is incomplete" % i)
 		if cols.size() >= 4:
-			c.ok(cols[3].begins_with("CC0") or cols[3].begins_with("CC BY") and not cols[3].begins_with("CC BY-"),
+			# NLOD (Norwegian Licence for Open Government Data) was approved by the owner, decision D-022.
+			c.ok(cols[3].begins_with("CC0") or cols[3].begins_with("NLOD")
+					or cols[3].begins_with("CC BY") and not cols[3].begins_with("CC BY-"),
 					"licence not allowed: " + lines[i])
 	var stack := ["res://assets"]
 	while not stack.is_empty():
@@ -216,3 +218,8 @@ func test_street_objects_from_nvdb(c) -> void:
 		c.eq(int(st["counts"][k]), (nv[k] as Array).size(), "street layer count for " + k)
 	c.note("street lights: %d real (NVDB), %d generated; sign plates: %d; farthest from a road %.1f m" % [
 			real.size(), made.size(), (st["signs"] as Array).size(), worst])
+	var cn: Dictionary = st["counts"]
+	c.ok(int(cn["signs_official_face"]) + int(cn["signs_real_text"]) >= int(cn["signs"]) * 0.9,
+			"fewer than 9 in 10 sign plates have an official face or their real text")
+	c.note("sign faces: %d official drawing, %d real text from NVDB, %d drawn by the build" % [
+			cn["signs_official_face"], cn["signs_real_text"], cn["signs_drawn"]])

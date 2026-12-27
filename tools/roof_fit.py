@@ -14,6 +14,11 @@ MIN_PITCH_DEG = 7.0    # flatter than this counts as flat
 TRIM = 0.15
 
 
+def is_pitched(pitch_deg):
+    """The limit between a flat and a pitched roof (tests/test_bounds.py)."""
+    return pitch_deg >= MIN_PITCH_DEG
+
+
 def obb(building):
     """Same box as the game's world builder: long axis u, short axis v."""
     fp = building["footprint"]
@@ -110,7 +115,7 @@ def fit(building, dom, inside):
             name = g
     k, rms = res[name]
     pitch = math.degrees(math.atan(abs(k)))
-    if name == "flat" or pitch < MIN_PITCH_DEG or rms > flat_rms * 0.8:
+    if name == "flat" or not is_pitched(pitch) or rms > flat_rms * 0.8:
         if flat_rms > 0.35:
             return None  # neither clearly pitched nor clearly flat
         return {"shape": "flat", "pitch_deg": 0.0, "fit_rms_m": round(flat_rms, 2), "samples": len(h)}
