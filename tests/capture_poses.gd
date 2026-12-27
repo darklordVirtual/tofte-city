@@ -22,6 +22,7 @@ func _initialize() -> void:
 	_main = load("res://src/main.tscn").instantiate()
 	root.add_child(_main)
 	_cam = Camera3D.new()
+	_cam.near = 0.2
 	_cam.far = 4000.0
 	root.add_child(_cam)
 

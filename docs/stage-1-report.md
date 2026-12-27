@@ -3,6 +3,10 @@
 Date 2026-12-27. Stage 1 plus the parts the owner asked to have early: a runnable,
 drivable game on the real layout. It is a blockout. Nothing in it is a final asset.
 
+**Update, same day:** after the owner's feedback a first visual pass was added on top
+of the blockout (decision D-016). The screenshots below are from after that pass. The
+defect list has been updated to match.
+
 ## Run it
 
 ```
@@ -60,9 +64,12 @@ All poses now have fixed coordinates.
 | ![7](stage-1/pose_07_ringveien_gardens.png) 7 Ringveien | ![8](stage-1/pose_08_apotekerstranda_shore.png) 8 Apotekerstranda |
 | ![9](stage-1/pose_09_pier.png) 9 pier | ![10](stage-1/pose_10_west_hill_path.png) 10 west hill |
 
-What they show, plainly: the layout, the heights and the shoreline are recognisably
-Tofte from the air. At street level it is boxes on green ground. Nothing here meets
-the realism goal, and it is not meant to yet.
+What they show, plainly: from the air it now reads as Tofte, with tile roofs, forest
+on the west hill and green shallows. At street level the ground, roads and walls have
+real scanned materials, but trees, cars and the player are plainly generated, and the
+gardens are empty. It does not meet the realism goal yet.
+
+![play](stage-1/play_car_and_player.png)
 
 Pose 1 has not been compared with the reference photo. The photo is still not on the
 Mac.
@@ -71,12 +78,12 @@ Mac.
 
 | # | Defect | Fix in |
 |---|---|---|
-| 1 | Roads are flat strips laid over the terrain. At junctions strips overlap at different heights, and on side slopes one edge floats. Terrain is not smoothed under roads. | Stage 3 |
+| 1 | Roads now lie in levelled terrain, but junctions are overlapping strips, there are no kerbs, and markings run straight through junctions. | Stage 3 |
 | 2 | The terrain is 2 m, not 1 m, and is not checked against DTM1 or the OSM coastline. | Stage 2 |
-| 3 | Buildings are flat-topped prisms in generated colours. No roofs, windows or doors. | Stage 4 |
-| 4 | The sea is a flat tinted plane. | Stage 2 |
-| 5 | Player and cars are a capsule and boxes with no animation. Car handling is a first guess. No engine sound. | Stage 5 |
-| 6 | No trees. The canopy points are in the dataset but not used. | Stage 4 |
+| 3 | Buildings have generated gable roofs, colours, windows and doors, but no trim, eaves, gutters or chimneys, and glass reflects nothing. | Stage 4 |
+| 4 | The sea has depth colour, refraction and foam, but no reflection of the shore. | Stage 2 |
+| 5 | The player is a box figure with swinging limbs and the car an extruded profile. Car handling is a first guess. No engine sound. | Stage 5 |
+| 6 | Trees stand at the measured canopy points but are generated lumpy crowns, clearly game-like. No hedges, fences or street furniture. | Stage 4 |
 | 7 | No traffic, pedestrians, police, missions, map or save. | Stages 6 and 7 |
 | 8 | Pose 8 is resolved on a coarse search and may not stand exactly at the waterline. | Stage 2 |
 

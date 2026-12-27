@@ -1,14 +1,18 @@
 extends Node3D
-## Turns the built world (world/*.bin) into meshes and collision.
+## Turns the built world (world/*.bin) into meshes, materials and collision.
 ## If world/ is missing it is built first, so a fresh checkout runs.
 
 const WorldStore := preload("res://src/world/world_store.gd")
 const TofteData := preload("res://src/world/tofte_data.gd")
+const TreeMesh := preload("res://src/world/tree_mesh.gd")
 const WORLD_DIR := "res://world"
+const TEX := "res://assets/textures/%s/%s.jpg"
+const TREE_VARIANTS := 4
+const TREE_CELL := 120.0
 
 var data: TofteData
 var world: Dictionary
-var _mat: StandardMaterial3D
+var _tex_cache := {}
 
 
 func _ready() -> void:
@@ -18,14 +22,30 @@ func _ready() -> void:
 		world = WorldStore.load_from(WORLD_DIR)
 	else:
 		world = WorldStore.build_to(WORLD_DIR)
-	_mat = StandardMaterial3D.new()
-	_mat.vertex_color_use_as_albedo = true
-	_mat.vertex_color_is_srgb = true
-	_mat.roughness = 0.9
+	data.heights = world["terrain"]["heights"]  # the build levels the ground under roads
 	_add_terrain()
-	_add_layer("Buildings", world["buildings"], true)
-	_add_layer("Roads", world["roads"], false)
-	_add_layer("Structures", world["structures"], true)
+	var b: Dictionary = world["buildings"]["surfaces"]
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.16, 0.21, 0.26)
+	glass.roughness = 0.05
+	glass.metallic = 0.35
+	glass.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
+	_add_surfaces("Buildings", b, {
+		"timber": _pbr("Planks010", true, Color(1.45, 1.45, 1.42)), "brick": _pbr("Bricks020", true), "plain": _flat(0.85),
+		"glass": glass, "roof_red": _pbr("RoofingTiles012A", true), "roof_dark": _pbr("RoofingTiles013A", true),
+		"roof_flat": _pbr("Gravel022", true, Color(0.55, 0.55, 0.56)),
+	})
+	_add_collision("BuildingsBody", world["buildings"]["collision"])
+	var marking := _flat(0.6)
+	_add_surfaces("Roads", world["roads"]["surfaces"], {
+		"asphalt": _pbr("Asphalt026B", true, Color(0.80, 0.80, 0.82)),
+		"gravel": _pbr("Gravel022", true, Color(0.95, 0.90, 0.82)), "marking": marking,
+	})
+	_add_surfaces("Structures", world["structures"]["surfaces"], {
+		"wood": _pbr("Planks010", true, Color(0.75, 0.62, 0.48)), "rock": _pbr("Rock020", true),
+	})
+	_add_collision("StructuresBody", world["structures"]["collision"])
+	_add_trees()
 	_add_water()
 	_add_poi_labels()
 
@@ -34,25 +54,129 @@ func ground(x: float, z: float) -> float:
 	return data.ground(x, z)
 
 
-func _mesh(layer: Dictionary) -> ArrayMesh:
+# ---------------------------------------------------------------- materials
+
+## Imported texture if the project has been imported, else read from the file.
+func _tex(id: String, map: String) -> Texture2D:
+	var path := TEX % [id, map]
+	if _tex_cache.has(path):
+		return _tex_cache[path]
+	var t: Texture2D = null
+	if ResourceLoader.exists(path):
+		t = load(path)
+	elif FileAccess.file_exists(path):
+		var img := Image.load_from_file(ProjectSettings.globalize_path(path))
+		if img:
+			img.generate_mipmaps()
+			t = ImageTexture.create_from_image(img)
+	_tex_cache[path] = t
+	return t
+
+
+func _pbr(id: String, vertex_tint: bool, tint := Color(1, 1, 1)) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = _tex(id, "Color")
+	m.albedo_color = tint
+	m.normal_enabled = true
+	m.normal_texture = _tex(id, "NormalGL")
+	m.roughness_texture = _tex(id, "Roughness")
+	var ao := _tex(id, "AmbientOcclusion")
+	if ao:
+		m.ao_enabled = true
+		m.ao_texture = ao
+	m.vertex_color_use_as_albedo = vertex_tint
+	m.vertex_color_is_srgb = true
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
+
+func _flat(roughness: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.roughness = roughness
+	return m
+
+
+func _noise(freq: float, normal: bool, seed_ := 1) -> NoiseTexture2D:
+	var n := FastNoiseLite.new()
+	n.seed = seed_
+	n.frequency = freq
+	n.fractal_octaves = 4
+	var t := NoiseTexture2D.new()
+	t.width = 512
+	t.height = 512
+	t.seamless = true
+	t.as_normal_map = normal
+	t.bump_strength = 6.0
+	t.noise = n
+	return t
+
+
+# ---------------------------------------------------------------- geometry
+
+func _mesh(layer: Dictionary, mat: Material, tangents: bool) -> ArrayMesh:
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = layer["vertices"]
 	arr[Mesh.ARRAY_NORMAL] = layer["normals"]
 	arr[Mesh.ARRAY_COLOR] = layer["colors"]
+	if layer.has("uvs"):
+		arr[Mesh.ARRAY_TEX_UV] = layer["uvs"]
 	if layer.has("indices"):
 		arr[Mesh.ARRAY_INDEX] = layer["indices"]
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	m.surface_set_material(0, _mat)
+	if tangents and layer.has("uvs"):
+		var st := SurfaceTool.new()
+		st.create_from(m, 0)
+		st.generate_tangents()
+		m = st.commit()
+	m.surface_set_material(0, mat)
 	return m
+
+
+func _add_surfaces(group: String, surfaces: Dictionary, mats: Dictionary) -> void:
+	var root := Node3D.new()
+	root.name = group
+	add_child(root)
+	for k in surfaces:
+		var layer: Dictionary = surfaces[k]
+		if (layer["vertices"] as PackedVector3Array).is_empty():
+			continue
+		var mi := MeshInstance3D.new()
+		mi.name = k
+		mi.mesh = _mesh(layer, mats[k], mats[k] is StandardMaterial3D and (mats[k] as StandardMaterial3D).normal_enabled)
+		if k == "marking":
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mi)
+
+
+func _add_collision(node_name: String, faces: PackedVector3Array) -> void:
+	if faces.is_empty():
+		return
+	var body := StaticBody3D.new()
+	body.name = node_name
+	var shape := ConcavePolygonShape3D.new()
+	shape.set_faces(faces)
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	body.add_child(cs)
+	add_child(body)
 
 
 func _add_terrain() -> void:
 	var t: Dictionary = world["terrain"]
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://src/shaders/terrain.gdshader")
+	for pair in [["grass", "Grass004"], ["rock", "Rock020"], ["sand", "Ground055S"], ["forest", "Ground024"]]:
+		sm.set_shader_parameter(pair[0] + "_a", _tex(pair[1], "Color"))
+		sm.set_shader_parameter(pair[0] + "_n", _tex(pair[1], "NormalGL"))
+	sm.set_shader_parameter("gravel_a", _tex("Gravel022", "Color"))
+	sm.set_shader_parameter("macro", _noise(0.012, false, 7))
 	var mi := MeshInstance3D.new()
 	mi.name = "Terrain"
-	mi.mesh = _mesh(t)
+	mi.mesh = _mesh(t, sm, false)
 	add_child(mi)
 	var body := StaticBody3D.new()
 	body.name = "TerrainBody"
@@ -70,36 +194,72 @@ func _add_terrain() -> void:
 	add_child(body)
 
 
-func _add_layer(layer_name: String, layer: Dictionary, collide: bool) -> void:
-	if (layer["vertices"] as PackedVector3Array).is_empty():
-		return
-	var mi := MeshInstance3D.new()
-	mi.name = layer_name
-	mi.mesh = _mesh(layer)
-	add_child(mi)
-	if collide:
-		var body := StaticBody3D.new()
-		body.name = layer_name + "Body"
-		var shape := ConcavePolygonShape3D.new()
-		shape.set_faces(layer["vertices"])
-		var cs := CollisionShape3D.new()
-		cs.shape = shape
-		body.add_child(cs)
-		add_child(body)
+func _add_trees() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
+	mat.roughness = 0.95
+	mat.normal_enabled = true
+	mat.normal_texture = _noise(0.05, true, 3)
+	mat.uv1_triplanar = true
+	mat.uv1_scale = Vector3(6, 6, 6)
+	mat.backlight_enabled = true
+	mat.backlight = Color(0.10, 0.16, 0.05)
+	var root := Node3D.new()
+	root.name = "Trees"
+	add_child(root)
+	for kind in ["broadleaf", "pine"]:
+		var recs: PackedFloat32Array = world["trees"][kind]
+		var meshes := []
+		for v in TREE_VARIANTS:
+			var m: ArrayMesh = TreeMesh.broadleaf(v) if kind == "broadleaf" else TreeMesh.pine(v)
+			m.surface_set_material(0, mat)
+			meshes.push_back(m)
+		# One MultiMesh per 120 m cell and variant: a MultiMesh is culled as a
+		# whole, so cells let the engine skip what is off screen or far away.
+		var cells := {}
+		for i in recs.size() / 6:
+			var key := Vector3i(floori(recs[i * 6] / TREE_CELL), floori(recs[i * 6 + 2] / TREE_CELL), i % TREE_VARIANTS)
+			if not cells.has(key):
+				cells[key] = []
+			cells[key].push_back(i)
+		for key: Vector3i in cells:
+			var list: Array = cells[key]
+			var origin := Vector3((key.x + 0.5) * TREE_CELL, 0.0, (key.y + 0.5) * TREE_CELL)
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = true
+			mm.mesh = meshes[key.z]
+			mm.instance_count = list.size()
+			for k in list.size():
+				var o: int = list[k] * 6
+				var h := recs[o + 3]
+				var width := h * (0.85 + 0.3 * recs[o + 5])
+				var basis := Basis(Vector3.UP, recs[o + 4]).scaled(Vector3(width, h, width))
+				mm.set_instance_transform(k, Transform3D(basis, Vector3(recs[o], recs[o + 1], recs[o + 2]) - origin))
+				var tint := 0.82 + 0.36 * recs[o + 5]
+				mm.set_instance_color(k, Color(tint, tint * (0.95 + 0.1 * recs[o + 5]), tint * 0.9))
+			var mmi := MultiMeshInstance3D.new()
+			mmi.multimesh = mm
+			mmi.position = origin
+			root.add_child(mmi)
 
 
 func _add_water() -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "Sea"
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(6000, 6000)
+	pm.size = Vector2(8000, 8000)
+	pm.subdivide_width = 8
+	pm.subdivide_depth = 8
 	mi.mesh = pm
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.10, 0.30, 0.38, 0.78)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.roughness = 0.08
-	m.metallic = 0.2
-	mi.material_override = m
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://src/shaders/water.gdshader")
+	sm.set_shader_parameter("wave_a", _noise(0.02, true, 11))
+	sm.set_shader_parameter("wave_b", _noise(0.035, true, 23))
+	sm.set_shader_parameter("foam_noise", _noise(0.03, false, 5))
+	mi.material_override = sm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 
 
@@ -110,11 +270,11 @@ func _add_poi_labels() -> void:
 		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		l.no_depth_test = true
 		l.fixed_size = true
-		l.pixel_size = 0.0011
+		l.pixel_size = 0.0009
 		l.outline_size = 10
-		l.modulate = Color(1, 0.93, 0.6)
-		l.visibility_range_end = 260.0  # keep distant labels from piling up
-		l.position = Vector3(p["x"], data.ground(p["x"], p["z"]) + 16.0, p["z"])
+		l.modulate = Color(1, 0.95, 0.75)
+		l.visibility_range_end = 220.0  # keep distant labels from piling up
+		l.position = Vector3(p["x"], data.ground(p["x"], p["z"]) + 14.0, p["z"])
 		add_child(l)
 
 

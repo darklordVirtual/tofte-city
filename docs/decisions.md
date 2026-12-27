@@ -174,3 +174,63 @@ runs (R-QA-02).
 of the network only outside the dataset. They cannot be reached by road inside the
 play area. The connectivity test accepts a disconnected group only if it leaves the
 play area, and lists it. Traffic and missions must not route to them.
+
+## D-016 First visual pass, on the owner's feedback (2026-12-27)
+
+The owner called the blockout's quality terrible, which it was. A visual pass was
+done at once instead of waiting for Stages 2 to 4. What it uses:
+
+- **Ten CC0 material sets from ambientCG at 1K** (39 MB, `tools/fetch_assets.py`,
+  all in `assets/MANIFEST.csv`): painted timber, two roof tiles, brick, asphalt,
+  gravel, lawn, forest floor, sand, rock. The files are committed, so a clone runs
+  without a fetch step. Open question F from Stage 0 (keep assets out of git) still
+  stands for the larger sets to come.
+- **Terrain** levelled under every road and blended into the natural ground beside
+  it, with a splat shader over four scanned materials.
+- **Buildings** with generated gable roofs along the footprint's long axis (the ridge
+  is still exactly the measured height), generated colours, windows and doors.
+- **Roads** with asphalt and gravel materials, Fv281 markings and zebra stripes.
+- **Trees** at the measured canopy points, as generated meshes.
+- **Sea** with depth colour, refraction, moving normals and shore foam.
+
+What is generated and therefore not real, in the sense of SDD 4.2: every roof shape,
+wall colour, window, door, marking position, tree species and tree shape.
+
+What is still far from the realism goal, stated plainly:
+
+- Trees are lumpy generated crowns. They read as a game, not as trees.
+- The car is an extruded profile and the player is a box figure.
+- Glass does not reflect its surroundings (no reflection probes yet), walls have no
+  trim, eaves or gutters, roofs have no overhang, gardens are bare lawn: no hedges,
+  fences or street furniture (R-WORLD-08 not started).
+- The svaberg is grey, not pink. No scanned source exists (asset survey).
+- Real-time GI is off. Lighting is sun, sky light, SSAO and SSIL.
+- Tree trunks and pier piles have no collision.
+
+## D-017 First performance measurements, and what they cost (2026-12-27)
+
+Measured with `godot --path . --print-fps` at the start position, 1440 x 900, on the
+target Mac. One camera position only, so these are indications, not R-PERF results.
+
+| Configuration | fps |
+|---|---|
+| Blockout, vertex colours only | 60 (display limit) |
+| Visual pass as first written: MSAA 2x, SSAO, SSIL, glow, 4 shadow splits to 250 m, trees with 12 x 8 crowns, textures without mipmaps | 18 to 19 |
+| Same without tree shadows | 26 |
+| Same without trees | 34 |
+| Without trees and water | 37 |
+| Then MSAA off | 44 |
+| Then SSAO and glow off | 60 |
+| **Chosen:** FXAA, SSAO at lowest quality and half size, no glow, no SSIL, shadows to 160 m, lighter trees in 120 m cells, textures imported with mipmaps and GPU compression | **59** |
+
+What this says about the plan:
+
+- MSAA, SSIL and glow are each expensive on the M1. FXAA replaces MSAA for now.
+  Temporal upscaling is still to be tried in Stage 2.
+- Uncompressed textures without mipmaps cost about 20 fps and caused moiré on brick.
+  `project.godot` now sets mipmaps and VRAM compression as the import default.
+- Real-time GI has not been switched on. With SSIL alone already too expensive,
+  R3 (dynamic GI too slow) looks likely, and R-REND-02 will probably need the baked
+  or probe-based route.
+- Retina rendering is off (`allow_hidpi=false`); the game renders at the logical
+  1440 x 900 that R-PERF-02 names.

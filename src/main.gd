@@ -87,12 +87,13 @@ func _add_sky() -> void:
 	sun.light_energy = 1.1
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sun.directional_shadow_max_distance = 250.0
+	sun.directional_shadow_max_distance = 160.0
 	add_child(sun)
 	var env := Environment.new()
 	var sky := Sky.new()
 	var sm := ProceduralSkyMaterial.new()
-	sm.sky_top_color = Color(0.22, 0.42, 0.74)
+	sm.sun_angle_max = 2.0
+	sm.sky_top_color = Color(0.20, 0.40, 0.72)
 	sm.sky_horizon_color = Color(0.66, 0.76, 0.86)
 	sm.ground_horizon_color = Color(0.66, 0.76, 0.86)
 	sm.ground_bottom_color = Color(0.25, 0.32, 0.36)
@@ -102,11 +103,14 @@ func _add_sky() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.ssao_enabled = true
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 1.08
+	env.adjustment_contrast = 1.05
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.70, 0.78, 0.86)
 	env.fog_density = 0.00035
 	env.fog_sky_affect = 0.0
-	env.ambient_light_energy = 0.8
+	env.ambient_light_energy = 1.15
 	env.tonemap_white = 4.0
 	var we := WorldEnvironment.new()
 	we.environment = env

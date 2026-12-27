@@ -12,7 +12,10 @@ var world: Node3D
 var cam: Node3D
 var frozen := false
 var swimming := false
-var _mesh: MeshInstance3D
+var _mesh: Node3D
+var _legs: Array[Node3D] = []
+var _arms: Array[Node3D] = []
+var _phase := 0.0
 
 
 func _ready() -> void:
@@ -22,17 +25,51 @@ func _ready() -> void:
 	cap.height = 1.8
 	cs.shape = cap
 	add_child(cs)
-	_mesh = MeshInstance3D.new()
-	var cm := CapsuleMesh.new()
-	cm.radius = 0.32
-	cm.height = 1.8
-	_mesh.mesh = cm
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.85, 0.45, 0.15)
-	_mesh.material_override = m
+	# GENERATED stand-in figure. Replaced by a rigged, animated character in Stage 5.
+	_mesh = Node3D.new()
 	add_child(_mesh)
+	var jacket := _mat(Color(0.16, 0.28, 0.45))
+	var trousers := _mat(Color(0.14, 0.14, 0.17))
+	var skin := _mat(Color(0.80, 0.62, 0.50))
+	_part(_mesh, Vector3(0.42, 0.58, 0.24), Vector3(0, 0.34, 0), jacket)
+	var head := MeshInstance3D.new()
+	var sph := SphereMesh.new()
+	sph.radius = 0.115
+	sph.height = 0.25
+	head.mesh = sph
+	head.position = Vector3(0, 0.77, 0)
+	head.material_override = skin
+	_mesh.add_child(head)
+	for sx in [-1.0, 1.0]:
+		var leg := Node3D.new()
+		leg.position = Vector3(0.11 * sx, 0.05, 0)
+		_mesh.add_child(leg)
+		_part(leg, Vector3(0.16, 0.92, 0.18), Vector3(0, -0.46, 0), trousers)
+		_legs.push_back(leg)
+		var arm := Node3D.new()
+		arm.position = Vector3(0.27 * sx, 0.60, 0)
+		_mesh.add_child(arm)
+		_part(arm, Vector3(0.11, 0.66, 0.12), Vector3(0, -0.33, 0), jacket)
+		_arms.push_back(arm)
 	floor_max_angle = deg_to_rad(50.0)
 	floor_snap_length = 0.4
+
+
+func _mat(col: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.roughness = 0.85
+	return m
+
+
+func _part(parent: Node3D, size: Vector3, pos: Vector3, mat: Material) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.position = pos
+	mi.material_override = mat
+	parent.add_child(mi)
 
 
 func set_active(on: bool) -> void:
@@ -69,4 +106,12 @@ func _physics_process(dt: float) -> void:
 		velocity.y -= GRAVITY * dt
 	move_and_slide()
 	if dir.length() > 0.1:
-		_mesh.rotation.y = atan2(dir.x, dir.z)
+		_mesh.rotation.y = lerp_angle(_mesh.rotation.y, atan2(dir.x, dir.z), 12.0 * dt)
+	# stride: about 0.75 m per step, so the swing follows the ground speed
+	var ground_speed := Vector2(velocity.x, velocity.z).length()
+	_phase += ground_speed / 0.75 * PI * dt
+	var swing := sin(_phase) * clampf(ground_speed / 2.2, 0.0, 1.0) * 0.6
+	for i in 2:
+		var sgn := 1.0 if i == 0 else -1.0
+		_legs[i].rotation.x = swing * sgn
+		_arms[i].rotation.x = -swing * sgn * 0.8

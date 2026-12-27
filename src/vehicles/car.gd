@@ -44,9 +44,32 @@ func _ready() -> void:
 	var glass := StandardMaterial3D.new()
 	glass.albedo_color = Color(0.08, 0.10, 0.12)
 	glass.roughness = 0.1
-	_box(Vector3(1.75, 0.62, 4.3), Vector3(0, 0.22, 0), paint)
-	_box(Vector3(1.55, 0.55, 2.3), Vector3(0, 0.78, -0.35), glass)
-	_box(Vector3(1.50, 0.06, 2.1), Vector3(0, 1.07, -0.35), paint)
+	glass.metallic = 0.8
+	# GENERATED generic estate car: side profiles (z forward, y up) extruded
+	# across the width. Not modelled on any real make.
+	var lower := PackedVector2Array([Vector2(2.14, -0.08), Vector2(2.20, 0.18), Vector2(2.12, 0.40),
+			Vector2(1.15, 0.52), Vector2(-2.05, 0.54), Vector2(-2.18, 0.38), Vector2(-2.16, -0.08)])
+	var cabin := PackedVector2Array([Vector2(1.15, 0.52), Vector2(0.45, 1.02), Vector2(-1.70, 1.04),
+			Vector2(-2.05, 0.54)])
+	add_child(_extrude(lower, 0.88, paint, paint))
+	add_child(_extrude(cabin, 0.80, glass, paint))
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.05, 0.05, 0.06)
+	dark.roughness = 0.6
+	_box(Vector3(1.70, 0.16, 0.10), Vector3(0, 0.02, 2.17), dark)   # bumpers
+	_box(Vector3(1.70, 0.16, 0.10), Vector3(0, 0.02, -2.16), dark)
+	var lamp := StandardMaterial3D.new()
+	lamp.albedo_color = Color(1, 1, 0.92)
+	lamp.emission_enabled = true
+	lamp.emission = Color(1, 0.97, 0.85)
+	lamp.emission_energy_multiplier = 1.5
+	var tail := StandardMaterial3D.new()
+	tail.albedo_color = Color(0.6, 0.02, 0.02)
+	tail.emission_enabled = true
+	tail.emission = Color(0.8, 0.05, 0.05)
+	for sx in [-0.62, 0.62]:
+		_box(Vector3(0.34, 0.12, 0.05), Vector3(sx, 0.30, 2.15), lamp)
+		_box(Vector3(0.26, 0.16, 0.05), Vector3(sx, 0.36, -2.17), tail)
 	var tyre := StandardMaterial3D.new()
 	tyre.albedo_color = Color(0.06, 0.06, 0.06)
 	tyre.roughness = 0.9
@@ -73,8 +96,64 @@ func _ready() -> void:
 		mi.rotation.z = PI * 0.5
 		mi.material_override = tyre
 		w.add_child(mi)
+		var rim := MeshInstance3D.new()
+		var rc := CylinderMesh.new()
+		rc.top_radius = WHEEL_R * 0.62
+		rc.bottom_radius = WHEEL_R * 0.62
+		rc.height = 0.235
+		rim.mesh = rc
+		rim.rotation.z = PI * 0.5
+		var rm := StandardMaterial3D.new()
+		rm.albedo_color = Color(0.72, 0.73, 0.75)
+		rm.metallic = 0.9
+		rm.roughness = 0.35
+		rim.material_override = rm
+		w.add_child(rim)
 		add_child(w)
 		(_front if spec[2] else _rear).push_back(w)
+
+
+## Prism from a side profile, mirrored across the car's width.
+func _extrude(profile: PackedVector2Array, half_w: float, side_mat: Material, top_mat: Material) -> MeshInstance3D:
+	var mesh := ArrayMesh.new()
+	for part in 2:  # 0: the two flat sides, 1: the skin between them
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		if part == 0:
+			var idx := Geometry2D.triangulate_polygon(profile)
+			for sx in [-1.0, 1.0]:
+				for i in range(0, idx.size(), 3):
+					var t := [profile[idx[i]], profile[idx[i + 1]], profile[idx[i + 2]]]
+					if (sx > 0.0) == Geometry2D.is_polygon_clockwise(PackedVector2Array(t)):
+						t.reverse()
+					for q in t:
+						st.set_normal(Vector3(sx, 0, 0))
+						st.add_vertex(Vector3(sx * half_w, q.y, q.x))
+		else:
+			var cen := Vector2.ZERO
+			for q in profile:
+				cen += q / profile.size()
+			for i in profile.size():
+				var a := profile[i]
+				var b := profile[(i + 1) % profile.size()]
+				var e := b - a
+				var n2 := Vector2(e.y, -e.x).normalized()
+				if n2.dot((a + b) * 0.5 - cen) < 0.0:
+					n2 = -n2
+				var n3 := Vector3(0, n2.y, n2.x)
+				var p := [Vector3(-half_w, a.y, a.x), Vector3(half_w, a.y, a.x),
+						Vector3(half_w, b.y, b.x), Vector3(-half_w, b.y, b.x)]
+				var order := [0, 1, 2, 0, 2, 3]
+				if (p[2] - p[0]).cross(p[1] - p[0]).dot(n3) < 0.0:
+					order = [0, 2, 1, 0, 3, 2]
+				for k in order:
+					st.set_normal(n3)
+					st.add_vertex(p[k])
+		st.commit(mesh)
+		mesh.surface_set_material(part, side_mat if part == 0 else top_mat)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	return mi
 
 
 func _box(size: Vector3, pos: Vector3, mat: Material) -> void:

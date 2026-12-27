@@ -21,7 +21,7 @@ func test_r_world_01_footprints(c) -> void:
 	var w := world()
 	var info: Array = w["buildings"]["info"]
 	c.eq(info.size(), 417, "buildings built")
-	var verts: PackedVector3Array = w["buildings"]["vertices"]
+	var verts: PackedVector3Array = w["buildings"]["collision"]
 	# Index the wall vertices on a 1 m grid for the lookup.
 	var grid := {}
 	for v in verts:
