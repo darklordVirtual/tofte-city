@@ -5,13 +5,18 @@ on:
     branches: [main]
 
 jobs:
-  test:
+  python:
     runs-on: ubuntu-latest
-    container: barichello/godot-ci:4.8
     steps:
       - uses: actions/checkout@v4
       - name: Python tests
         run: python3 -m unittest discover -s tests -p 'test_*.py'
+
+  godot:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.8
+    steps:
+      - uses: actions/checkout@v4
       - name: Import (R-QA-01)
         run: godot --headless --path . --import
       - name: World build
