@@ -1,0 +1,24 @@
+# Godot
+.godot/
+*.translation
+export_presets.cfg
+*.import.bak
+
+# macOS
+.DS_Store
+
+# Local-only material (SDD 2.2, 4.3, 11): never published
+reference/tofte-flyfoto.jpg
+reference/*.jpg
+reference/*.jpeg
+reference/*.png
+data/ortho/
+data/cache/
+
+# Test and perf output
+tests/out/
+*.log
+
+# Secrets
+.env
+.env.*
