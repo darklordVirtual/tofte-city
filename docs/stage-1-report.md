@@ -34,7 +34,7 @@ fly camera, Esc to release the mouse.
 | R-WORLD-01 footprints | **Met.** 417 present, worst wall vertex error 0.000 m | `test_r_world_01_footprints`. Measured against the rebuilt dataset, which is itself quantised to 0.5 m (D-011). |
 | R-WORLD-02 ridge height | **Met** for the 393 measured buildings, worst error 0.000 m. 24 use a type default. | `test_r_world_02_ridge`. A flat top at ridge height, not a roof. |
 | R-WORLD-05 positions | **Met.** Worst centreline error 0.000 m. | `test_r_world_05_road_centrelines`. The "no terrain poking through, no gap" half is Stage 3 and is **not** met, see defects. |
-| R-QA-01 | **Met locally**: import, build, tests and smoke run exit 0. The GitHub workflow is added in this PR; its first run is the check. | `.github/workflows/ci.yml` |
+| R-QA-01 | **Met.** Import, build, tests and smoke run exit 0 locally and in GitHub Actions on this PR. The first two CI runs failed and found real faults: the Godot container has no Python, and a `.gitignore` rule had kept `src/world/` out of the commit. Both fixed. | `.github/workflows/ci.yml` |
 | R-QA-02 | **Met.** Two builds give the same SHA-256. | `test_r_qa_02_deterministic_build` |
 | R-LEGAL-01 | Met trivially: no assets, empty manifest. | `test_r_legal_01_manifest` |
 | Dataset invariants | Met, except the two re-measured counts (393 for 379, 2243 for 1048), reported in D-011. | `test_dataset.gd` |
@@ -79,7 +79,6 @@ Mac.
 | 6 | No trees. The canopy points are in the dataset but not used. | Stage 4 |
 | 7 | No traffic, pedestrians, police, missions, map or save. | Stages 6 and 7 |
 | 8 | Pose 8 is resolved on a coarse search and may not stand exactly at the waterline. | Stage 2 |
-| 9 | The CI container tag `barichello/godot-ci:4.8` is taken from the project's release list and has not run before this PR. | this PR's first run |
 
 ## Next
 
