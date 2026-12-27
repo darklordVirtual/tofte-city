@@ -111,3 +111,12 @@ decisions D-018 to D-020. Screenshots in `docs/stage-1/` are from this pass.
   Pines are scaled-up saplings. Hedges are plain boxes with a moss texture, and
   short pieces stand alone. Cars and the player are still simple generated shapes.
   No kerbs, pavements, signs or street lights.
+
+## Third pass: real data for roofs, colours and roadside (2026-12-27)
+
+See D-022 and D-023. Roof shapes for 314 buildings are fitted to Kartverket's
+surface model; wall colours for 76 buildings along Fv281 are read from Statens
+vegvesen's road photos; street lights, signs, kerbs, pavements, walls and more are
+placed from NVDB. Tests: 14 of 14 in Godot, 5 of 5 in Python, smoke run passed;
+59 to 60 fps at the start position (one position only). Norge i bilder aerial
+photos are still not used (rights holder's permission missing).

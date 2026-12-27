@@ -180,3 +180,39 @@ func test_r_legal_01_manifest(c) -> void:
 			if rel == "assets/MANIFEST.csv" or f.ends_with(".import"):
 				continue
 			c.ok(rows.has(rel), "no manifest row for " + rel)
+
+
+## Roadside objects (R-WORLD-06 detail): everything NVDB lists inside the terrain
+## is built, real street lights and signs stand beside a road and on the ground,
+## and the invented street lights are counted apart from the real ones.
+func test_street_objects_from_nvdb(c) -> void:
+	var w := world()
+	var st: Dictionary = w["street"]
+	var nv: Dictionary = _d.nvdb
+	c.ok(not nv.is_empty(), "data/nvdb.json is missing")
+	if nv.is_empty():
+		return
+	var lights: Array = st["lights"]
+	var real := lights.filter(func(l): return l[3])
+	var made := lights.filter(func(l): return not l[3])
+	c.ok(real.size() <= (nv["lights"] as Array).size() and real.size() >= (nv["lights"] as Array).size() - 6,
+			"%d real street lights built of %d in NVDB" % [real.size(), (nv["lights"] as Array).size()])
+	c.ok((st["signs"] as Array).size() >= (nv["signs"] as Array).size() - 6,
+			"%d sign plates built of %d in NVDB" % [(st["signs"] as Array).size(), (nv["signs"] as Array).size()])
+	var worst := 0.0
+	var worst_y := 0.0
+	for l in real + made + (st["signs"] as Array):
+		var p := Vector2(l[0], l[2])
+		var best := INF
+		for r in w["roads"]["lines"]:
+			var line: PackedVector2Array = r["line"]
+			for i in line.size() - 1:
+				best = minf(best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, line[i], line[i + 1])))
+		worst = maxf(worst, best)
+		worst_y = maxf(worst_y, absf(float(l[1]) - _d.ground(p.x, p.y)))
+	c.ok(worst <= 30.0, "a street light or sign stands %.1f m from any road" % worst)
+	c.ok(worst_y <= 0.01, "a street light or sign is %.2f m off the ground" % worst_y)
+	for k in ["kerbs", "sidewalks", "walls", "fences", "guardrails", "dividers", "humps", "shelters"]:
+		c.eq(int(st["counts"][k]), (nv[k] as Array).size(), "street layer count for " + k)
+	c.note("street lights: %d real (NVDB), %d generated; sign plates: %d; farthest from a road %.1f m" % [
+			real.size(), made.size(), (st["signs"] as Array).size(), worst])

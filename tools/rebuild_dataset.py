@@ -17,6 +17,7 @@ import os
 import struct
 
 import elevation
+import roof_fit
 import geo
 import prototype_data as proto
 
@@ -93,6 +94,9 @@ def main():
              "footprint": pts(b["footprint"])}
         if "rect" in b:
             e["rect"] = {k: (round(v, 6) if k.startswith("axis") else r3(v)) for k, v in b["rect"].items()}
+        fp = b["footprint"]
+        e["roof"] = roof_fit.fit(e, dom, lambda x, z, fp=fp: point_in_polygon(fp, x, z)) \
+            if e["ridge_height_m"] is not None else None
         buildings.append(e)
         xs = [p[0] for p in b["footprint"]]
         zs = [p[1] for p in b["footprint"]]
@@ -104,6 +108,17 @@ def main():
         roads.append({"id": "r%03d" % (i + 1), "class": r["class"], "name": r["name"],
                       "ref": "Fv281" if r["class"] == "primary" else None, "flags": r["flags"],
                       "assumed_width_m": r["assumed_width_m"], "points": pts(r["points"])})
+
+    # Fv281: the measured carriageway width from NVDB (tools/fetch_nvdb.py), where
+    # that file exists, replaces the prototype's assumed 7 m.
+    nvdb_path = os.path.join(os.path.dirname(OUT), "nvdb.json")
+    if os.path.exists(nvdb_path):
+        widths = sorted(w["width"] for w in json.load(open(nvdb_path, encoding="utf8"))["road_widths"])
+        if widths:
+            for r in roads:
+                if r["class"] == "primary":
+                    r["assumed_width_m"] = round(widths[len(widths) // 2], 1)
+                    r["width_source"] = "NVDB median"
 
     def landcover(x, z):
         c = min(t["cols"] - 1, max(0, round((x - t["x0"]) / t["step_m"])))

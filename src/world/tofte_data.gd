@@ -4,6 +4,7 @@ extends RefCounted
 
 const DATA_PATH := "res://data/tofte.json"
 const HEIGHT_PATH := "res://data/height_2m.bin"
+const NVDB_PATH := "res://data/nvdb.json"  # roadside objects, tools/fetch_nvdb.py
 
 var json: Dictionary
 var buildings: Array
@@ -11,6 +12,8 @@ var roads: Array
 var areas: Array
 var pois: Array
 var bounds: Dictionary
+var overrides := {}  # per-building corrections, data/overrides.json (tools/facade_colours.py)
+var nvdb := {}  # empty if data/nvdb.json is missing: the world then has no roadside objects
 
 var h_cols := 0
 var h_rows := 0
@@ -31,6 +34,12 @@ func load_all() -> bool:
 	areas = json["areas"]
 	pois = json["pois"]
 	bounds = json["meta"]["play_bounds"]
+	var ov_text := FileAccess.get_file_as_string("res://data/overrides.json")
+	if not ov_text.is_empty():
+		overrides = JSON.parse_string(ov_text)["buildings"]
+	var nv_text := FileAccess.get_file_as_string(NVDB_PATH)
+	if not nv_text.is_empty():
+		nvdb = JSON.parse_string(nv_text)
 	var f := FileAccess.open(HEIGHT_PATH, FileAccess.READ)
 	if f == null:
 		push_error("Missing %s" % HEIGHT_PATH)

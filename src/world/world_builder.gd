@@ -6,6 +6,7 @@ extends RefCounted
 ## GENERATED (SDD 4.2), marked below: roof shape, wall colour and material,
 ## windows and doors, road width and markings, tree species.
 
+const StreetBuilder := preload("res://src/world/street_builder.gd")
 const DRIVABLE := ["primary", "unclassified", "residential", "service"]
 const ROAD_PRIORITY := ["primary", "unclassified", "residential", "service", "cycleway", "footway", "path", "steps"]
 
@@ -57,6 +58,7 @@ func build(data) -> Dictionary:
 		"roads": _roads(),
 		"structures": _structures(),
 		"gardens": _gardens(buildings["info"]),
+		"street": StreetBuilder.new().build(d, _road_cache),
 		"trees": _trees(buildings["info"]),
 		"graph": _graph(),
 	}
@@ -339,7 +341,11 @@ func _buildings() -> Dictionary:
 		for p in b["footprint"]:
 			cen += Vector2(p[0], p[1])
 		cen /= (b["footprint"] as Array).size()
-		colors.push_back(_wall_color(bi))
+		var ov = d.overrides.get(b["id"])
+		if ov != null:  # real colour, read from a road photo
+			colors.push_back(Color(ov["wall_rgb"][0], ov["wall_rgb"][1], ov["wall_rgb"][2]))
+		else:
+			colors.push_back(_wall_color(bi))
 		if b["type"] in ["house", "terrace"]:
 			house_pts.push_back([cen, bi])
 	for bi in d.buildings.size():
@@ -387,7 +393,37 @@ func _buildings() -> Dictionary:
 			continue
 
 		var obb := _obb(b, ring)
-		var pitched: bool = type in PITCHED and float(obb["hw"]) > 1.2
+		var c: Vector2 = obb["c"]
+		var u: Vector2 = obb["u"]
+		var v: Vector2 = obb["v"]
+		var hl: float = obb["hl"]
+		var hw: float = obb["hw"]
+		# Roof shape: measured from the surface model where the fit was good
+		# (tools/roof_fit.py), else GENERATED: a gable along the long side.
+		var shape := "flat"
+		var fitted = b.get("roof")
+		if fitted != null:
+			shape = fitted["shape"]
+			if shape == "gable" and fitted["ridge_along"] == "short":
+				var t := u
+				u = v
+				v = -t
+				var th := hl
+				hl = hw
+				hw = th
+			elif shape == "shed":
+				v = Vector2(fitted["down_dir"][0], fitted["down_dir"][1])
+				u = Vector2(-v.y, v.x)
+				hw = 0.0
+				hl = 0.0
+				for p in ring:
+					hw = maxf(hw, absf((p - c).dot(v)))
+					hl = maxf(hl, absf((p - c).dot(u)))
+		elif type in PITCHED and hw > 1.2:
+			shape = "gable"
+		if hw < 0.8:
+			shape = "flat"
+		var pitched := shape != "flat"
 		var wall_surf: Soup = surf["timber"]
 		var wall_col: Color = colors[bi]
 		if type == "school":
@@ -395,36 +431,46 @@ func _buildings() -> Dictionary:
 			wall_col = Color(1, 1, 1)
 		elif PLAIN_WALLS.has(type):
 			wall_surf = surf["steel"] if type == "industrial" else surf["plaster"]
-			wall_col = PLAIN_WALLS[type]
+			wall_col = colors[bi] if d.overrides.has(b["id"]) else PLAIN_WALLS[type]
 		var roof_surf: Soup = surf["roof_flat"]
 		var roof_col := Color(0.55, 0.55, 0.55)
 		if pitched:
 			var red := type == "school" or _rnd(bi, 23) < 0.6
 			roof_surf = surf["roof_red"] if red else surf["roof_dark"]
 			roof_col = Color(1, 1, 1).darkened(_rnd(bi, 29) * 0.18)
-			rec["roof"] = "gable"
+		rec["roof"] = shape
+		rec["roof_measured"] = fitted != null
 
 		# Foundation
 		_box_walls(surf["concrete"], ring, cen, base, floor_y, Color(0.78, 0.78, 0.76))
 
 		var rise := 0.0
-		if pitched:
-			rise = minf(float(obb["hw"]) * 0.70, (top - floor_y) * 0.42)  # GENERATED pitch, at most 35 degrees
-		var c: Vector2 = obb["c"]
-		var u: Vector2 = obb["u"]
-		var v: Vector2 = obb["v"]
-		var hw: float = obb["hw"]
-		var slope_len := sqrt(hw * hw + rise * rise) / maxf(hw, 0.01)
+		if pitched and fitted != null:
+			rise = tan(deg_to_rad(float(fitted["pitch_deg"]))) * hw * (2.0 if shape == "shed" else 1.0)
+			rise = minf(rise, (top - floor_y) * 0.6)
+		elif pitched:
+			rise = minf(hw * 0.70, (top - floor_y) * 0.42)  # GENERATED pitch, at most 35 degrees
+		var run := hw * (2.0 if shape == "shed" else 1.0)
+		var slope_len := sqrt(run * run + rise * rise) / maxf(run, 0.01)
 		# Top of the roof covering. The ridge is at the measured height; the
 		# walls stop ROOF_T below the covering.
 		var roof_y := func(p: Vector2) -> float:
-			return top - rise * absf((p - c).dot(v)) / maxf(hw, 0.01)
+			var du := (p - c).dot(u)
+			var dv := (p - c).dot(v)
+			if shape == "hip":
+				return top - rise * maxf(absf(dv), absf(du) - (hl - hw)) / maxf(hw, 0.01)
+			if shape == "shed":
+				return top - rise * (dv + hw) / maxf(2.0 * hw, 0.01)
+			return top - rise * absf(dv) / maxf(hw, 0.01)
 		var wall_drop := ROOF_T if pitched else 0.0
-		var eave := top - rise - wall_drop
+		var eave := top
+		for p in ring:
+			eave = minf(eave, roof_y.call(p))
+		eave -= wall_drop
 		var parapet: bool = not pitched and type != "outbuilding" and height > 3.5
 		var roof_flat_y := top - (0.35 if parapet else 0.0)
 
-		var pieces: Array = [ring]
+		var pieces: Array = [[ring, false]]
 		var roof_pieces: Array = []
 		var roof_ring := ring
 		if pitched:
@@ -436,11 +482,13 @@ func _buildings() -> Dictionary:
 				if ar > best_area:
 					best_area = ar
 					roof_ring = g
-			pieces = _split_at_ridge(ring, c, u, v)
-			roof_pieces = _split_at_ridge(roof_ring, c, u, v)
+			pieces = _roof_regions(ring, c, u, v, hl, hw, shape)
+			roof_pieces = _roof_regions(roof_ring, c, u, v, hl, hw, shape)
 
 		# roof covering, soffit and fascia boards
-		for piece: PackedVector2Array in roof_pieces:
+		for region in roof_pieces:
+			var piece: PackedVector2Array = region[0]
+			var is_end: bool = region[1]
 			var idx := Geometry2D.triangulate_polygon(piece)
 			for i in range(0, idx.size(), 3):
 				var pa := piece[idx[i]]
@@ -448,7 +496,12 @@ func _buildings() -> Dictionary:
 				var pc := piece[idx[i + 2]]
 				var uvs := []
 				for p in [pa, pb, pc]:
-					uvs.push_back(Vector2((p - c).dot(u), absf((p - c).dot(v)) * slope_len) * ROOF_UV)
+					if is_end:
+						uvs.push_back(Vector2((p - c).dot(v), absf((p - c).dot(u)) * slope_len) * ROOF_UV)
+					elif shape == "shed":
+						uvs.push_back(Vector2((p - c).dot(u), (p - c).dot(v) * slope_len) * ROOF_UV)
+					else:
+						uvs.push_back(Vector2((p - c).dot(u), absf((p - c).dot(v)) * slope_len) * ROOF_UV)
 				var ya0: float = roof_y.call(pa)
 				var yb0: float = roof_y.call(pb)
 				var yc0: float = roof_y.call(pc)
@@ -459,8 +512,8 @@ func _buildings() -> Dictionary:
 			for i in piece.size():
 				var a := piece[i]
 				var bb := piece[(i + 1) % piece.size()]
-				if absf((a - c).dot(v)) < 0.03 and absf((bb - c).dot(v)) < 0.03:
-					continue
+				if not _on_ring((a + bb) * 0.5, roof_ring):
+					continue  # a cut along a ridge or hip, not an edge of the roof
 				var e := bb - a
 				if e.length() < 0.05:
 					continue
@@ -484,12 +537,13 @@ func _buildings() -> Dictionary:
 		var longest := 0.0
 		for i in ring.size():
 			longest = maxf(longest, ring[i].distance_to(ring[(i + 1) % ring.size()]))
-		for piece: PackedVector2Array in pieces:
+		for region in pieces:
+			var piece: PackedVector2Array = region[0]
 			for i in piece.size():
 				var a := piece[i]
 				var bb := piece[(i + 1) % piece.size()]
-				if pitched and absf((a - c).dot(v)) < 0.03 and absf((bb - c).dot(v)) < 0.03:
-					continue  # the cut along the ridge is not a wall
+				if pitched and not _on_ring((a + bb) * 0.5, ring):
+					continue  # a cut along a ridge or hip is not a wall
 				var e := bb - a
 				var len := e.length()
 				if len < 0.05:
@@ -532,8 +586,8 @@ func _buildings() -> Dictionary:
 				_box_walls(surf["plain"], post, p, floor_y, roof_y.call(p) - wall_drop, TRIM)
 
 		# GENERATED chimney
-		if pitched and type in ["house", "terrace"] and float(obb["hl"]) > 3.5:
-			var cp := c + u * ((_rnd(bi, 41) - 0.5) * float(obb["hl"])) + v * (hw * 0.18)
+		if shape in ["gable", "hip"] and type in ["house", "terrace"] and hl > 3.5:
+			var cp := c + u * ((_rnd(bi, 41) - 0.5) * hl * 0.8) + v * (hw * 0.18)
 			if Geometry2D.is_point_in_polygon(cp, ring):
 				var ch := PackedVector2Array([cp - u * 0.32 - v * 0.26, cp + u * 0.32 - v * 0.26,
 						cp + u * 0.32 + v * 0.26, cp - u * 0.32 + v * 0.26])
@@ -668,18 +722,47 @@ static func _area(p: PackedVector2Array) -> float:
 	return s * 0.5
 
 
-## The two halves of a footprint on either side of the ridge line.
-static func _split_at_ridge(ring: PackedVector2Array, c: Vector2, u: Vector2, v: Vector2) -> Array:
+## The parts of a roof outline under each roof plane, as [polygon, is_end]:
+## two halves for a gable, two sides and two hipped ends for a hip, the whole
+## outline for a mono-pitch roof.
+static func _roof_regions(ring: PackedVector2Array, c: Vector2, u: Vector2, v: Vector2, hl: float, hw: float,
+		shape: String) -> Array:
+	if shape == "shed":
+		return [[ring, false]]
+	var big := 500.0
+	var r := maxf(hl - hw, 0.0)
+	var wedges := []  # in (du, dv)
+	if shape == "hip":
+		wedges = [
+			[[Vector2(-r, 0), Vector2(r, 0), Vector2(r + big, big), Vector2(-r - big, big)], false],
+			[[Vector2(-r, 0), Vector2(r, 0), Vector2(r + big, -big), Vector2(-r - big, -big)], false],
+			[[Vector2(r, 0), Vector2(r + big, -big), Vector2(r + big, big)], true],
+			[[Vector2(-r, 0), Vector2(-r - big, big), Vector2(-r - big, -big)], true],
+		]
+	else:
+		wedges = [
+			[[Vector2(-big, 0), Vector2(big, 0), Vector2(big, big), Vector2(-big, big)], false],
+			[[Vector2(-big, 0), Vector2(big, 0), Vector2(big, -big), Vector2(-big, -big)], false],
+		]
 	var out := []
-	for side in [1.0, -1.0]:
-		var big := PackedVector2Array([c - u * 500.0, c + u * 500.0,
-				c + u * 500.0 + v * 500.0 * side, c - u * 500.0 + v * 500.0 * side])
-		if Geometry2D.is_polygon_clockwise(big):
-			big.reverse()
-		for piece in Geometry2D.intersect_polygons(ring, big):
+	for w in wedges:
+		var poly := PackedVector2Array()
+		for q: Vector2 in w[0]:
+			poly.push_back(c + u * q.x + v * q.y)
+		if Geometry2D.is_polygon_clockwise(poly):
+			poly.reverse()
+		for piece in Geometry2D.intersect_polygons(ring, poly):
 			if piece.size() >= 3:
-				out.push_back(piece)
+				out.push_back([piece, w[1]])
 	return out
+
+
+## True if the point lies on the outline of the ring.
+static func _on_ring(p: Vector2, ring: PackedVector2Array) -> bool:
+	for i in ring.size():
+		if Geometry2D.get_closest_point_to_segment(p, ring[i], ring[(i + 1) % ring.size()]).distance_to(p) < 0.02:
+			return true
+	return false
 
 
 ## GENERATED windows, doors, shop fronts and garage doors. Positions are invented.

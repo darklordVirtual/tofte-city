@@ -55,9 +55,26 @@ func _ready() -> void:
 		"hedge": _pbr("Moss002", true, Color(0.80, 1.00, 0.62)), "fence": _pbr("Planks010", true, Color(1.4, 1.4, 1.38)),
 	})
 	_add_collision("GardensBody", world["gardens"]["collision"])
+	_add_street(glass, marking)
 	_add_trees()
 	_add_water()
 	_add_poi_labels()
+
+
+## Roadside objects from NVDB (street_builder.gd).
+func _add_street(glass: Material, marking: Material) -> void:
+	if not world.has("street"):
+		return
+	var metal := _flat(0.45)
+	metal.metallic = 0.35
+	var mesh := _flat(0.6)
+	mesh.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mesh.albedo_color = Color(1, 1, 1, 0.35)
+	_add_surfaces("Street", world["street"]["surfaces"], {
+		"metal": metal, "sign": _flat(0.55), "stone": _pbr("Concrete034", true),
+		"paving": _pbr("Asphalt026B", true, Color(0.95, 0.95, 0.96)), "glass": glass, "mesh": mesh, "marking": marking,
+	})
+	_add_collision("StreetBody", world["street"]["collision"])
 
 
 func ground(x: float, z: float) -> float:

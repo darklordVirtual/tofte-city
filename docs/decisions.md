@@ -325,3 +325,67 @@ The photo also shows two neighbours that the generated houses do not match: a
 yellow rendered two-storey building with a black hipped roof, and a cream building
 with a black mansard roof and arched gables. Per-building colour and roof type
 need `data/overrides.json`, which does not exist yet.
+
+## D-022 Owner permits aerial photos and "everything you can"; what was used (2026-12-27)
+
+The owner wrote that the graphics are still far too poor and gave permission to use
+aerial photos and everything available to get better detail on houses and correct
+detail along the roads. Read as: NLOD sources are now inside the licence policy,
+and imagery may be used locally. What this did and did not unlock:
+
+- **Norge i bilder aerial photos: still not used.** The owner's permission covers the
+  SDD's own rule, but the photos belong to Geovekst, and Kartverket's terms require
+  the rights holders' permission; the services also refuse requests without a
+  token (D-018). That permission is not the owner's to give and was not worked
+  around. The owner can ask post@kartverket.no.
+- **Roof shapes from Kartverket's surface model (NLOD).** `tools/roof_fit.py` fits
+  flat, gable (ridge along the long or short side), hipped and mono-pitch roofs to
+  the 1 m surface heights inside each footprint and stores shape, ridge direction
+  and pitch in `data/tofte.json` (`roof`). Result: 218 gable, 36 hipped, 32
+  mono-pitch, 28 flat, 103 without a trustworthy fit (complex roofs, trees over
+  the roof). Those 103 keep the generated gable. The world builder builds what was
+  measured, including hipped ends.
+- **Wall colours from Statens vegvesen's Vegbilder (NLOD).** 360 degree photos from
+  2024 cover Fv281 through Tofte every 5 m, with position and heading.
+  `tools/facade_colours.py` finds, for each building with an unobstructed wall
+  facing the road, that wall in the nearest panorama and reads its dominant
+  colour into `data/overrides.json`. 76 buildings got a colour. Checked by eye on
+  six crops: the right walls were hit. Limits: only Fv281 is covered, so most
+  houses on side streets keep generated colours; walls in shade photograph
+  blue-grey, so colours with little saturation are classed as white, light grey or
+  dark rather than taken literally (19 "light grey" may really be white). Photos
+  stay in `data/cache/vegbilder/` (654 MB, not in git); only the colours are
+  committed.
+- **Roadside objects from NVDB (NLOD):** see D-023.
+- The Vegbilder host in older notes (`ogc.vegbilder.atlas.vegvesen.no`) fails
+  certificate validation; the working host is `ogckart-sn1.atlas.vegvesen.no`.
+
+## D-023 Real roadside objects from NVDB (2026-12-27)
+
+`tools/fetch_nvdb.py` reads Statens vegvesen's NVDB API Les V4 (NLOD, no key) into
+`data/nvdb.json` (116 kB, committed). `src/world/street_builder.gd` builds a new
+world layer, `street`, from it. Coverage here is good, municipal streets included.
+
+| Type | Real, from NVDB | Generated |
+|---|---|---|
+| Street lights | 118 of 119 built | 10 on streets with none |
+| Sign plates | 100 | 0 |
+| Kerbs | 53 lines, about 2.4 km | 0 |
+| Pavements | 13 | 0 |
+| Retaining walls | 14 | 0 |
+| Fences | 6 | 0 |
+| Traffic dividers | 10 | 0 |
+| Speed humps | 10 (drawn, no collision) | 0 |
+| Guard rails | 1 | 0 |
+| Bus shelters | 1 | 0 |
+| Crossings | 8 in NVDB; only those the dataset lacks are drawn | 0 |
+
+Positions and lines are real. GENERATED: pole heights, lamp and shelter shapes,
+simplified sign faces (street-name and direction signs show a bar, not text).
+Fv281's carriageway width is now the NVDB median (about 6.2 m) instead of the
+prototype's 7 m. Stored but unused: 83 speed-limit stretches.
+
+Wrong in our own screenshots: on Østre Strandvei a real pavement still lies partly
+inside the drawn carriageway (the centreline from the dataset and NVDB's pavement
+do not agree); retaining walls are plain grey boxes that do not hold the slope;
+fences are flat panels.
