@@ -39,7 +39,7 @@ func _ready() -> void:
 		"glass": glass, "roof_red": _pbr("RoofingTiles012A", true), "roof_dark": _pbr("RoofingTiles013A", true),
 		"roof_flat": _pbr("Gravel022", true, Color(0.55, 0.55, 0.56)),
 		"plaster": _pbr("Plaster001", true), "steel": _pbr("CorrugatedSteel005", true),
-		"concrete": _pbr("Concrete034", true),
+		"concrete": _pbr("Concrete034", true), "asphalt": _pbr("Asphalt026B", true, Color(0.80, 0.80, 0.82)),
 	})
 	_add_collision("BuildingsBody", world["buildings"]["collision"])
 	var marking := _flat(0.6)

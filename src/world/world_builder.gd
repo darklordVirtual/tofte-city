@@ -327,7 +327,7 @@ func _wall_color(index: int) -> Color:
 func _buildings() -> Dictionary:
 	var surf := {"timber": Soup.new(), "brick": Soup.new(), "plain": Soup.new(), "glass": Soup.new(),
 			"roof_red": Soup.new(), "roof_dark": Soup.new(), "roof_flat": Soup.new(),
-			"plaster": Soup.new(), "steel": Soup.new(), "concrete": Soup.new()}
+			"plaster": Soup.new(), "steel": Soup.new(), "concrete": Soup.new(), "asphalt": Soup.new()}
 	var info := []
 	# GENERATED colours. Outbuildings take the colour of the nearest house
 	# (the prototype's garage rule).
@@ -382,13 +382,7 @@ func _buildings() -> Dictionary:
 		var rec := {"id": b["id"], "ring": ring, "base_y": base, "top_y": top, "ground_y": ground_c,
 				"height": height, "measured": measured, "canopy": is_canopy, "type": type, "roof": "flat"}
 		if is_canopy:
-			var white := Color(0.9, 0.9, 0.9)
-			_box(surf["plain"], ring, top - 0.45, top, white, white.darkened(0.2))
-			for p in ring:
-				var q := p.lerp(cen, 0.12)
-				var post := PackedVector2Array([q + Vector2(-0.2, -0.2), q + Vector2(0.2, -0.2),
-						q + Vector2(0.2, 0.2), q + Vector2(-0.2, 0.2)])
-				_box(surf["plain"], post, base, top - 0.45, white.darkened(0.35), white.darkened(0.35))
+			_fuel_station(surf, ring, _obb(b, ring), base, top)
 			info.push_back(rec)
 			continue
 
@@ -551,9 +545,105 @@ func _buildings() -> Dictionary:
 	var collision := PackedVector3Array()
 	for k in surf:
 		out["surfaces"][k] = (surf[k] as Soup).out()
-		if k != "glass":
+		if k != "glass" and k != "asphalt":
 			collision.append_array((surf[k] as Soup).v)
 	out["collision"] = collision
+	return out
+
+
+## The fuel station canopy (SDD Appendix A), shaped after the owner's reference
+## photo: a flat grey roof slab with a yellow band on round steel columns, pump
+## islands, an asphalt forecourt and a price pylon by the road. The footprint and
+## roof height are real. GENERATED: column and pump positions, the pylon's
+## position, all sizes. No brand name or logo is reproduced.
+func _fuel_station(surf: Dictionary, ring: PackedVector2Array, obb: Dictionary, base: float, top: float) -> void:
+	var plain: Soup = surf["plain"]
+	var c: Vector2 = obb["c"]
+	var u: Vector2 = obb["u"]
+	var v: Vector2 = obb["v"]
+	var hl: float = obb["hl"]
+	var hw: float = obb["hw"]
+	var yellow := Color(0.93, 0.68, 0.08)
+	var steel := Color(0.50, 0.53, 0.56)
+	var under := top - 0.95
+	var ground_c: float = d.ground(c.x, c.y)
+	# roof slab: grey edge, white underside, yellow band standing proud of the edge
+	_box(plain, ring, under, top, Color(0.66, 0.68, 0.70), Color(0.45, 0.46, 0.47))
+	var idx := Geometry2D.triangulate_polygon(ring)
+	for i in range(0, idx.size(), 3):
+		plain.tri(Vector3(ring[idx[i]].x, under, ring[idx[i]].y), Vector3(ring[idx[i + 1]].x, under, ring[idx[i + 1]].y),
+				Vector3(ring[idx[i + 2]].x, under, ring[idx[i + 2]].y), Vector3.DOWN, Color(0.90, 0.90, 0.88))
+	for g: PackedVector2Array in Geometry2D.offset_polygon(ring, 0.14, Geometry2D.JOIN_ROUND):
+		_box(plain, g, top - 0.78, top - 0.20, yellow, yellow.darkened(0.15))
+	# forecourt
+	var asphalt: Soup = surf["asphalt"]
+	var reach := 9.0
+	var n_u := ceili((hl + reach) / 2.0)
+	var n_v := ceili((hw + reach) / 2.0)
+	for iu in range(-n_u, n_u):
+		for iv in range(-n_v, n_v):
+			var q := []
+			for o in [Vector2(iu, iv), Vector2(iu + 1, iv), Vector2(iu + 1, iv + 1), Vector2(iu, iv + 1)]:
+				var p: Vector2 = c + u * o.x * 2.0 + v * o.y * 2.0
+				q.push_back(Vector3(p.x, d.ground(p.x, p.y) + 0.06, p.y))
+			asphalt.quad(q[0], q[1], q[2], q[3], Vector3.UP, Color(0.92, 0.92, 0.92),
+					Vector2(q[0].x, q[0].z) * ROAD_UV, Vector2(q[1].x, q[1].z) * ROAD_UV,
+					Vector2(q[2].x, q[2].z) * ROAD_UV, Vector2(q[3].x, q[3].z) * ROAD_UV)
+	# columns with a pump island at each
+	for t in [-0.5, 0.5]:
+		var p: Vector2 = c + u * (hl * t)
+		var g: float = d.ground(p.x, p.y)
+		_box(plain, _ngon(p, 0.17, 10), base, under, steel, steel)
+		var isl := PackedVector2Array([p - u * 0.65 - v * 2.4, p + u * 0.65 - v * 2.4, p + u * 0.65 + v * 2.4, p - u * 0.65 + v * 2.4])
+		_box(surf["concrete"], isl, base, g + 0.18, Color(0.85, 0.85, 0.83), Color(0.85, 0.85, 0.83))
+		for sv in [-1.25, 1.25]:
+			var pc: Vector2 = p + v * sv
+			var pump := PackedVector2Array([pc - u * 0.30 - v * 0.45, pc + u * 0.30 - v * 0.45, pc + u * 0.30 + v * 0.45, pc - u * 0.30 + v * 0.45])
+			_box(plain, pump, g + 0.18, g + 2.05, yellow, yellow.darkened(0.2))
+			for su in [-1.0, 1.0]:  # dark display panel on both faces
+				var f: Vector2 = pc + u * (0.31 * su)
+				plain.quad(Vector3(f.x - v.x * 0.32, g + 1.15, f.y - v.y * 0.32), Vector3(f.x + v.x * 0.32, g + 1.15, f.y + v.y * 0.32),
+						Vector3(f.x + v.x * 0.32, g + 1.80, f.y + v.y * 0.32), Vector3(f.x - v.x * 0.32, g + 1.80, f.y - v.y * 0.32),
+						Vector3(u.x * su, 0, u.y * su), Color(0.10, 0.11, 0.12))
+	# ceiling lights
+	for t in [-0.55, 0.0, 0.55]:
+		for sv in [-0.5, 0.5]:
+			var p: Vector2 = c + u * (hl * t) + v * (hw * sv)
+			var lamp := PackedVector2Array([p - u * 0.25 - v * 0.25, p + u * 0.25 - v * 0.25, p + u * 0.25 + v * 0.25, p - u * 0.25 + v * 0.25])
+			_box(plain, lamp, under - 0.06, under, Color(1.0, 0.98, 0.90), Color(1, 1, 1))
+	# price pylon between the canopy and the nearest main road
+	var best := INF
+	var road_p := c + v * 20.0
+	for ri in d.roads.size():
+		if d.roads[ri]["class"] != "primary":
+			continue
+		for p: Vector2 in _road_cache[ri]:
+			if p.distance_to(c) < best:
+				best = p.distance_to(c)
+				road_p = p
+	var to_road := (road_p - c).normalized()
+	var pp := road_p - to_road * 6.0
+	var side := Vector2(-to_road.y, to_road.x)
+	var pg: float = d.ground(pp.x, pp.y)
+	_box(plain, PackedVector2Array([pp - side * 0.28 - to_road * 0.28, pp + side * 0.28 - to_road * 0.28,
+			pp + side * 0.28 + to_road * 0.28, pp - side * 0.28 + to_road * 0.28]), pg - 0.5, pg + 9.2, yellow, yellow)
+	var sc := pp - side * 1.55
+	var cab := PackedVector2Array([sc - side * 1.25 - to_road * 0.22, sc + side * 1.25 - to_road * 0.22,
+			sc + side * 1.25 + to_road * 0.22, sc - side * 1.25 + to_road * 0.22])
+	_box(plain, cab, pg + 5.4, pg + 9.1, yellow, yellow.darkened(0.15))
+	for face in [1.0, -1.0]:
+		for k in 2:  # blank price displays
+			var y0 := pg + 5.75 + k * 1.2
+			var f: Vector2 = sc + to_road * (0.225 * face)
+			plain.quad(Vector3(f.x - side.x * 0.85, y0, f.y - side.y * 0.85), Vector3(f.x + side.x * 0.85, y0, f.y + side.y * 0.85),
+					Vector3(f.x + side.x * 0.85, y0 + 0.7, f.y + side.y * 0.85), Vector3(f.x - side.x * 0.85, y0 + 0.7, f.y - side.y * 0.85),
+					Vector3(to_road.x * face, 0, to_road.y * face), Color(0.12, 0.10, 0.10))
+
+
+static func _ngon(c: Vector2, r: float, n: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in n:
+		out.push_back(c + Vector2(cos(TAU * i / n), sin(TAU * i / n)) * r)
 	return out
 
 

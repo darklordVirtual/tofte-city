@@ -308,3 +308,20 @@ The owner picked houses, ground and trees/gardens as what looked most wrong.
   sky and trees of this pass. A lower figure (36) measured during the work was
   taken while a second copy of the game was running and is not valid. Still one
   camera position only, not an R-PERF result.
+
+## D-021 Fuel station modelled after the owner's reference photo (2026-12-27)
+
+The owner linked a press photo of the station as "roughly what it looks like". It
+was viewed locally as reference only; it is not in the repository and nothing from
+it is used as a texture. From it: a flat grey roof slab with a yellow band on round
+steel columns, a white lit underside, yellow pumps on concrete islands, an asphalt
+forecourt and a yellow price pylon by the road (`_fuel_station` in the world
+builder). Footprint and roof height are from the dataset; column, pump and pylon
+positions and all sizes are GENERATED. The brand name, logo and the red stripe are
+left out (SDD: no brand logos or trade dress). The yellow colour alone is kept;
+the owner should say if that is still too close.
+
+The photo also shows two neighbours that the generated houses do not match: a
+yellow rendered two-storey building with a black hipped roof, and a cream building
+with a black mansard roof and arched gables. Per-building colour and roof type
+need `data/overrides.json`, which does not exist yet.
