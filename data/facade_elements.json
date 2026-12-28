@@ -1,0 +1,745 @@
+{
+ "meta": {
+  "what": "Parts of photographed walls, annotated by eye on metre-grid images of the rectified road photos (Statens vegvesen Vegbilder 360, 2024, NLOD). x is metres along the wall from its start vertex (facades.json 'a'), y metres above the base of the wall texture (facades.json y0), read to about 0.15 m. 'out' is metres in front of the wall. Depths (recess, stand_off, depth of canopies and steps, 'out' of props) are GENERATED unless a note says otherwise: one view does not give them. 'erase' rectangles are painted out of the wall texture by tools/bake_facades.py. See docs/facade-review.md."
+ },
+ "walls": {
+  "b189/12": {
+   "note": "Pharmacy and funeral office. Fascia signs stand off the corrugated band. The canopy beam under the fascia is left flat. Depths GENERATED.",
+   "elements": [
+    {
+     "kind": "sign",
+     "x0": 2.3,
+     "x1": 4.6,
+     "y0": 3.6,
+     "y1": 4.35,
+     "stand_off": 0.08
+    },
+    {
+     "kind": "sign",
+     "x0": 10.6,
+     "x1": 14.5,
+     "y0": 3.5,
+     "y1": 4.45,
+     "stand_off": 0.1
+    },
+    {
+     "kind": "window",
+     "x0": 0.25,
+     "x1": 2.7,
+     "y0": 0.75,
+     "y1": 2.95,
+     "style": "shop"
+    },
+    {
+     "kind": "window",
+     "x0": 2.8,
+     "x1": 5.15,
+     "y0": 0.75,
+     "y1": 2.95,
+     "style": "shop"
+    },
+    {
+     "kind": "door",
+     "x0": 5.5,
+     "x1": 6.15,
+     "y0": 0.4,
+     "y1": 2.05,
+     "glazed": true,
+     "color": [
+      0.85,
+      0.85,
+      0.83
+     ]
+    },
+    {
+     "kind": "window",
+     "x0": 7.85,
+     "x1": 10.1,
+     "y0": 0.65,
+     "y1": 2.6,
+     "style": "shop"
+    },
+    {
+     "kind": "window",
+     "x0": 10.2,
+     "x1": 12.35,
+     "y0": 0.65,
+     "y1": 2.6,
+     "style": "shop"
+    },
+    {
+     "kind": "window",
+     "x0": 12.5,
+     "x1": 14.3,
+     "y0": 0.65,
+     "y1": 2.9,
+     "style": "shop"
+    },
+    {
+     "kind": "erase",
+     "x0": 6.55,
+     "x1": 7.8,
+     "y0": 0.2,
+     "y1": 2.45
+    },
+    {
+     "kind": "erase",
+     "x0": 14.4,
+     "x1": 15.57,
+     "y0": 0.0,
+     "y1": 0.85
+    },
+    {
+     "kind": "prop",
+     "type": "urn",
+     "x": 7.15,
+     "out": 0.45,
+     "color": [
+      0.25,
+      0.42,
+      0.2
+     ],
+     "h": 0.45,
+     "r": 0.3
+    }
+   ]
+  },
+  "b189/0": {
+   "note": "Red shop row. The porch roof along the front is built as a canopy on posts (reach GENERATED); the photo of it stays on the wall behind. Two crates in front are props.",
+   "elements": [
+    {
+     "kind": "window",
+     "x0": 0.9,
+     "x1": 2.85,
+     "y0": 4.4,
+     "y1": 5.6
+    },
+    {
+     "kind": "window",
+     "x0": 5.9,
+     "x1": 7.95,
+     "y0": 4.35,
+     "y1": 5.55
+    },
+    {
+     "kind": "window",
+     "x0": 11.05,
+     "x1": 13.05,
+     "y0": 4.3,
+     "y1": 5.45
+    },
+    {
+     "kind": "canopy",
+     "x0": 0.0,
+     "x1": 13.79,
+     "y": 3.2,
+     "depth": 1.5,
+     "thick": 0.45,
+     "color": [
+      0.33,
+      0.09,
+      0.09
+     ],
+     "posts": [
+      0.5,
+      7.3,
+      10.45,
+      13.3
+     ]
+    },
+    {
+     "kind": "door",
+     "x0": 2.0,
+     "x1": 2.8,
+     "y0": 0.65,
+     "y1": 2.75,
+     "glazed": true,
+     "color": [
+      0.9,
+      0.9,
+      0.88
+     ]
+    },
+    {
+     "kind": "window",
+     "x0": 3.8,
+     "x1": 5.85,
+     "y0": 1.1,
+     "y1": 2.75,
+     "style": "shop"
+    },
+    {
+     "kind": "window",
+     "x0": 6.15,
+     "x1": 8.0,
+     "y0": 1.0,
+     "y1": 2.75,
+     "style": "shop"
+    },
+    {
+     "kind": "window",
+     "x0": 8.15,
+     "x1": 10.4,
+     "y0": 1.0,
+     "y1": 2.75,
+     "style": "shop"
+    },
+    {
+     "kind": "window",
+     "x0": 10.7,
+     "x1": 13.0,
+     "y0": 1.0,
+     "y1": 2.75,
+     "style": "shop"
+    },
+    {
+     "kind": "erase",
+     "x0": 3.7,
+     "x1": 7.5,
+     "y0": 0.15,
+     "y1": 1.0
+    },
+    {
+     "kind": "prop",
+     "type": "bin",
+     "x": 4.7,
+     "out": 0.8,
+     "color": [
+      0.28,
+      0.28,
+      0.3
+     ],
+     "w": 1.8,
+     "h": 0.5
+    },
+    {
+     "kind": "prop",
+     "type": "bin",
+     "x": 6.4,
+     "out": 0.8,
+     "color": [
+      0.72,
+      0.62,
+      0.45
+     ],
+     "w": 1.8,
+     "h": 0.6
+    }
+   ]
+  },
+  "b194/1": {
+   "note": "Vinmonopolet and an electrician. The railing and ramp in front are left painted on the wall (not measurable from one view).",
+   "elements": [
+    {
+     "kind": "window",
+     "x0": 1.9,
+     "x1": 2.3,
+     "y0": 4.15,
+     "y1": 5.35
+    },
+    {
+     "kind": "window",
+     "x0": 4.05,
+     "x1": 5.15,
+     "y0": 4.25,
+     "y1": 5.4
+    },
+    {
+     "kind": "window",
+     "x0": 6.5,
+     "x1": 7.6,
+     "y0": 4.25,
+     "y1": 5.4
+    },
+    {
+     "kind": "window",
+     "x0": 9.6,
+     "x1": 9.9,
+     "y0": 4.3,
+     "y1": 5.5
+    },
+    {
+     "kind": "sign",
+     "x0": 7.8,
+     "x1": 11.0,
+     "y0": 3.35,
+     "y1": 4.4,
+     "stand_off": 0.05
+    },
+    {
+     "kind": "sign",
+     "x0": 1.25,
+     "x1": 4.85,
+     "y0": 2.72,
+     "y1": 3.15,
+     "stand_off": 0.04
+    },
+    {
+     "kind": "window",
+     "x0": 1.45,
+     "x1": 4.8,
+     "y0": 1.0,
+     "y1": 2.65,
+     "style": "shop"
+    },
+    {
+     "kind": "door",
+     "x0": 5.1,
+     "x1": 6.75,
+     "y0": 0.85,
+     "y1": 2.7,
+     "glazed": true,
+     "color": [
+      0.25,
+      0.25,
+      0.27
+     ]
+    },
+    {
+     "kind": "window",
+     "x0": 7.0,
+     "x1": 10.4,
+     "y0": 1.0,
+     "y1": 2.7,
+     "style": "shop"
+    }
+   ]
+  },
+  "b196/2": {
+   "note": "Shops under offices; brought back. The three glazed pyramid porch roofs are left painted (too large to paint out, shape not measurable). Masked people, cafe furniture and A-boards are painted out of the plinth and built as props.",
+   "elements": [
+    {
+     "kind": "window",
+     "x0": 1.2,
+     "x1": 3.15,
+     "y0": 6.55,
+     "y1": 7.9
+    },
+    {
+     "kind": "window",
+     "x0": 3.75,
+     "x1": 5.7,
+     "y0": 6.55,
+     "y1": 7.9
+    },
+    {
+     "kind": "window",
+     "x0": 6.1,
+     "x1": 8.05,
+     "y0": 6.55,
+     "y1": 7.9
+    },
+    {
+     "kind": "window",
+     "x0": 8.45,
+     "x1": 10.5,
+     "y0": 6.55,
+     "y1": 7.9
+    },
+    {
+     "kind": "window",
+     "x0": 10.9,
+     "x1": 12.9,
+     "y0": 6.55,
+     "y1": 7.9
+    },
+    {
+     "kind": "window",
+     "x0": 13.3,
+     "x1": 15.3,
+     "y0": 6.55,
+     "y1": 7.9
+    },
+    {
+     "kind": "window",
+     "x0": 15.65,
+     "x1": 17.6,
+     "y0": 6.55,
+     "y1": 7.9
+    },
+    {
+     "kind": "window",
+     "x0": 18.0,
+     "x1": 19.95,
+     "y0": 6.55,
+     "y1": 7.9
+    },
+    {
+     "kind": "sign",
+     "x0": 3.6,
+     "x1": 8.3,
+     "y0": 4.35,
+     "y1": 4.85,
+     "stand_off": 0.06
+    },
+    {
+     "kind": "window",
+     "x0": 0.15,
+     "x1": 1.8,
+     "y0": 2.2,
+     "y1": 4.0,
+     "style": "shop"
+    },
+    {
+     "kind": "window",
+     "x0": 3.75,
+     "x1": 5.95,
+     "y0": 2.35,
+     "y1": 4.2,
+     "style": "shop"
+    },
+    {
+     "kind": "window",
+     "x0": 6.25,
+     "x1": 8.3,
+     "y0": 2.35,
+     "y1": 4.2,
+     "style": "shop"
+    },
+    {
+     "kind": "door",
+     "x0": 8.45,
+     "x1": 9.7,
+     "y0": 2.0,
+     "y1": 4.0,
+     "glazed": true,
+     "color": [
+      0.2,
+      0.35,
+      0.4
+     ]
+    },
+    {
+     "kind": "window",
+     "x0": 10.95,
+     "x1": 13.05,
+     "y0": 2.3,
+     "y1": 4.1,
+     "style": "shop"
+    },
+    {
+     "kind": "window",
+     "x0": 13.2,
+     "x1": 15.15,
+     "y0": 2.3,
+     "y1": 4.1,
+     "style": "shop"
+    },
+    {
+     "kind": "door",
+     "x0": 15.2,
+     "x1": 16.0,
+     "y0": 2.0,
+     "y1": 3.85,
+     "glazed": true,
+     "color": [
+      0.2,
+      0.35,
+      0.4
+     ]
+    },
+    {
+     "kind": "window",
+     "x0": 17.8,
+     "x1": 19.85,
+     "y0": 2.3,
+     "y1": 4.1,
+     "style": "shop"
+    },
+    {
+     "kind": "erase",
+     "x0": 3.7,
+     "x1": 6.0,
+     "y0": 1.8,
+     "y1": 2.33
+    },
+    {
+     "kind": "erase",
+     "x0": 7.4,
+     "x1": 8.42,
+     "y0": 1.8,
+     "y1": 2.33
+    },
+    {
+     "kind": "erase",
+     "x0": 9.75,
+     "x1": 13.1,
+     "y0": 1.2,
+     "y1": 2.28
+    },
+    {
+     "kind": "erase",
+     "x0": 17.7,
+     "x1": 21.0,
+     "y0": 1.2,
+     "y1": 2.28
+    },
+    {
+     "kind": "prop",
+     "type": "aboard",
+     "x": 10.1,
+     "out": 2.0,
+     "color": [
+      0.9,
+      0.9,
+      0.88
+     ]
+    },
+    {
+     "kind": "prop",
+     "type": "table",
+     "x": 11.6,
+     "out": 1.6,
+     "color": [
+      0.3,
+      0.3,
+      0.32
+     ]
+    },
+    {
+     "kind": "prop",
+     "type": "chair",
+     "x": 11.0,
+     "out": 1.6,
+     "color": [
+      0.25,
+      0.25,
+      0.27
+     ]
+    },
+    {
+     "kind": "prop",
+     "type": "chair",
+     "x": 12.2,
+     "out": 1.6,
+     "color": [
+      0.25,
+      0.25,
+      0.27
+     ]
+    },
+    {
+     "kind": "prop",
+     "type": "aboard",
+     "x": 20.4,
+     "out": 1.6,
+     "color": [
+      0.2,
+      0.4,
+      0.7
+     ]
+    },
+    {
+     "kind": "prop",
+     "type": "urn",
+     "x": 18.9,
+     "out": 1.0,
+     "color": [
+      0.85,
+      0.4,
+      0.5
+     ]
+    }
+   ]
+  },
+  "b099/4": {
+   "note": "The corner building's long front. A lamp post and its shadow that were painted on the wall near the right end are painted out (the real post is a street light from NVDB standing in front).",
+   "elements": [
+    {
+     "kind": "window",
+     "x0": 2.2,
+     "x1": 3.3,
+     "y0": 4.7,
+     "y1": 6.2
+    },
+    {
+     "kind": "window",
+     "x0": 6.25,
+     "x1": 8.0,
+     "y0": 4.7,
+     "y1": 6.2
+    },
+    {
+     "kind": "window",
+     "x0": 10.3,
+     "x1": 12.0,
+     "y0": 4.7,
+     "y1": 6.2
+    },
+    {
+     "kind": "window",
+     "x0": 14.7,
+     "x1": 15.7,
+     "y0": 4.7,
+     "y1": 6.2
+    },
+    {
+     "kind": "window",
+     "x0": 17.75,
+     "x1": 18.36,
+     "y0": 4.7,
+     "y1": 6.2
+    },
+    {
+     "kind": "sign",
+     "x0": 1.25,
+     "x1": 4.15,
+     "y0": 3.2,
+     "y1": 3.6,
+     "stand_off": 0.04
+    },
+    {
+     "kind": "window",
+     "x0": 1.8,
+     "x1": 4.1,
+     "y0": 1.1,
+     "y1": 3.1,
+     "style": "shop"
+    },
+    {
+     "kind": "door",
+     "x0": 4.65,
+     "x1": 5.4,
+     "y0": 1.05,
+     "y1": 2.9,
+     "glazed": false
+    },
+    {
+     "kind": "door",
+     "x0": 6.45,
+     "x1": 8.35,
+     "y0": 1.05,
+     "y1": 3.15,
+     "glazed": false
+    },
+    {
+     "kind": "door",
+     "x0": 9.4,
+     "x1": 10.05,
+     "y0": 1.05,
+     "y1": 2.9,
+     "glazed": false
+    },
+    {
+     "kind": "window",
+     "x0": 10.55,
+     "x1": 12.0,
+     "y0": 1.2,
+     "y1": 3.35,
+     "style": "shop"
+    },
+    {
+     "kind": "door",
+     "x0": 12.9,
+     "x1": 13.6,
+     "y0": 1.0,
+     "y1": 3.3,
+     "glazed": false
+    },
+    {
+     "kind": "window",
+     "x0": 14.1,
+     "x1": 16.1,
+     "y0": 1.35,
+     "y1": 3.45,
+     "style": "shop"
+    },
+    {
+     "kind": "erase",
+     "x0": 16.9,
+     "x1": 17.7,
+     "y0": 0.8,
+     "y1": 6.9
+    }
+   ]
+  },
+  "b411/3": {
+   "note": "Hairdresser and bar. A parking sign on a post and a banner in front of the door are painted out; an A-board stands in for them.",
+   "elements": [
+    {
+     "kind": "window",
+     "x0": 2.4,
+     "x1": 4.0,
+     "y0": 3.9,
+     "y1": 5.1
+    },
+    {
+     "kind": "window",
+     "x0": 7.2,
+     "x1": 8.75,
+     "y0": 3.9,
+     "y1": 5.1
+    },
+    {
+     "kind": "sign",
+     "x0": 4.65,
+     "x1": 6.5,
+     "y0": 3.4,
+     "y1": 4.5,
+     "stand_off": 0.08
+    },
+    {
+     "kind": "window",
+     "x0": 2.3,
+     "x1": 4.2,
+     "y0": 0.75,
+     "y1": 2.57,
+     "style": "shop"
+    },
+    {
+     "kind": "door",
+     "x0": 4.9,
+     "x1": 5.5,
+     "y0": 0.6,
+     "y1": 2.5,
+     "glazed": true,
+     "color": [
+      0.9,
+      0.9,
+      0.88
+     ]
+    },
+    {
+     "kind": "window",
+     "x0": 6.9,
+     "x1": 8.9,
+     "y0": 0.75,
+     "y1": 2.57,
+     "style": "shop"
+    },
+    {
+     "kind": "erase",
+     "x0": 5.55,
+     "x1": 6.75,
+     "y0": 0.45,
+     "y1": 3.2
+    },
+    {
+     "kind": "erase",
+     "x0": 2.0,
+     "x1": 4.1,
+     "y0": 0.0,
+     "y1": 0.72
+    },
+    {
+     "kind": "erase",
+     "x0": 8.5,
+     "x1": 10.5,
+     "y0": 0.0,
+     "y1": 0.75
+    },
+    {
+     "kind": "prop",
+     "type": "aboard",
+     "x": 6.1,
+     "out": 1.4,
+     "color": [
+      0.9,
+      0.9,
+      0.88
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -51,7 +51,7 @@ func _ready() -> void:
 	window.shader = load("res://src/shaders/window.gdshader")
 	var building_mats := {
 		"timber": _building_mat("Planks010", Color(1.45, 1.45, 1.42), 0.15, false, 1.3),
-		"brick": _building_mat("Bricks020", Color(1, 1, 1), 0.0, false, 1.2), "plain": _flat(0.85), "trim": _flat(0.6),
+		"brick": _building_mat("Bricks020", Color(1, 1, 1), 0.0, false, 1.2), "plain": _flat(0.85), "trim": _flat(0.6), "props": _flat(0.7),
 		"glass": window, "roof_red": _building_mat("RoofingTiles012A", Color(1, 1, 1), 0.0, true, 1.8),
 		"roof_dark": _building_mat("RoofingTiles013A", Color(1, 1, 1), 0.0, true, 1.8),
 		"roof_flat": _pbr("Gravel022", true, Color(0.55, 0.55, 0.56)),

@@ -13,6 +13,7 @@ var areas: Array
 var pois: Array
 var bounds: Dictionary
 var overrides := {}  # per-building corrections, data/overrides.json (tools/facade_colours.py)
+var facade_elements := {}  # "building id/edge" -> annotated wall, data/facade_elements.json
 var facades := {}  # building id -> photographed walls, data/facades.json (tools/bake_facades.py)
 var low_vegetation: Array = []  # bushes and hedges [x, z, height], tools/low_vegetation.py
 var nvdb := {}  # empty if data/nvdb.json is missing: the world then has no roadside objects
@@ -39,6 +40,9 @@ func load_all() -> bool:
 	var ov_text := FileAccess.get_file_as_string("res://data/overrides.json")
 	if not ov_text.is_empty():
 		overrides = JSON.parse_string(ov_text)["buildings"]
+	var fe_text := FileAccess.get_file_as_string("res://data/facade_elements.json")
+	if not fe_text.is_empty():
+		facade_elements = JSON.parse_string(fe_text)["walls"]
 	var fa_text := FileAccess.get_file_as_string("res://data/facades.json")
 	if not fa_text.is_empty():
 		facades = JSON.parse_string(fa_text)["buildings"]

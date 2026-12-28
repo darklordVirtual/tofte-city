@@ -104,3 +104,46 @@ candidate walls are dropped.
 - A wall seen at an angle is softer than one seen head-on.
 - Side and back walls are generated. They take the photographed wall's colour;
   their windows are not matched to the photo.
+
+## Converted to 3D (data/facade_elements.json)
+
+The owner asked (2026-12-28) that entrances and shop fronts be built as in the
+photos: what is building is separated from what stands in front of it, and
+windows, doors, steps, signs, parasols, chairs and extensions become geometry.
+
+How it is done:
+
+- Each wall is annotated by eye on a metre-grid image of its rectified photo
+  (`tests/out/facade/grid/`, not committed). Positions and sizes are read to about
+  0.15 m. Every depth is GENERATED, because one view does not give it: window
+  recess 0.10 m (shop panes 0.07 m), door recess 0.16 m, sign stand-off 0.04 to
+  0.10 m, canopy reach 1.5 m, how far props stand from the wall.
+- The builder cuts the wall along the edges of the annotated windows and doors.
+  Each opening gets reveals and a pane or door leaf set back, carrying the photo's
+  own texels; panes are smooth and reflect. Signs are boxes standing off the wall
+  with the photo crop on the front. Canopies and awnings are solid.
+- Loose things are painted out of the wall texture ("erase" rectangles, filled
+  from the wall to their left and right) and rebuilt as props from a small generic
+  library made in code: parasol, table, chair, bench, urn with plant, bin or crate,
+  A-board, flagpole, post. Type, place and colour come from the photo; the shapes
+  do not. Each prop has a box collider.
+- Not done with a second view: depth was not measured from neighbouring
+  panoramas. The earlier attempt to align several photos of one wall was not
+  accurate enough to trust for this (see above).
+
+Annotated so far: 6 walls on 5 buildings. All other photographed walls are still
+flat photos.
+
+| Wall | Converted to 3D | Left flat, and why |
+|---|---|---|
+| b189/12 pharmacy and funeral office | 5 shop panes, 1 door, 2 fascia signs standing off, plant in a pot as a prop | the beam under the fascia; the corrugated band's relief |
+| b189/0 red shop row | 3 upper windows, 4 shop panes, 1 door, the porch roof as a canopy on 4 posts, 2 crates as props | the porch roof's photo also stays on the wall behind the canopy; entrance recess at the left end |
+| b194/1 Vinmonopolet | 4 upper windows, 2 shop panes, double door, 2 signs standing off | railing and ramp in front (not measurable from one view) |
+| b196/2 shops under offices (brought back) | 8 upper windows, 6 shop panes, 2 doors, 1 sign band, 2 A-boards, cafe table with 2 chairs, flower urn | the three glazed pyramid porch roofs (too large to paint out, shape not measurable); masked people inside the window panes remain in the pane photo |
+| b099/4 corner building, long front | 5 upper windows, 3 shop panes, 4 doors, the name sign; a painted lamp post is painted out | cornice and string courses; the dormers are generated, not the photographed ones |
+| b411/3 hairdresser and bar | 2 upper windows, 2 shop panes, 1 door, the sign; post sign and banner painted out, an A-board stands in | the two gables and the small roof between them |
+
+Brought back by this method: b196/2. Baked for annotation but not annotated yet,
+and therefore still out of the game: b188/7 and b188/10 (Kiwi), b196/1 and
+b196/3, b161/0 (kiosk), b313/6, b096/3, b298/7, b015/0, b379/1, b189/11
+(`NEEDS_ANNOTATION` in `tools/bake_facades.py`).

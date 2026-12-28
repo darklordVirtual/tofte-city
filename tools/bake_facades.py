@@ -76,6 +76,11 @@ b194/8 b194/1 b241/1 b411/2 b391/9 b379/7 b202/3 b202/2 b099/3 b298/9 b099/4 b09
 b097/3 b302/10 b292/1 b292/2 b306/3 b306/2 b302/1 b306/1 b094/13 b294/1 b094/0 b089/5 b240/0 b240/4
 b238/0 b233/2 b234/0 b234/1
 """.split())
+# Walls with things standing in front of them that are annotated in
+# data/facade_elements.json: the loose things are painted out of the texture and
+# built as separate objects, so these walls can be used after all.
+NEEDS_ANNOTATION = set("b188/10 b188/7 b196/1 b196/2 b196/3 b161/0 b313/6 b096/3 b298/7 b015/0 b379/1 b189/11".split())
+KEEP |= NEEDS_ANNOTATION   # baked for annotation; packed into the atlas only once annotated
 
 
 def http(url):
@@ -560,6 +565,8 @@ def bake(data, blds, only, sheet, every):
 
 def pack(blds):
     accepted = []
+    ep = os.path.join(ROOT, "data", "facade_elements.json")
+    elements = json.load(open(ep, encoding="utf8"))["walls"] if os.path.exists(ep) else {}
     for f in sorted(os.listdir(WORK)):
         if not f.endswith(".npz"):
             continue
@@ -567,9 +574,27 @@ def pack(blds):
         e = json.loads(str(z["meta"]))
         if "%s/%d" % (e["id"], e["edge"]) in MANUAL_REJECT:
             continue
+        if "%s/%d" % (e["id"], e["edge"]) in NEEDS_ANNOTATION and "%s/%d" % (e["id"], e["edge"]) not in elements:
+            continue  # clutter in front and not annotated yet: stays out of the game
         e["img"] = z["img"].astype(np.float32) / 255.0
         e["mask"] = z["mask"].astype(np.float32)
-        for fx0, fy0, fx1, fy1 in BLOB_PATCHES.get("%s/%d" % (e["id"], e["edge"]), []):
+        key = "%s/%d" % (e["id"], e["edge"])
+        wl = math.hypot(e["b"][0] - e["a"][0], e["b"][1] - e["a"][1])
+        wh = e["y1"] - e["y0"]
+        for el in elements.get(key, {}).get("elements", []):
+            if el["kind"] != "erase":
+                continue  # a loose thing in front of the wall: painted out from the wall beside it
+            im = e["img"]
+            hh, ww = im.shape[:2]
+            x0, x1 = max(2, int(el["x0"] / wl * ww)), min(ww - 3, int(el["x1"] / wl * ww))
+            y0, y1 = max(0, int((1 - el["y1"] / wh) * hh)), min(hh, int((1 - el["y0"] / wh) * hh))
+            if x1 - x0 < 2 or y1 - y0 < 1:
+                continue
+            t = ((np.arange(x0, x1) - x0 + 0.5) / (x1 - x0))[None, :, None]
+            left = im[y0:y1, max(0, x0 - 4):x0 - 1].mean(axis=1, keepdims=True)
+            right = im[y0:y1, x1 + 1:x1 + 4].mean(axis=1, keepdims=True)
+            im[y0:y1, x0:x1] = left * (1 - t) + right * t
+        for fx0, fy0, fx1, fy1 in BLOB_PATCHES.get(key, []):
             im = e["img"]
             hh, ww = im.shape[:2]
             x0, x1 = max(2, int(fx0 * ww)), min(ww - 3, int(fx1 * ww))

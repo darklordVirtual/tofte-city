@@ -525,3 +525,29 @@ Wrong in our own screenshots: a white corner board or downpipe still crosses the
 photographed front of b099; moss on roofs is blotchy and too green; all
 pedestrians are the same man; generated cars are plain; photographed walls are
 flat (the owner's next request, D-029, is about exactly that).
+
+## D-029 Photographed fronts converted to 3D elements, first six walls (2026-12-28)
+
+The owner asked for entrance doors and shop fronts to be built as in the photos,
+with the building separated from what stands in front, and windows, doors, steps,
+signs, parasols, chairs and extensions converted properly.
+
+Method: each wall is annotated by eye on a metre-grid image of its rectified
+photo into `data/facade_elements.json` (windows, doors, signs, canopies, loose
+objects, areas to paint out). The builder cuts real openings with reveals; panes
+and door leaves sit back and keep the photo's pixels; signs stand off the wall
+with their photo crop; loose objects are painted out of the wall and placed as
+props. Positions are read to about 0.15 m. Every depth (recess, stand-off) is
+GENERATED: one photo gives no depth.
+
+Done so far: 6 walls on 5 buildings (the pharmacy and the red shop row, b189;
+Vinmonopolet, b194; the shop front of the Sparebanken block, b196, which was
+brought back; the corner building's long front, b099; the hairdresser, b411):
+44 windows, 10 doors, 7 signs, 1 canopy, 10 props. The other 41 photographed
+walls are still flat photos, and 11 cluttered walls (Kiwi, the kiosk and others)
+stay out of the game until they are annotated.
+
+Wrong in our own captures: props are crude boxes; Vinmonopolet's wall is taller
+than in the photo; masked people remain in some panes; the red row's porch roof
+shows twice (photo on the wall behind the new canopy); the photo resolution is
+low at arm's length.

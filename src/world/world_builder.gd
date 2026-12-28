@@ -347,7 +347,7 @@ func _buildings() -> Dictionary:
 	var surf := {"timber": Soup.new(), "brick": Soup.new(), "plain": Soup.new(), "glass": Soup.new(),
 			"roof_red": Soup.new(), "roof_dark": Soup.new(), "roof_flat": Soup.new(),
 			"plaster": Soup.new(), "steel": Soup.new(), "concrete": Soup.new(), "asphalt": Soup.new(),
-			"trim": Soup.new(), "sign": Soup.new()}
+			"trim": Soup.new(), "props": Soup.new(), "prop_blocks": Soup.new(), "sign": Soup.new()}
 	var info := []
 	# GENERATED colours. Outbuildings take the colour of the nearest house
 	# (the prototype's garage rule).
@@ -476,7 +476,15 @@ func _buildings() -> Dictionary:
 		rec["roof_measured"] = fitted != null
 
 		# Foundation
-		_box_walls(surf["concrete"], ring, cen, base, floor_y, Color(0.78, 0.78, 0.76))
+		# (not under a photographed wall: the photo reaches the ground and its
+		# openings are set back behind the wall plane)
+		var fphotos: Array = d.facades.get(b["id"], [])
+		for i in ring.size():
+			# under a photo the foundation is kept for collision only, at the exact footprint
+			var fs: Soup = surf["concrete"] if _photo_for(fphotos, ring[i], ring[(i + 1) % ring.size()]) == null \
+					else surf["prop_blocks"]
+			_box_walls(fs, PackedVector2Array([ring[i], ring[(i + 1) % ring.size()]]),
+					cen, base, floor_y, Color(0.78, 0.78, 0.76))
 
 		var rise := 0.0
 		if pitched and fitted != null:
@@ -634,11 +642,15 @@ func _buildings() -> Dictionary:
 					var low := minf(d.ground(a.x, a.y), d.ground(bb.x, bb.y)) - 0.15
 					# On a gable the photo stops at the eave: above it the photographed
 					# bargeboards would not follow the built roof line. That part is cladding.
-					var pya := minf(ya, eave) if pitched else ya
-					var pyb := minf(yb, eave) if pitched else yb
-					(surf[key] as Soup).quad(Vector3(a2.x, low, a2.y), Vector3(b2.x, low, b2.y),
-							Vector3(b2.x, pyb, b2.y), Vector3(a2.x, pya, a2.y), n3, Color(1, 1, 1),
-							puv.call(a, low), puv.call(bb, low), puv.call(bb, pyb), puv.call(a, pya))
+					var pya := minf(ya, eave) if shape == "gable" else ya
+					var pyb := minf(yb, eave) if shape == "gable" else yb
+					var annotated = d.facade_elements.get("%s/%d" % [b["id"], int(photo["edge"])])
+					if annotated != null and absf(pya - pyb) < 0.02:
+						_photo_wall(surf, surf[key], a, bb, low, pya, nrm, photo, annotated["elements"], ground_c, bi)
+					else:
+						(surf[key] as Soup).quad(Vector3(a2.x, low, a2.y), Vector3(b2.x, low, b2.y),
+								Vector3(b2.x, pyb, b2.y), Vector3(a2.x, pya, a2.y), n3, Color(1, 1, 1),
+								puv.call(a, low), puv.call(bb, low), puv.call(bb, pyb), puv.call(a, pya))
 					if ya > pya + 0.02 or yb > pyb + 0.02:
 						wall_surf.quad_v(Vector3(a.x, pya, a.y), Vector3(bb.x, pyb, bb.y),
 								Vector3(bb.x, yb, bb.y), Vector3(a.x, ya, a.y), n3, col_hi, col_hi,
@@ -715,7 +727,11 @@ func _buildings() -> Dictionary:
 	var collision := PackedVector3Array()
 	for k in surf:
 		out["surfaces"][k] = (surf[k] as Soup).out()
-		if k != "glass" and k != "asphalt" and k != "sign" and k != "trim":
+		if k == "prop_blocks":
+			collision.append_array((surf[k] as Soup).v)  # collision only: one box per loose object
+			out["surfaces"].erase(k)
+			continue
+		if k != "glass" and k != "asphalt" and k != "sign" and k != "trim" and k != "props":
 			collision.append_array((surf[k] as Soup).v)
 	out["collision"] = collision
 	return out
@@ -899,6 +915,243 @@ static func _on_ring(p: Vector2, ring: PackedVector2Array) -> bool:
 		if Geometry2D.get_closest_point_to_segment(p, ring[i], ring[(i + 1) % ring.size()]).distance_to(p) < 0.02:
 			return true
 	return false
+
+
+## A photographed wall whose parts were annotated by eye (data/facade_elements.json,
+## docs/facade-review.md). The wall piece a-b is cut into a grid along the edges of
+## its windows and doors; the openings are left out of the wall and built with
+## depth: reveals, a pane with the window shader or a door leaf carrying the
+## photo, set back. Signs stand off the wall, steps, canopies and awnings are
+## solid, and loose things (parasols, tables, bins ...) are separate props.
+## Positions and sizes are read from the photo. GENERATED: every depth (recess,
+## stand-off, how far steps and canopies reach out) unless the annotation gives it.
+func _photo_wall(surf: Dictionary, ph: Soup, a: Vector2, bb: Vector2, low: float, top_y: float, nrm: Vector2,
+		photo: Dictionary, elements: Array, ground_c: float, bi: int) -> void:
+	var pa := Vector2(photo["a"][0], photo["a"][1])
+	var pb := Vector2(photo["b"][0], photo["b"][1])
+	var wall_len := pa.distance_to(pb)
+	var dir := (pb - pa) / wall_len
+	var base: float = ground_c + float(photo["y0"])
+	var wall_h: float = float(photo["y1"]) - float(photo["y0"])
+	var rc: Array = photo["rect"]
+	var n3 := Vector3(nrm.x, 0, nrm.y)
+	var pt := func(x: float, y: float, out: float) -> Vector3:
+		var q := pa + dir * x + nrm * out
+		return Vector3(q.x, base + y, q.y)
+	var uv := func(x: float, y: float) -> Vector2:
+		return Vector2(float(rc[0]) + clampf(x / wall_len, 0.0, 1.0) * float(rc[2]),
+				float(rc[1]) + clampf((wall_h - y) / wall_h, 0.0, 1.0) * float(rc[3]))
+	var xa := minf((a - pa).dot(dir), (bb - pa).dot(dir))
+	var xb := maxf((a - pa).dot(dir), (bb - pa).dot(dir))
+	var y_lo := low - base
+	var y_hi := top_y - base
+	var xs := [xa, xb]
+	var ys := [y_lo, y_hi]
+	var holes := []
+	for e in elements:
+		if not (e["kind"] in ["window", "door"]):
+			continue
+		var cx: float = (float(e["x0"]) + float(e["x1"])) * 0.5
+		if cx < xa or cx >= xb or float(e["y1"]) > y_hi + 0.3:
+			continue
+		var h := {"x0": clampf(float(e["x0"]), xa, xb), "x1": clampf(float(e["x1"]), xa, xb),
+				"y0": clampf(float(e["y0"]), y_lo, y_hi), "y1": clampf(float(e["y1"]), y_lo, y_hi), "e": e}
+		if h["x1"] - h["x0"] < 0.15 or h["y1"] - h["y0"] < 0.15:
+			continue
+		holes.push_back(h)
+		for k in ["x0", "x1"]:
+			xs.push_back(h[k])
+		for k in ["y0", "y1"]:
+			ys.push_back(h[k])
+	xs.sort()
+	ys.sort()
+	for i in xs.size() - 1:
+		for j in ys.size() - 1:
+			var x0: float = xs[i]
+			var x1: float = xs[i + 1]
+			var y0: float = ys[j]
+			var y1: float = ys[j + 1]
+			if x1 - x0 < 0.005 or y1 - y0 < 0.005:
+				continue
+			var mx := (x0 + x1) * 0.5
+			var my := (y0 + y1) * 0.5
+			var open := false
+			for h in holes:
+				if mx > h["x0"] and mx < h["x1"] and my > h["y0"] and my < h["y1"]:
+					open = true
+			if open:
+				continue
+			ph.quad(pt.call(x0, y0, 0.03), pt.call(x1, y0, 0.03), pt.call(x1, y1, 0.03), pt.call(x0, y1, 0.03), n3,
+					Color(1, 1, 1), uv.call(x0, y0), uv.call(x1, y0), uv.call(x1, y1), uv.call(x0, y1))
+	for h in holes:
+		var e: Dictionary = h["e"]
+		var x0: float = h["x0"]
+		var x1: float = h["x1"]
+		var y0: float = h["y0"]
+		var y1: float = h["y1"]
+		var is_door: bool = e["kind"] == "door"
+		var r: float = float(e.get("recess", 0.16 if is_door else (0.07 if e.get("style", "") == "shop" else 0.10)))
+		var d3 := Vector3(dir.x, 0, dir.y)
+		# reveals carry the photo's texels at the edge of the opening
+		ph.quad(pt.call(x0, y0, 0.03), pt.call(x0, y0, -r), pt.call(x0, y1, -r), pt.call(x0, y1, 0.03), d3, Color(1, 0.7, 1),
+				uv.call(x0 - 0.04, y0), uv.call(x0 - 0.04, y0), uv.call(x0 - 0.04, y1), uv.call(x0 - 0.04, y1))
+		ph.quad(pt.call(x1, y0, 0.03), pt.call(x1, y0, -r), pt.call(x1, y1, -r), pt.call(x1, y1, 0.03), -d3, Color(1, 0.7, 1),
+				uv.call(x1 + 0.04, y0), uv.call(x1 + 0.04, y0), uv.call(x1 + 0.04, y1), uv.call(x1 + 0.04, y1))
+		ph.quad(pt.call(x0, y1, 0.03), pt.call(x1, y1, 0.03), pt.call(x1, y1, -r), pt.call(x0, y1, -r), Vector3.DOWN, Color(1, 0.6, 1),
+				uv.call(x0, y1 + 0.04), uv.call(x1, y1 + 0.04), uv.call(x1, y1 + 0.04), uv.call(x0, y1 + 0.04))
+		ph.quad(pt.call(x0, y0, 0.03), pt.call(x1, y0, 0.03), pt.call(x1, y0, -r), pt.call(x0, y0, -r), Vector3.UP, Color(1, 0.8, 1),
+				uv.call(x0, y0 - 0.04), uv.call(x1, y0 - 0.04), uv.call(x1, y0 - 0.04), uv.call(x0, y0 - 0.04))
+		# The pane or door leaf keeps the photo's texels (shelves, posters, stickers,
+		# the door itself), set back. Glass is flagged in the vertex colour (red = 0)
+		# so the facade shader makes it smooth and reflecting.
+		var glassy: bool = not is_door or bool(e.get("glazed", false))
+		ph.quad(pt.call(x0, y0, -r), pt.call(x1, y0, -r), pt.call(x1, y1, -r), pt.call(x0, y1, -r), n3,
+				Color(0, 1, 1) if glassy else Color(1, 1, 1),
+				uv.call(x0, y0), uv.call(x1, y0), uv.call(x1, y1), uv.call(x0, y1))
+	var trim_s: Soup = surf["trim"]
+	var props: Soup = surf["props"]
+	for e in elements:
+		var kind: String = e["kind"]
+		if kind in ["window", "door", "erase"]:
+			continue
+		var ex: float = float(e.get("x0", e.get("x", 0.0)))
+		if ex < xa or ex >= xb:
+			continue  # belongs to another piece of this wall
+		var col := Color(e["color"][0], e["color"][1], e["color"][2]) if e.has("color") else Color(0.5, 0.5, 0.5)
+		if kind == "sign":
+			var so: float = float(e.get("stand_off", 0.10))
+			var x0: float = e["x0"]
+			var x1: float = e["x1"]
+			var y0: float = e["y0"]
+			var y1: float = e["y1"]
+			ph.quad(pt.call(x0, y0, so), pt.call(x1, y0, so), pt.call(x1, y1, so), pt.call(x0, y1, so), n3, Color(1, 1, 1),
+					uv.call(x0, y0), uv.call(x1, y0), uv.call(x1, y1), uv.call(x0, y1))
+			var q0 := pa + dir * x0
+			var q1 := pa + dir * x1
+			_box_walls(trim_s, PackedVector2Array([q0, q1, q1 + nrm * (so - 0.005), q0 + nrm * (so - 0.005)]),
+					(q0 + q1) * 0.5 + nrm * so * 0.5, base + y0, base + y1, Color(0.15, 0.15, 0.16))
+		elif kind == "steps":
+			var q0 := pa + dir * float(e["x0"])
+			var q1 := pa + dir * float(e["x1"])
+			var dp: float = float(e.get("depth", 1.0))
+			var n_steps := maxi(1, int(round(float(e["top"]) / 0.17)))
+			for k in n_steps:
+				var reach := dp * float(n_steps - k) / float(n_steps) if n_steps > 1 else dp
+				if e.get("landing", false) and k == n_steps - 1:
+					reach = dp * 0.6
+				_box(surf["concrete"], PackedVector2Array([q0, q1, q1 + nrm * reach, q0 + nrm * reach]),
+						base - 1.0, base + float(e["top"]) * float(k + 1) / float(n_steps), Color(0.72, 0.72, 0.70), Color(0.72, 0.72, 0.70))
+		elif kind == "canopy":
+			var q0 := pa + dir * float(e["x0"])
+			var q1 := pa + dir * float(e["x1"])
+			var dp: float = float(e.get("depth", 1.2))
+			_box(trim_s, PackedVector2Array([q0, q1, q1 + nrm * dp, q0 + nrm * dp]), base + float(e["y"]),
+					base + float(e["y"]) + float(e.get("thick", 0.15)), col, col.darkened(0.2))
+			var under := pa + dir * float(e["x0"])
+			trim_s.quad(pt.call(e["x0"], e["y"], 0.0), pt.call(e["x1"], e["y"], 0.0), pt.call(e["x1"], e["y"], dp),
+					pt.call(e["x0"], e["y"], dp), Vector3.DOWN, col.darkened(0.35))
+			for px in e.get("posts", []):
+				var pp: Vector2 = pa + dir * float(px) + nrm * (dp - 0.1)
+				_box(trim_s, _ngon(pp, 0.06, 6), base - 0.5, base + float(e["y"]), col, col)
+		elif kind == "awning":
+			var dp: float = float(e.get("depth", 1.0))
+			for want in [Vector3(nrm.x, 1.5, nrm.y), Vector3(-nrm.x, -1.5, -nrm.y)]:
+				trim_s.quad(pt.call(e["x0"], e["y0"], dp), pt.call(e["x1"], e["y0"], dp), pt.call(e["x1"], e["y1"], 0.04),
+						pt.call(e["x0"], e["y1"], 0.04), want, col if want.y > 0 else col.darkened(0.4))
+			trim_s.quad(pt.call(e["x0"], float(e["y0"]) - 0.18, dp), pt.call(e["x1"], float(e["y0"]) - 0.18, dp),
+					pt.call(e["x1"], e["y0"], dp), pt.call(e["x0"], e["y0"], dp), n3, col.darkened(0.1))
+		elif kind == "prop":
+			var g := pa + dir * float(e["x"]) + nrm * float(e["out"])
+			_prop(props, surf["prop_blocks"], String(e["type"]), g, d.ground(g.x, g.y), dir, nrm, e, col)
+
+
+## GENERATED stand-ins for loose things seen in the road photos in front of
+## buildings. Type, place and colour are read from the photo; the shapes are
+## generic and modelled here.
+func _prop(s: Soup, blocks: Soup, type: String, g: Vector2, y: float, dir: Vector2, nrm: Vector2, e: Dictionary,
+		col: Color) -> void:
+	var sq := func(half_a: float, half_n: float) -> PackedVector2Array:
+		return PackedVector2Array([g - dir * half_a - nrm * half_n, g + dir * half_a - nrm * half_n,
+				g + dir * half_a + nrm * half_n, g - dir * half_a + nrm * half_n])
+	var steel := Color(0.35, 0.36, 0.38)
+	var block_r := 0.3
+	var block_h := 0.9
+	match type:
+		"parasol":
+			var h: float = float(e.get("h", 2.4))
+			var r: float = float(e.get("r", 1.3))
+			_box(s, _ngon(g, 0.025, 5), y, y + h, steel, steel)
+			_box(s, sq.call(0.25, 0.25), y, y + 0.07, Color(0.25, 0.25, 0.26), Color(0.25, 0.25, 0.26))
+			if bool(e.get("closed", false)):
+				_box(s, _ngon(g, 0.10, 6), y + h - 1.4, y + h - 0.05, col, col)
+			else:
+				var rim := _ngon(g, r, 8)
+				for i in 8:
+					var p0 := rim[i]
+					var p1 := rim[(i + 1) % 8]
+					var shade := col.darkened(0.12 * float(i % 2))
+					for want in [Vector3.UP, Vector3.DOWN]:
+						s.tri(Vector3(g.x, y + h, g.y), Vector3(p0.x, y + h - 0.4, p0.y), Vector3(p1.x, y + h - 0.4, p1.y),
+								want, shade if want.y > 0 else shade.darkened(0.3))
+			block_r = 0.25
+			block_h = 1.0
+		"table":
+			_box(s, _ngon(g, float(e.get("r", 0.4)), 8), y + 0.70, y + 0.74, col, col)
+			_box(s, _ngon(g, 0.04, 5), y, y + 0.70, steel, steel)
+			block_r = 0.35
+			block_h = 0.74
+		"chair":
+			_box(s, sq.call(0.21, 0.21), y + 0.42, y + 0.46, col, col)
+			var back := g - nrm * 0.19 * float(e.get("face", 1.0))
+			_box(s, PackedVector2Array([back - dir * 0.21 - nrm * 0.02, back + dir * 0.21 - nrm * 0.02,
+					back + dir * 0.21 + nrm * 0.02, back - dir * 0.21 + nrm * 0.02]), y + 0.46, y + 0.86, col, col)
+			for sx in [-0.18, 0.18]:
+				var l: Vector2 = g + dir * float(sx)
+				_box(s, PackedVector2Array([l - dir * 0.02 - nrm * 0.2, l + dir * 0.02 - nrm * 0.2, l + dir * 0.02 + nrm * 0.2,
+						l - dir * 0.02 + nrm * 0.2]), y, y + 0.42, steel, steel)
+			block_h = 0.5
+		"bench":
+			var half: float = float(e.get("w", 1.6)) * 0.5
+			_box(s, sq.call(half, 0.2), y + 0.40, y + 0.46, col, col)
+			var back := g - nrm * 0.2
+			_box(s, PackedVector2Array([back - dir * half - nrm * 0.02, back + dir * half - nrm * 0.02,
+					back + dir * half + nrm * 0.02, back - dir * half + nrm * 0.02]), y + 0.46, y + 0.85, col, col)
+			for sx in [-half * 0.8, half * 0.8]:
+				var l: Vector2 = g + dir * float(sx)
+				_box(s, PackedVector2Array([l - dir * 0.04 - nrm * 0.2, l + dir * 0.04 - nrm * 0.2, l + dir * 0.04 + nrm * 0.2,
+						l - dir * 0.04 + nrm * 0.2]), y, y + 0.40, steel, steel)
+			block_r = half
+			block_h = 0.5
+		"urn":
+			var r: float = float(e.get("r", 0.35))
+			_box(s, _ngon(g, r, 8), y, y + float(e.get("h", 0.5)), Color(0.62, 0.62, 0.60), Color(0.25, 0.20, 0.15))
+			_box(s, _ngon(g, r * 1.15, 7), y + float(e.get("h", 0.5)), y + float(e.get("h", 0.5)) + 0.28, col, col.lightened(0.1))
+			_box(s, _ngon(g, r * 0.8, 6), y + float(e.get("h", 0.5)) + 0.2, y + float(e.get("h", 0.5)) + 0.42,
+					Color(0.20, 0.36, 0.14), Color(0.24, 0.42, 0.16))
+			block_r = r
+		"bin":
+			_box(s, sq.call(float(e.get("w", 0.55)) * 0.5, 0.3), y, y + float(e.get("h", 1.05)), col, col.darkened(0.3))
+			block_h = float(e.get("h", 1.05))
+		"aboard":
+			for sn in [1.0, -1.0]:
+				var foot: Vector2 = g + nrm * 0.25 * float(sn)
+				for want in [Vector3(nrm.x * float(sn), 0.3, nrm.y * float(sn)), Vector3(-nrm.x * float(sn), -0.3, -nrm.y * float(sn))]:
+					s.quad(Vector3(foot.x - dir.x * 0.3, y, foot.y - dir.y * 0.3), Vector3(foot.x + dir.x * 0.3, y, foot.y + dir.y * 0.3),
+							Vector3(g.x + dir.x * 0.3, y + 1.0, g.y + dir.y * 0.3), Vector3(g.x - dir.x * 0.3, y + 1.0, g.y - dir.y * 0.3),
+							want, col)
+			block_h = 1.0
+		"flagpole":
+			_box(s, _ngon(g, 0.05, 6), y, y + float(e.get("h", 7.0)), Color(0.92, 0.92, 0.90), Color(0.92, 0.92, 0.90))
+			block_r = 0.08
+			block_h = 2.0
+		"post":
+			_box(s, _ngon(g, float(e.get("r", 0.05)), 6), y, y + float(e.get("h", 2.5)), col, col)
+			block_r = 0.08
+			block_h = 2.0
+		_:
+			return
+	_box(blocks, PackedVector2Array([g - dir * block_r - nrm * block_r, g + dir * block_r - nrm * block_r,
+			g + dir * block_r + nrm * block_r, g - dir * block_r + nrm * block_r]), y, y + block_h, col, col)
 
 
 ## A mansard roof on a footprint: a steep lower slope from the eave on every side

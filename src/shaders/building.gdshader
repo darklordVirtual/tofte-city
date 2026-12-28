@@ -60,8 +60,8 @@ void fragment() {
 		}
 	} else {
 		float north = smoothstep(0.05, 0.45, -wnrm.z);
-		float patchy = smoothstep(0.45, 0.80, vnoise(wpos.xz * 0.9) * 0.6 + vnoise(wpos.xz * 4.0) * 0.4);
-		col = mix(col, vec3(0.16, 0.22, 0.08), north * patchy * 0.55);
+		float patchy = smoothstep(0.35, 0.90, vnoise(wpos.xz * 0.5) * 0.5 + vnoise(wpos.xz * 2.5) * 0.3 + vnoise(wpos.xz * 9.0) * 0.2);
+		col = mix(col, vec3(0.20, 0.22, 0.13), north * patchy * 0.22);   // a hint of moss, not a lawn
 		col *= 0.80 + 0.25 * vnoise(wpos.xz * 0.25);
 		rough = mix(rough, 0.97, north * patchy);
 	}
