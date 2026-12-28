@@ -131,19 +131,90 @@ How it is done:
   panoramas. The earlier attempt to align several photos of one wall was not
   accurate enough to trust for this (see above).
 
-Annotated so far: 6 walls on 5 buildings. All other photographed walls are still
-flat photos.
+Annotated: all 51 walls that are in the game, on 28 buildings (4 of them were
+looked at and have nothing to convert). Counts are elements per wall; "erase"
+areas are loose things painted out of the wall texture.
 
-| Wall | Converted to 3D | Left flat, and why |
+| Wall | Built in 3D | Notes: what stays flat, what is not known |
 |---|---|---|
-| b189/12 pharmacy and funeral office | 5 shop panes, 1 door, 2 fascia signs standing off, plant in a pot as a prop | the beam under the fascia; the corrugated band's relief |
-| b189/0 red shop row | 3 upper windows, 4 shop panes, 1 door, the porch roof as a canopy on 4 posts, 2 crates as props | the porch roof's photo also stays on the wall behind the canopy; entrance recess at the left end |
-| b194/1 Vinmonopolet | 4 upper windows, 2 shop panes, double door, 2 signs standing off | railing and ramp in front (not measurable from one view) |
-| b196/2 shops under offices (brought back) | 8 upper windows, 6 shop panes, 2 doors, 1 sign band, 2 A-boards, cafe table with 2 chairs, flower urn | the three glazed pyramid porch roofs (too large to paint out, shape not measurable); masked people inside the window panes remain in the pane photo |
-| b099/4 corner building, long front | 5 upper windows, 3 shop panes, 4 doors, the name sign; a painted lamp post is painted out | cornice and string courses; the dormers are generated, not the photographed ones |
-| b411/3 hairdresser and bar | 2 upper windows, 2 shop panes, 1 door, the sign; post sign and banner painted out, an A-board stands in | the two gables and the small roof between them |
+| b089/5 | 3 window | Gable end. The satellite dish stays painted. |
+| b094/0 | 1 balcony, 1 door | Balcony over the door. Shrubs and a parked car at the foot stay painted. |
+| b094/13 | 3 window | Narrow wall with three small windows. |
+| b097/3 | 3 window | Gable end. The satellite dish stays painted. |
+| b097/4 | 4 window | Four windows. |
+| b099/0 | 2 door, 2 urn, 3 window (2 areas painted out) | Corner building, short side. Two potted conifers by the doors are props. |
+| b099/1 | 1 balcony, 6 window | Corner building, back. The balcony is built (depth GENERATED) and its photo also stays on the wall. The fire ladder and the shrubs at the foot stay painted. |
+| b099/3 | 6 window (2 areas painted out) | Corner building, gable end to the junction. Shrubs hide the foot of the wall and stay painted on it (nothing to fill from). |
+| b099/4 | 4 door, 1 sign, 8 window (1 areas painted out) | The corner building's long front. A lamp post and its shadow that were painted on the wall near the right end are painted out (the real post is a street light from NVDB standing in front). |
+| b178/2 | 2 door, 1 rail, 1 relief, 6 window (1 areas painted out) | White house with a name in iron letters. The white fence in front is a railing and is painted out of the foot of the wall. The ladder stays painted. |
+| b178/3 | 1 window | Gable end. The outside stair and its railing stay painted. |
+| b180/1 | 1 door, 1 sign, 2 window | Pizza place: low resolution photo, read to about 0.25 m. |
+| b189/0 | 1 canopy, 2 crate, 1 door, 7 window (2 areas painted out) | Red shop row. The porch roof along the front is a canopy on posts (reach GENERATED) and is painted out of the wall behind it. Two crates in front are props. |
+| b189/1 | 1 door, 1 extension, 1 wheelie, 1 window (1 areas painted out) | Red end wall. The bank of letterboxes on its plinth is built as a shallow extension; a waste bin is a prop. |
+| b189/11 | 1 flagpole, 1 sign (2 areas painted out) | Back of the pharmacy row, brought back. A flagpole and a hanging flower basket stood in front: painted out, the flagpole is a prop. |
+| b189/12 | 1 door, 2 sign, 1 urn, 5 window (2 areas painted out) | Pharmacy and funeral office. Fascia signs stand off the corrugated band. The canopy beam under the fascia is left flat. Depths GENERATED. |
+| b192/1 | 1 door, 1 relief, 2 window | Parish house. The fence at the right stays painted. |
+| b194/1 | 1 door, 2 sign, 1 top, 6 window | Vinmonopolet and an electrician. The railing and ramp in front are left painted on the wall (not measurable from one view). |
+| b194/8 | nothing | Looked at: a plain wall, or nothing that can be read reliably. Stays a flat photo. |
+| b196/2 | 2 aboard, 2 chair, 2 door, 3 porch_glass, 1 sign, 1 table, 1 urn, 14 window (7 areas painted out) | Shops under offices. The three glazed porch roofs are built as glass gables on steel frames (reach and exact shape GENERATED) and painted out of the wall. Panes whose photo held a masked person have a generated interior instead. Cafe furniture and A-boards are props. |
+| b196/3 | 1 relief, 2 sign, 1 window (2 areas painted out) | Bank side wall, brought back. A masked car across the foot of the wall is painted out from the wall above it; a street-name sign on a post in front is painted out. |
+| b198/0 | 1 door, 3 window | Gable end. The chain-link fence in front stays painted. |
+| b198/2 | 1 canopy, 1 door, 1 steps, 2 window (1 areas painted out) | Gable with the entrance: porch roof as a canopy (painted out of the wall), steps with railings. The ramp railing at the left stays painted. |
+| b198/3 | 1 canopy, 1 urn, 7 window (1 areas painted out) | Long side with shop windows under a porch roof (canopy, painted out of the wall). Two panes held masked people: generated interior. |
+| b202/2 | 3 window | Gable end; shrubs at the left stay painted. |
+| b202/3 | 4 window | Front with a central gable. The wings' roofs in the photo stay painted. |
+| b213/3 | 2 awning, 1 balcony, 3 window | French balcony and two windows with small awnings. |
+| b233/2 | 3 window | Narrow wall. |
+| b234/0 | 2 window (2 areas painted out) | Masked figures at both ends of the foot are painted out from the wall above. |
+| b234/1 | 1 door, 8 window (1 areas painted out) | Gable front. The roof terrace at the right stays painted. People or flags at the door are painted out. |
+| b238/0 | 2 window | Two windows under the eave. |
+| b240/0 | 1 extension, 3 window | Gable end with a lean-to in front, built as an extension (depth GENERATED). The greenhouse stays painted. |
+| b240/4 | 4 window | Gable end. |
+| b241/1 | 2 window | Front gable. The large shrub at the right stays painted. |
+| b292/1 | 1 door, 6 window | Old shop front. |
+| b292/2 | 1 balcony, 1 bikerack, 1 door, 1 urn, 4 wheelie, 12 window (2 areas painted out) | Long side with a raised deck (balcony element, painted out of the wall), waste bins, a bike and flower boxes as props. The low wing at the right stays painted. |
+| b294/1 | 3 window | Three upper windows. The boarded lower openings and the ramp railing stay painted. |
+| b298/9 | 1 steps, 8 window | Seen at an angle, so positions are less sure (about 0.3 m). Wide steps at the foot. |
+| b302/1 | nothing | Looked at: a plain wall, or nothing that can be read reliably. Stays a flat photo. |
+| b302/10 | 1 window | One window; heat pump and downpipe stay painted. |
+| b306/1 | nothing | Looked at: a plain wall, or nothing that can be read reliably. Stays a flat photo. |
+| b306/2 | 3 window | Front gable. |
+| b306/3 | 2 window | Gable end. |
+| b313/5 | nothing | Looked at: a plain wall, or nothing that can be read reliably. Stays a flat photo. |
+| b313/6 | 2 aboard, 1 canopy, 2 chair, 1 door, 1 table, 1 wheelie, 5 window (4 areas painted out) | Saltkraftverket front, brought back. Sign boards, garden chairs and a table stood in front: painted out from the wall above them and built as props. The small entrance roof is a canopy on posts. |
+| b319/4 | 1 door, 4 window | Front with dormer (the dormer and roof stay in the photo above the eave and are not used). |
+| b379/1 | 4 chair, 2 parasol, 2 table, 4 window (1 areas painted out) | Cafe front, brought back. Two parasols hide the whole ground floor in every photo: what is behind them is NOT KNOWN and is painted as plain wall from above; door and ground-floor windows are missing. Parasols, tables and chairs are props (number of tables and chairs GENERATED). |
+| b379/7 | 1 window (1 areas painted out) | Gable end; a masked area at the foot is painted out. Heat pumps stay painted. |
+| b391/9 | 1 canopy, 1 door, 1 steps, 9 window | Entrance with a canopy and steps with railings. |
+| b411/2 | 1 window | Painted gable. Only the window is cut in. |
+| b411/3 | 1 aboard, 1 door, 1 sign, 4 window (3 areas painted out) | Hairdresser and bar. A parking sign on a post and a banner in front of the door are painted out; an A-board stands in for them. |
 
-Brought back by this method: b196/2. Baked for annotation but not annotated yet,
-and therefore still out of the game: b188/7 and b188/10 (Kiwi), b196/1 and
-b196/3, b161/0 (kiosk), b313/6, b096/3, b298/7, b015/0, b379/1, b189/11
-(`NEEDS_ANNOTATION` in `tools/bake_facades.py`).
+Walls baked but still out of the game, and why:
+
+| Wall | Why |
+|---|---|
+| b188/10 Kiwi front | 5 m wide, blurred, half of it under a mask; too little to read |
+| b188/7 Kiwi side | two masked cars over 11 m of the foot, and the roof line slopes across the texture: the wall is not where the footprint puts it |
+| b196/1 bank block, cafe side | a parasol, plants and masked people cover the lower half in every photo |
+| b161/0 kiosk | blurred and masked |
+| b096/3 | masked people at the entrance; 29 m wall not annotated |
+| b298/7 | lamp post across the wall; not annotated |
+| b015/0 | parasols and a railing across the ground floor; not annotated |
+
+Seen in the captures of all 28 buildings (`tests/out/cap_build5/`, one street-level
+view each, compared with the grid photos):
+
+- Good match of openings, signs and canopies: b099/4, b178/2, b189/0, b194/1,
+  b198/3, b313/6, b391/9, b411/3, b213/3, b202/3.
+- b379/1 (cafe): wrong. Window casings of the generated side wall float in the air
+  beside the photographed wall, and the ground floor behind the parasols is
+  invented plain wall.
+- b196/2: the glazed porch roofs read as flat coloured triangles, and panes with a
+  generated interior look like grey and orange panels.
+- b238/0: the fitted mono-pitch roof does not match the tiled roof in the photo.
+- b192/1: the building stands on a mound of terrain that pokes through its foot.
+- b292/2: the capture viewpoint was under the fuel station canopy; this building
+  was not checked.
+- b194/1: plain cladding closes the gap above the real wall top, but a patch of
+  photographed sky is still there.
+- Second panoramas were not used to measure depth for any wall.

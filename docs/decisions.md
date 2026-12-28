@@ -551,3 +551,16 @@ Wrong in our own captures: props are crude boxes; Vinmonopolet's wall is taller
 than in the photo; masked people remain in some panes; the red row's porch roof
 shows twice (photo on the wall behind the new canopy); the photo resolution is
 low at arm's length.
+
+Update, same day: all 51 photographed walls now in the game (28 buildings) are
+annotated; four had nothing to convert. 190 windows, 26 doors, 11 signs, 5
+canopies, 3 glazed porch roofs, 4 balconies, 3 steps, 2 awnings, 2 extensions and
+35 props (chairs, urns, bins, A-boards, tables, parasols, a flagpole, a bike
+rack), now proper small models (`src/world/prop_meshes.gd`). Four cluttered walls
+came back; seven stay out (Kiwi's front and side, the kiosk, the bank block's
+café side: blurred, masked or hidden in every photo; three were not annotated).
+The per-building differences from the photos are in `docs/facade-review.md`; the
+worst are the café b379 (invented ground floor behind the parasols, stray window
+casings), a strip of photographed sky under some eaves, and the roof of b238
+(fitted mono-pitch, tiled in the photo). Medium quality measured 50 fps at the
+start position on a quiet machine. Tests 22 of 22, smoke run passed.

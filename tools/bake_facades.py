@@ -590,6 +590,17 @@ def pack(blds):
             y0, y1 = max(0, int((1 - el["y1"] / wh) * hh)), min(hh, int((1 - el["y0"] / wh) * hh))
             if x1 - x0 < 2 or y1 - y0 < 1:
                 continue
+            if el.get("fill") == "u":  # from the row of wall just above (nothing usable beside or below)
+                if y0 >= 3:
+                    im[y0:y1, x0:x1] = im[y0 - 3:y0 - 1, x0:x1].mean(axis=0, keepdims=True)
+                continue
+            if el.get("fill") == "v":  # from the rows above and below (the thing spans the wall)
+                y0, y1 = max(3, y0), min(hh - 4, y1)
+                t = ((np.arange(y0, y1) - y0 + 0.5) / max(1, y1 - y0))[:, None, None]
+                above = im[y0 - 3:y0 - 1, x0:x1].mean(axis=0, keepdims=True)
+                below = im[y1 + 1:y1 + 3, x0:x1].mean(axis=0, keepdims=True)
+                im[y0:y1, x0:x1] = above * (1 - t) + below * t
+                continue
             t = ((np.arange(x0, x1) - x0 + 0.5) / (x1 - x0))[None, :, None]
             left = im[y0:y1, max(0, x0 - 4):x0 - 1].mean(axis=1, keepdims=True)
             right = im[y0:y1, x1 + 1:x1 + 4].mean(axis=1, keepdims=True)

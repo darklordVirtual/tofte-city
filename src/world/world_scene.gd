@@ -51,7 +51,7 @@ func _ready() -> void:
 	window.shader = load("res://src/shaders/window.gdshader")
 	var building_mats := {
 		"timber": _building_mat("Planks010", Color(1.45, 1.45, 1.42), 0.15, false, 1.3),
-		"brick": _building_mat("Bricks020", Color(1, 1, 1), 0.0, false, 1.2), "plain": _flat(0.85), "trim": _flat(0.6), "props": _flat(0.7),
+		"brick": _building_mat("Bricks020", Color(1, 1, 1), 0.0, false, 1.2), "plain": _flat(0.85), "trim": _flat(0.6),
 		"glass": window, "roof_red": _building_mat("RoofingTiles012A", Color(1, 1, 1), 0.0, true, 1.8),
 		"roof_dark": _building_mat("RoofingTiles013A", Color(1, 1, 1), 0.0, true, 1.8),
 		"roof_flat": _pbr("Gravel022", true, Color(0.55, 0.55, 0.56)),
@@ -65,6 +65,7 @@ func _ready() -> void:
 			building_mats[k] = _photo_mat("res://assets/facades/atlas_%s" % (k as String).trim_prefix("photo_"))
 	_add_surfaces("Buildings", b, building_mats)
 	_add_collision("BuildingsBody", world["buildings"]["collision"])
+	_add_props(world["buildings"].get("props", []))
 	var wear_noise := _noise(0.02, false, 31)
 	var marking := ShaderMaterial.new()
 	marking.shader = load("res://src/shaders/marking.gdshader")
@@ -229,6 +230,45 @@ func _pbr(id: String, vertex_tint: bool, tint := Color(1, 1, 1)) -> StandardMate
 	m.vertex_color_is_srgb = true
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	return m
+
+
+## Loose things in front of buildings (parasols, tables, bins ...): one node each,
+## sharing a mesh per type, hidden beyond PROP_RANGE_M.
+const PROP_RANGE_M := 110.0
+
+func _add_props(list: Array) -> void:
+	if list.is_empty():
+		return
+	var PropMeshes := load("res://src/world/prop_meshes.gd")
+	var root := Node3D.new()
+	root.name = "Props"
+	add_child(root)
+	var meshes := {}
+	var tints := {}
+	var fixed := _flat(0.6)
+	for p in list:
+		var type: String = p["type"]
+		if not meshes.has(type):
+			meshes[type] = PropMeshes.make(type)
+		if meshes[type] == null:
+			continue
+		var col: Color = p["color"]
+		var key := col.to_html(false)
+		if not tints.has(key):
+			var m := _flat(0.7)
+			m.albedo_color = col
+			tints[key] = m
+		var mi := MeshInstance3D.new()
+		mi.mesh = meshes[type]
+		mi.set_surface_override_material(0, tints[key])
+		if (meshes[type] as ArrayMesh).get_surface_count() > 1:
+			mi.set_surface_override_material(1, fixed)
+		mi.position = p["pos"]
+		mi.rotation.y = p["yaw"]
+		mi.scale = p["scale"]
+		mi.visibility_range_end = PROP_RANGE_M
+		mi.visibility_range_end_margin = 10.0
+		root.add_child(mi)
 
 
 ## A scanned material with generated weathering (src/shaders/building.gdshader).
