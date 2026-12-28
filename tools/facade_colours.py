@@ -243,6 +243,12 @@ def main():
                                 "licence NLOD, by tools/facade_colours.py. Colours include the light of the "
                                 "photo (sun or shade); they are not calibrated."},
            "buildings": {k: out[k] for k in sorted(out)}}
+    # keys written by other tools or by hand (roof, roof_cover) are kept
+    if os.path.exists(OUT):
+        for bid, old in json.load(open(OUT, encoding="utf8")).get("buildings", {}).items():
+            for k, v in old.items():
+                if k in ("roof", "roof_cover"):
+                    doc["buildings"].setdefault(bid, {})[k] = v
     if only:
         print(json.dumps(out, indent=1))
         return

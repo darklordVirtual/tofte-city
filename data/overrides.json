@@ -23,6 +23,7 @@
     0.924,
     0.608
    ],
+   "roof_cover": "red_tile",
    "share": 0.76,
    "wall_rgb": [
     0.99,
@@ -135,6 +136,9 @@
     0.88
    ]
   },
+  "b089": {
+   "roof_cover": "dark_tile"
+  },
   "b090": {
    "distance_m": 27.5,
    "photo": "FV00281_S3D1_m07637_f2.jpg",
@@ -218,6 +222,7 @@
     0.312,
     0.316
    ],
+   "roof_cover": "dark_tile",
    "share": 0.94,
    "wall_rgb": [
     0.329,
@@ -413,6 +418,7 @@
     0.318,
     0.327
    ],
+   "roof_cover": "dark_tile",
    "share": 0.82,
    "wall_rgb": [
     0.66,
@@ -443,6 +449,7 @@
     0.325,
     0.313
    ],
+   "roof_cover": "dark_tile",
    "share": 0.76,
    "wall_rgb": [
     0.66,
@@ -458,6 +465,7 @@
     0.256,
     0.256
    ],
+   "roof_cover": "dark_tile",
    "share": 0.92,
    "wall_rgb": [
     0.28,
@@ -518,6 +526,7 @@
     0.42,
     0.378
    ],
+   "roof_cover": "dark_tile",
    "share": 0.65,
    "wall_rgb": [
     0.93,
@@ -668,6 +677,7 @@
     0.988,
     0.974
    ],
+   "roof_cover": "dark_tile",
    "share": 0.8,
    "wall_rgb": [
     0.93,
@@ -698,6 +708,12 @@
     0.973,
     0.957
    ],
+   "roof": {
+    "pitch_deg": 38.0,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo: tiled pitched roof"
+   },
    "share": 0.36,
    "wall_rgb": [
     0.93,
@@ -758,6 +774,7 @@
     0.514,
     0.511
    ],
+   "roof_cover": "dark_tile",
    "share": 0.68,
    "wall_rgb": [
     0.93,
@@ -773,6 +790,7 @@
     0.917,
     0.909
    ],
+   "roof_cover": "dark_tile",
    "share": 0.86,
    "wall_rgb": [
     0.93,
@@ -788,6 +806,7 @@
     0.696,
     0.61
    ],
+   "roof_cover": "dark_tile",
    "share": 0.65,
    "wall_rgb": [
     0.93,
@@ -908,6 +927,7 @@
     0.395,
     0.404
    ],
+   "roof_cover": "dark_tile",
    "share": 0.71,
    "wall_rgb": [
     0.791,

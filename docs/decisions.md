@@ -564,3 +564,26 @@ worst are the café b379 (invented ground floor behind the parasols, stray windo
 casings), a strip of photographed sky under some eaves, and the roof of b238
 (fitted mono-pitch, tiled in the photo). Medium quality measured 50 fps at the
 start position on a quiet machine. Tests 22 of 22, smoke run passed.
+
+## D-030 Facades built in 3D instead of carrying the photo: first attempt, not yet alike (2026-12-28)
+
+The owner asked that the photo no longer be laid on the facade, and that a facade
+identical to the photo be built in 3D. All 54 annotated walls on 30 buildings now
+build from geometry and scanned materials tinted to a colour estimated from the
+photo (`tools/facade_describe.py`): bands with a material class, openings with
+frame, glazing bars, pane, casing and sill. The photo remains only on sign faces
+and one mural (a sign is an image), and as a reference layer on F6.
+
+Our own photo-against-game pairs (`tests/out/cap_build6/pairs_*.jpg`, all 30
+looked at) show this first attempt is **less like the real buildings than the
+photo-textured version was**:
+- colours are too grey or dark almost everywhere (automatic median of wall
+  pixels, weak colours classed as white or grey);
+- pane layouts are generated from opening size, not read from the photo;
+- gables, dormers, side roofs and wings on the fronts are not described, so many
+  fronts are flat walls with openings under the wrong roof;
+- for about ten buildings the check view looks at the wrong wall, so those are
+  not verified at all;
+- panes reflect orange.
+It is committed because the owner asked for the method, with the faults stated;
+work continues building by building.

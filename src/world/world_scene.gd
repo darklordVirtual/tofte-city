@@ -49,9 +49,17 @@ func _ready() -> void:
 	glass.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
 	var window := ShaderMaterial.new()  # generated house windows: fake interior behind the pane
 	window.shader = load("res://src/shaders/window.gdshader")
+	var clear_glass := StandardMaterial3D.new()  # glazed porch roofs: you see through them
+	clear_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	clear_glass.albedo_color = Color(0.75, 0.88, 0.90, 0.28)
+	clear_glass.roughness = 0.05
+	clear_glass.metallic = 0.2
+	clear_glass.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var building_mats := {
 		"timber": _building_mat("Planks010", Color(1.45, 1.45, 1.42), 0.15, false, 1.3),
 		"brick": _building_mat("Bricks020", Color(1, 1, 1), 0.0, false, 1.2), "plain": _flat(0.85), "trim": _flat(0.6),
+		"timber_v": _building_mat("Planks010", Color(1.45, 1.45, 1.42), 0.0, false, 1.3),
+		"panel": _building_mat("Plaster001", Color(1.05, 1.05, 1.05), 0.0, false, 0.3), "glass_clear": clear_glass,
 		"glass": window, "roof_red": _building_mat("RoofingTiles012A", Color(1, 1, 1), 0.0, true, 1.8),
 		"roof_dark": _building_mat("RoofingTiles013A", Color(1, 1, 1), 0.0, true, 1.8),
 		"roof_flat": _pbr("Gravel022", true, Color(0.55, 0.55, 0.56)),
@@ -61,11 +69,16 @@ func _ready() -> void:
 		"sign": _sign_material(),
 	}
 	for k in b:
-		if (k as String).begins_with("photo_"):
+		if (k as String).begins_with("photo_"):  # sign faces and murals: images of images
 			building_mats[k] = _photo_mat("res://assets/facades/atlas_%s" % (k as String).trim_prefix("photo_"))
+		if (k as String).begins_with("ref_"):    # the road photos as a hidden reference layer (F6)
+			building_mats[k] = _photo_mat("res://assets/facades/atlas_%s" % (k as String).trim_prefix("ref_"))
 	_add_surfaces("Buildings", b, building_mats)
 	_add_collision("BuildingsBody", world["buildings"]["collision"])
 	_add_props(world["buildings"].get("props", []))
+	for n in get_node("Buildings").get_children():
+		if String(n.name).begins_with("ref_"):
+			n.visible = false
 	var wear_noise := _noise(0.02, false, 31)
 	var marking := ShaderMaterial.new()
 	marking.shader = load("res://src/shaders/marking.gdshader")
@@ -192,6 +205,14 @@ func set_wetness(w: float) -> void:
 		_road_mat.set_shader_parameter("wetness", w)
 
 
+## F6 lays the road photos over the walls that were built from them, for comparison.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F6:
+		for n in get_node("Buildings").get_children():
+			if String(n.name).begins_with("ref_"):
+				n.visible = not n.visible
+
+
 func ground(x: float, z: float) -> float:
 	return data.ground(x, z)
 
@@ -281,6 +302,24 @@ func _building_mat(id: String, tint: Color, board_m: float, roof: bool, normal_s
 	var ao := _tex(id, "AmbientOcclusion")
 	if ao:
 		m.set_shader_parameter("ao_tex", ao)
+	# The paint colour comes from the vertex colour; the scan only adds its grain. So
+	# the scan is divided by its own mean colour: a wall described as white is white.
+	var mean := Vector3.ONE
+	var ctex := _tex(id, "Color")
+	if ctex != null and ctex.get_image() != null:
+		var img := ctex.get_image()
+		if img.is_compressed():
+			img.decompress()
+		img.resize(8, 8, Image.INTERPOLATE_BILINEAR)
+		var acc := Vector3.ZERO
+		for y in 8:
+			for x in 8:
+				var c := img.get_pixel(x, y).srgb_to_linear()
+				acc += Vector3(c.r, c.g, c.b)
+		mean = acc / 64.0
+	var lum := maxf(0.05, 0.3 * mean.x + 0.6 * mean.y + 0.1 * mean.z)
+	if not roof:  # roofs keep the scan's own colour (red or dark tiles)
+		tint = Color(1.0 / lum, 1.0 / lum, 1.0 / lum)
 	m.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
 	m.set_shader_parameter("board_m", board_m)
 	m.set_shader_parameter("is_roof", 1.0 if roof else 0.0)

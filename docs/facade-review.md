@@ -218,3 +218,81 @@ view each, compared with the grid photos):
 - b194/1: plain cladding closes the gap above the real wall top, but a patch of
   photographed sky is still there.
 - Second panoramas were not used to measure depth for any wall.
+
+## Built without the photo (owner's instruction, 2026-12-28)
+
+The owner asked that the photo is no longer laid on the wall: the same facade is to
+be built in 3D. Since then a described wall is geometry and materials only:
+
+- `tools/facade_describe.py` adds to each wall in `data/facade_elements.json`:
+  `zones` (horizontal bands with a material class set by hand after looking at the
+  photo: timber, timber_v, render, brick, steel, panel), an `albedo` per band, a
+  `trim` colour, a colour per door, and a pane layout per window.
+- **How colours are derived:** the median of the band's texels outside openings,
+  signs and painted-out areas, no higher than a little above the highest opening.
+  If a quarter or more of those texels are clearly coloured, the median of the
+  coloured ones is used instead (the band also holds roof and neighbours).
+  Colours with little saturation cannot be told from the light they were
+  photographed in and are read as a paint class (white, light grey). Sun or shade
+  is guessed from brightness and blue cast. This is an estimate: no colour here is
+  measured.
+- **Pane layouts are GENERATED** from the size of the opening (1, 2 or 3 lights,
+  a T-post on taller windows). They were not read pane by pane from the photos.
+- The builder (`_photo_wall`) makes the bands from the scanned material sets tinted
+  to the albedo, with weathering; openings with reveal, frame, glazing bars, pane
+  (window shader), casing and sill; door leaves with panels or glass; and the
+  canopies, balconies, steps, railings, glazed porch roofs and props as before.
+- **Still an image:** sign faces and one mural (b411/2), because a sign is an image.
+  The road photos are otherwise only a hidden reference layer; F6 shows them over
+  the walls for comparison.
+- A clear photo overrides the surface-model roof fit for b238 (`data/overrides.json`,
+  `roof`); roof covering (red or dark tiles) follows the photos for 12 buildings
+  (`roof_cover`).
+
+### Photo against game, all 30 buildings (`tests/out/cap_build6/pairs_*.jpg`)
+
+This does NOT yet meet "the same facade as the photo". What the pairs show:
+
+| Building | Verdict |
+|---|---|
+| b015 | bands right (white upright boards below, ochre boards above), openings in place; the central gable, the side roofs and the red trim are missing; roof is red tile, the photo shows dark |
+| b089 | the capture shows a plain grey wall: either the wrong side or the wall fell back to plain cladding; not verified |
+| b094 | windows present; grey render instead of white; shapes differ |
+| b096 | capture taken from inside another wall: not verified |
+| b097 | boards read as horizontal bricks-like pattern, should be white upright boards; windows missing in the view |
+| b099 | openings and sign in place, mansard and dormers; render is grey, the photo is cream; no cornices, arched gable missing; panes glow orange |
+| b178 | openings, sign and railing in place; boards light grey, photo white; doors blue, photo white with glass |
+| b180 | shape, sign, door and windows in place; colour bluer and darker than the photo |
+| b189 | the capture shows a plain red wall without the shop front: not verified from the right side |
+| b192 | shows a black block on a mound: wrong colour (brick read as near black) and not the annotated wall |
+| b194 | upright boards, signs, shop panes and door in place; lower storey grey, photo white; panes orange |
+| b196 | panel front, window band, three glazed porch roofs, props; panels grey, photo light blue-grey; panes orange |
+| b198 | two-tone cladding and canopy in place; lower band far too dark, upper too pale |
+| b202 | windows in place on a plain box; the gable and the red side roofs are missing |
+| b213 | windows, awnings and balcony in place; grey instead of white; gable missing |
+| b233, b234 | views do not show the annotated openings: not verified |
+| b238 | windows in place; roof now pitched but dark, the photo shows brown tiles |
+| b240 | extension and one window; poor match |
+| b241 | two windows on a plain box; gable and red roof missing |
+| b292 | capture inside a wall: not verified |
+| b294 | windows in place, white upright boards: fair match; ochre neighbour wrong |
+| b298 | plain dark wall, no openings in the view: not verified |
+| b302 | grey upright boards and window: fair match |
+| b306 | plain white box, openings not in the view |
+| b313 | plain near-black wall, the photo is a red house front with porch: wrong side or not built; colour far too dark |
+| b319 | openings and door in place; lower storey and boards grey, photo white; dormer missing |
+| b379 | parasols, tables and chairs in place; a white slab stands in front of the wall (a fault); ground floor is GENERATED |
+| b391 | openings, canopy, steps and railings in place; fair match, greyer than the photo |
+| b411 | sign, shop panes and door in place; walls grey, photo white and yellow; twin gables missing; panes orange |
+
+Faults common to many:
+
+- Wall colours come out too grey or too dark. The albedo estimate is weak, and
+  walls in shade in the game are darker than the sunlit photo.
+- Window panes show an orange reflection.
+- Gables, dormers, side roofs and wings that the photo shows on the front are not
+  part of the description: only flat walls with openings are built.
+- For about ten buildings the check view did not show the described wall, so those
+  are not verified at all. Whether the wall is built wrongly or only viewed from
+  the wrong side was not established.
+- The café (b379) has a stray white slab in front of it.
