@@ -601,3 +601,38 @@ pairs 6 buildings are close to their photo, 20 recognisable with listed
 differences, 4 poor. Not reached: "identical". The largest remaining differences
 are full-height cross wings (built as small roof gables), dormers, per-window pane
 detail, and walls in shade reading much darker than their sunny photo.
+
+## D-032 Buildings as several volumes, each with its own roof (2026-12-28)
+
+Until now every building was one volume with one eave height and one roof, which
+cannot show a lower side wing, an annexe or a lean-to. `tools/roof_parts.py`
+(called from `tools/rebuild_dataset.py`, result in `data/tofte.json` as `parts`)
+cuts each footprint along its own edge directions into rectangles, largest first,
+joins rectangles under 8 m2 to a neighbour, and cuts a single rectangle in two
+where Kartverket's 1 m surface model shows a step of 1.5 m or more within one
+metre along its length. Each part gets its own roof fit and its own height
+relative to the building's highest part. Footprints that fall into more than six
+parts stay one volume.
+
+- Dataset: 178 of 417 buildings are offered 460 parts. The game builds 138 of
+  them as 356 volumes; 40 stay one volume (mansard, a flat roof seen in a road
+  photo, parts that do not tile the footprint within 2 %, or the eight described
+  buildings in `SINGLE_VOLUME`, where one volume looked better next to the photo).
+- Builder: each volume has walls to its own eave and its own roof; a roof does
+  not reach in over another volume; where a volume stands higher than its
+  neighbour's roof its wall shows above that roof. Roofs do not form valleys: a
+  wing's roof stops at the main volume's wall. A flat low wing takes the main
+  roof's covering.
+- Buildings with a fitted roof on every volume: 316 (314 had a single fit
+  before). The gain is small by that count; the visible gain is that wings and
+  annexes now stand lower than the main house instead of under one big roof.
+- R-WORLD-01 and R-WORLD-02 still pass (the highest volume stands at the measured
+  ridge). New test `test_building_volumes`.
+- Not solved: a cross wing on a plain rectangular footprint (b202, b213, b241,
+  b411) is invisible to both the footprint and the step test, so those keep the
+  gable drawn on the roof. Steps found by the surface model can be false where a
+  tree overhangs a roof; they were looked at only on twelve houses and the
+  described buildings.
+- Pane layout is now read window by window on four walls (b015/0, b198/3, b202/3,
+  b213/3; 14 windows). The other windows of the 30 described buildings still
+  have one judgement per wall.

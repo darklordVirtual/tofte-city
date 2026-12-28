@@ -248,3 +248,49 @@ func test_described_walls_are_built(c) -> void:
 			var b := Vector2(ph["b"][0], ph["b"][1])
 			c.ok(a.distance_to(b) > 1.0, "%s wall %d has no length" % [id, int(ph["edge"])])
 	c.note("%d walls on %d buildings are built from their description" % [_d.facade_elements.size(), want.size()])
+
+
+## Buildings as several volumes (tools/roof_parts.py): the volumes tile the
+## footprint, and every volume's eave is below its top. R-WORLD-02 still holds:
+## the highest volume stands at the measured ridge height.
+func test_building_volumes(c) -> void:
+	var w := world()
+	var wb = WorldBuilder.new()
+	wb.d = _d
+	var multi := 0
+	var volumes := 0
+	var offered := 0
+	for bi in _d.buildings.size():
+		var b: Dictionary = _d.buildings[bi]
+		var rec: Dictionary = w["buildings"]["info"][bi]
+		if b.get("parts") != null:
+			offered += 1
+		if int(rec.get("parts", 1)) < 2:
+			continue
+		multi += 1
+		var ring := WorldBuilder._poly(b["footprint"])
+		if Geometry2D.is_polygon_clockwise(ring):
+			ring.reverse()
+		var parts: Array = wb._parts_of(b, ring, _d.overrides.get(b["id"]))
+		c.eq(parts.size(), int(rec["parts"]), "%s volume count" % b["id"])
+		volumes += parts.size()
+		var total := 0.0
+		for p in parts:
+			total += absf(WorldBuilder._area(p["ring"]))
+		var whole := absf(WorldBuilder._area(ring))
+		c.ok(absf(total - whole) <= 0.02 * whole, "%s volumes cover %.1f of %.1f m2" % [b["id"], total, whole])
+		for i in parts.size():
+			for j in range(i + 1, parts.size()):
+				var over := 0.0
+				for o in Geometry2D.intersect_polygons(parts[i]["ring"], parts[j]["ring"]):
+					over += absf(WorldBuilder._area(o))
+				c.ok(over <= 0.5, "%s volumes %d and %d overlap %.2f m2" % [b["id"], i, j, over])
+		var tops: Array = rec["part_tops"]
+		var eaves: Array = rec["part_eaves"]
+		var highest := -INF
+		for i in tops.size():
+			c.ok(float(eaves[i]) <= float(tops[i]) + 0.001, "%s volume %d eave %.2f over its top %.2f" % [b["id"], i, eaves[i], tops[i]])
+			highest = maxf(highest, float(tops[i]))
+		c.ok(absf(highest - float(rec["top_y"])) < 0.001, "%s highest volume %.2f, ridge %.2f" % [b["id"], highest, rec["top_y"]])
+	c.ok(multi > 0, "no building has more than one volume")
+	c.note("%d buildings built as %d volumes; %d more were offered parts but kept as one volume" % [multi, volumes, offered - multi])

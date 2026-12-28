@@ -376,3 +376,20 @@ Why the differing ones differ:
   photo was not done in this pass.
 - **b302 (poor):** one wall is in deep shade in the game and its colour is not
   verified.
+
+## Volumes and per-window layouts (2026-12-28, D-032)
+
+Pairs re-captured into `tests/out/walls_parts/` and all nine sheets looked at.
+
+- Five described buildings are now built as several volumes: b089, b178, b189,
+  b306, b313. Eight are held to one volume because the parts looked worse than
+  one volume next to the photo: b097 (a false step in its flat roof), b234 (a
+  stray slab above the roof), b292 (a grey gable volume in front of the yellow
+  front), and b192, b238, b240, b319, b379.
+- Pane layout read per window on b015/0, b198/3, b202/3 and b213/3. In the pairs
+  b198/3 now shows single, triple, triple, single panes upstairs as in the photo;
+  b202/3 shows four casements with top lights; b213/3 its wide upper window.
+- The verdict counts are unchanged: 5 matching (b089, b097, b189, b198, b313),
+  24 differing, 1 poor (b302). No building moved to matching: the cross wings on
+  b202, b213, b241 and b411 are on plain rectangular footprints and are still
+  gables on the roof, and panes still render flat grey in the square-on view.

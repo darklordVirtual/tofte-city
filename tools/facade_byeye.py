@@ -133,6 +133,17 @@ DOORS = {
     "b313/6": (DGREY, True), "b391/9": (BROWN_DOOR, False), "b411/3": (W, True), "b292/1": (W, True),
     "b292/2": (W, False), "b234/1": (W, False), "b178/2": (W, True), "b198/3": (W, True), "b298/7": (DGREY, True),
 }
+# Pane layout read window by window where the pair sheets show it clearly, keyed by
+# the window's (x0, y0) in the wall: (columns, rows, T-post). Two rows stand for a
+# row of top lights over the casements. Only these four walls have been read this
+# way; every other window still has its wall's single judgement.
+PER_WINDOW = {
+    "b202/3": {(4.6, 4.2): (4, 2, False), (4.45, 1.2): (4, 2, False), (1.35, 1.1): (3, 2, False), (7.85, 1.0): (2, 2, False)},
+    "b015/0": {(5.6, 4.45): (3, 2, False), (2.15, 4.85): (2, 1, False), (2.15, 1.55): (1, 1, False)},
+    "b198/3": {(2.65, 4.85): (1, 1, False), (5.5, 4.85): (3, 1, False), (8.85, 4.85): (3, 1, False), (13.05, 4.85): (1, 1, False)},
+    "b213/3": {(3.6, 4.0): (4, 1, False), (1.5, 1.25): (1, 1, False), (6.85, 1.3): (1, 1, False)},
+}
+
 # front gables that show a window in the gable itself
 GABLE_WINDOWS = {"b099/4", "b015/0", "b241/1"}
 # bargeboards and fascia of front gables where they are not the trim colour
@@ -212,6 +223,11 @@ def main():
                 c, r, t = WIN[key]
                 e["layout"] = {"cols": c, "rows": r, "t_post": t}
                 e["layout_source"] = "by_eye, one judgement for the wall"
+            if e["kind"] == "window" and (e["x0"], e["y0"]) in PER_WINDOW.get(key, {}):
+                c, r, t = PER_WINDOW[key][(e["x0"], e["y0"])]
+                e["layout"] = {"cols": c, "rows": r, "t_post": t}
+                e["layout_source"] = "by_eye, this window"
+                e.pop("style", None)
             elif e["kind"] == "door" and key in DOORS:
                 e["color"] = list(DOORS[key][0])
                 e["glazed"] = DOORS[key][1]

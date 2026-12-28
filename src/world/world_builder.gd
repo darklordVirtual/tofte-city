@@ -47,8 +47,14 @@ const TRIM := Color(0.95, 0.95, 0.93)
 ## Roofs corrected by hand from the road photos where the surface-model fit gives
 ## up: a mansard (steep lower slope with dormers, nearly flat top).
 const MANSARD := ["b099"]
+## Described buildings where the volumes cut from the footprint and the surface
+## model looked worse than one volume next to the road photo (BY EYE, pair sheets):
+## a false step in a flat roof (b097), a stray slab or gable in front (b234, b292),
+## or a roof already set from the photo that the parts contradict.
+const SINGLE_VOLUME := ["b097", "b192", "b234", "b238", "b240", "b292", "b319", "b379"]
 
 var d  # TofteData
+var _multi := false  # the building being built has several volumes
 var _verge := PackedFloat32Array()  # 0..1 per height-grid vertex: how much a road shapes it
 var _road_cache := []
 var _style_frame := Color(0, 0, 0, 0)  # frame colour of the current building's described front; alpha 0 = none
@@ -418,84 +424,94 @@ func _buildings() -> Dictionary:
 			info.push_back(rec)
 			continue
 
-		var obb := _obb(b, ring)
-		var c: Vector2 = obb["c"]
-		var u: Vector2 = obb["u"]
-		var v: Vector2 = obb["v"]
-		var hl: float = obb["hl"]
-		var hw: float = obb["hw"]
-		# Roof shape: measured from the surface model where the fit was good
-		# (tools/roof_fit.py), else GENERATED: a gable along the long side.
-		var shape := "flat"
-		var fitted = b.get("roof")
 		var bov = d.overrides.get(b["id"])
-		if bov != null and bov.has("roof"):
-			fitted = bov["roof"]  # a clear road photo overrides the surface-model fit
-		if fitted != null:
-			shape = fitted["shape"]
-			if shape == "gable" and fitted["ridge_along"] == "short":
-				var t := u
-				u = v
-				v = -t
-				var th := hl
-				hl = hw
-				hw = th
-			elif shape == "shed":
-				v = Vector2(fitted["down_dir"][0], fitted["down_dir"][1])
-				u = Vector2(-v.y, v.x)
-				hw = 0.0
-				hl = 0.0
-				for p in ring:
-					hw = maxf(hw, absf((p - c).dot(v)))
-					hl = maxf(hl, absf((p - c).dot(u)))
-		elif d.facades.has(b["id"]) and hw > 1.2:
-			# Photographed walls but no trustworthy roof fit (mansards, dormers, wings):
-			# a hipped roof keeps a level eave on every side, so no gable or
-			# bargeboard cuts across the photo. GENERATED.
-			shape = "hip"
-		elif type in PITCHED and hw > 1.2:
-			shape = "gable"
-		if hw < 0.8:
-			shape = "flat"
-		# Eave height from the surface model (tools/roof_fit.py eave_height), kept
-		# within what a roof of this height can have.
+		# Volumes with their own roofs (tools/roof_parts.py). One entry means the
+		# building is a single volume and is built exactly as before.
+		var plist: Array = _parts_of(b, ring, bov)
+		var multi := plist.size() > 1
+		_multi = multi
+		rec["parts"] = maxi(1, plist.size())
+		var plan := []  # per part: ring, box, roof shape, top, rise
 		var eave_m: float = height * 0.62
 		if b.get("eave_height_m") != null:
 			eave_m = clampf(float(b["eave_height_m"]), height * 0.45, height * 0.88)
 		var mansard: bool = b["id"] in MANSARD
-		if mansard:
-			shape = "flat"  # the walls end level at the eave; the roof is built by _mansard_roof
-		var pitched := shape != "flat"
-		var wall_surf: Soup = surf["timber"]
-		var wall_col: Color = colors[bi]
-		if type == "school":
-			wall_surf = surf["brick"]
-			wall_col = Color(1, 1, 1)
-		elif PLAIN_WALLS.has(type):
-			wall_surf = surf["steel"] if type == "industrial" else surf["plaster"]
-			wall_col = colors[bi] if d.overrides.has(b["id"]) or d.facades.has(b["id"]) else PLAIN_WALLS[type]
-		# the generated walls of a building with a described front use that front's material and colour
-		var bstyle := _facade_style(b["id"])
-		_style_frame = Color(0, 0, 0, 0)
-		for fk: String in d.facade_elements:
-			if fk.begins_with(String(b["id"]) + "/") and d.facade_elements[fk].has("frame"):
-				var fr: Array = d.facade_elements[fk]["frame"]
-				_style_frame = Color(fr[0], fr[1], fr[2], 1.0)
-		if not bstyle.is_empty():
-			wall_surf = surf[_class_surface(bstyle["class"])]
-			wall_col = bstyle["color"]
-		var roof_surf: Soup = surf["roof_flat"]
-		var roof_col := Color(0.55, 0.55, 0.55)
-		if pitched:
-			var red := type == "school" or _rnd(bi, 23) < 0.6
-			if bov != null and bov.has("roof_cover"):
-				red = bov["roof_cover"] == "red_tile"  # as seen in the road photos
-			roof_surf = surf["roof_red"] if red else surf["roof_dark"]
-			if bov != null and bov.get("roof_cover", "") in ["grey", "brown"]:
-				roof_surf = surf["roof_" + String(bov["roof_cover"])]  # grey sheets or slate, brown tiles (BY EYE)
-			roof_col = Color(1, 1, 1).darkened(_rnd(bi, 29) * 0.18)
-		rec["roof"] = shape
-		rec["roof_measured"] = fitted != null
+		for pk in (plist.size() if multi else 1):
+			var pring: PackedVector2Array = plist[pk]["ring"] if multi else ring
+			var top_p := top
+			if multi:
+				top_p = minf(top, maxf(top + float(plist[pk]["rel"]), floor_y + 1.6))
+			var obb := _obb({} if multi else b, pring)
+			var c: Vector2 = obb["c"]
+			var u: Vector2 = obb["u"]
+			var v: Vector2 = obb["v"]
+			var hl: float = obb["hl"]
+			var hw: float = obb["hw"]
+			# Roof shape: measured from the surface model where the fit was good
+			# (tools/roof_fit.py), else GENERATED: a gable along the long side.
+			var shape := "flat"
+			var fitted = plist[pk]["roof"] if multi else b.get("roof")
+			if bov != null and bov.has("roof") and (not multi or pk == 0):
+				fitted = bov["roof"]  # a clear road photo overrides the surface-model fit (the main volume)
+				if multi and fitted.has("ridge_along"):
+					var bo := _obb(b, ring)  # the override speaks of the whole building's long and short side
+					var rd: Vector2 = bo["u"] if fitted["ridge_along"] == "long" else bo["v"]
+					fitted = (fitted as Dictionary).duplicate()
+					fitted["ridge_dir"] = [rd.x, rd.y]
+			if fitted != null:
+				shape = fitted["shape"]
+				if shape in ["gable", "hip"] and fitted.has("ridge_dir"):
+					u = Vector2(fitted["ridge_dir"][0], fitted["ridge_dir"][1]).normalized()
+					v = Vector2(-u.y, u.x)
+					var lo2 := Vector2(INF, INF)
+					var hi2 := Vector2(-INF, -INF)
+					for p in pring:
+						var q := Vector2(p.dot(u), p.dot(v))
+						lo2 = lo2.min(q)
+						hi2 = hi2.max(q)
+					c = u * ((lo2.x + hi2.x) * 0.5) + v * ((lo2.y + hi2.y) * 0.5)
+					hl = (hi2.x - lo2.x) * 0.5
+					hw = (hi2.y - lo2.y) * 0.5
+				elif shape == "gable" and fitted["ridge_along"] == "short":
+					var t := u
+					u = v
+					v = -t
+					var th := hl
+					hl = hw
+					hw = th
+				elif shape == "shed":
+					v = Vector2(fitted["down_dir"][0], fitted["down_dir"][1])
+					u = Vector2(-v.y, v.x)
+					hw = 0.0
+					hl = 0.0
+					for p in pring:
+						hw = maxf(hw, absf((p - c).dot(v)))
+						hl = maxf(hl, absf((p - c).dot(u)))
+			elif d.facades.has(b["id"]) and hw > 1.2 and not multi:
+				# Photographed walls but no trustworthy roof fit (mansards, dormers, wings):
+				# a hipped roof keeps a level eave on every side, so no gable or
+				# bargeboard cuts across the photo. GENERATED.
+				shape = "hip"
+			elif type in PITCHED and hw > 1.2:
+				shape = "gable"
+			if hw < 0.8:
+				shape = "flat"
+			if mansard:
+				shape = "flat"  # the walls end level at the eave; the roof is built by _mansard_roof
+			var rise := 0.0
+			if shape != "flat" and fitted != null:
+				rise = tan(deg_to_rad(float(fitted["pitch_deg"]))) * hw * (2.0 if shape == "shed" else 1.0)
+				rise = minf(rise, (top_p - floor_y) * 0.6)
+			elif shape == "hip" and d.facades.has(b["id"]):
+				rise = clampf(height - eave_m, 0.5, hw * 1.4)  # eave at the measured height
+			elif shape != "flat":
+				rise = minf(hw * 0.70, (top_p - floor_y) * 0.42)  # GENERATED pitch, at most 35 degrees
+			plan.push_back({"ring": pring, "c": c, "u": u, "v": v, "hl": hl, "hw": hw, "shape": shape,
+					"top": top_p, "rise": rise, "fitted": fitted})
+		rec["roof"] = plan[0]["shape"]
+		rec["roof_measured"] = plan[0]["fitted"] != null
+		rec["part_tops"] = []
+		rec["part_eaves"] = []
 
 		# Foundation
 		# (not under a photographed wall: the photo reaches the ground and its
@@ -507,263 +523,336 @@ func _buildings() -> Dictionary:
 					else surf["prop_blocks"]
 			_box_walls(fs, PackedVector2Array([ring[i], ring[(i + 1) % ring.size()]]),
 					cen, base, floor_y, Color(0.78, 0.78, 0.76))
-
-		var rise := 0.0
-		if pitched and fitted != null:
-			rise = tan(deg_to_rad(float(fitted["pitch_deg"]))) * hw * (2.0 if shape == "shed" else 1.0)
-			rise = minf(rise, (top - floor_y) * 0.6)
-		elif pitched and shape == "hip" and d.facades.has(b["id"]):
-			rise = clampf(height - eave_m, 0.5, hw * 1.4)  # eave at the measured height
-		elif pitched:
-			rise = minf(hw * 0.70, (top - floor_y) * 0.42)  # GENERATED pitch, at most 35 degrees
-		var run := hw * (2.0 if shape == "shed" else 1.0)
-		var slope_len := sqrt(run * run + rise * rise) / maxf(run, 0.01)
-		# Top of the roof covering. The ridge is at the measured height; the
-		# walls stop ROOF_T below the covering.
-		var roof_y := func(p: Vector2) -> float:
-			var du := (p - c).dot(u)
-			var dv := (p - c).dot(v)
-			if shape == "hip":
-				return top - rise * maxf(absf(dv), absf(du) - (hl - hw)) / maxf(hw, 0.01)
-			if shape == "shed":
-				return top - rise * (dv + hw) / maxf(2.0 * hw, 0.01)
-			return top - rise * absf(dv) / maxf(hw, 0.01)
-		var wall_drop := ROOF_T if pitched else 0.0
-		var eave := top
-		for p in ring:
-			eave = minf(eave, roof_y.call(p))
-		eave -= wall_drop
-		var parapet: bool = not pitched and not mansard and type != "outbuilding" and height > 3.5
-		var roof_flat_y := top - (0.35 if parapet else 0.0)
-		var flat_wall_top := top
-		if mansard:
-			flat_wall_top = ground_c + eave_m
-			roof_flat_y = flat_wall_top
-			eave = flat_wall_top
-			_mansard_roof(surf, ring, flat_wall_top, top, surf["roof_dark"], bi)
-
-		var pieces: Array = [[ring, false]]
-		var roof_pieces: Array = []
-		var roof_ring := ring
-		var roof_over := 0.0
-		if pitched:
-			# GENERATED overhang at eaves and gables.
-			var over := 0.30 if type == "outbuilding" else 0.50
-			roof_over = over
-			var best_area := 0.0
-			for g: PackedVector2Array in Geometry2D.offset_polygon(ring, over, Geometry2D.JOIN_MITER):
-				var ar := absf(_area(g))
-				if ar > best_area:
-					best_area = ar
-					roof_ring = g
-			pieces = _roof_regions(ring, c, u, v, hl, hw, shape)
-			roof_pieces = _roof_regions(roof_ring, c, u, v, hl, hw, shape)
-
-		# roof covering, soffit and fascia boards
-		for region in roof_pieces:
-			var piece: PackedVector2Array = region[0]
-			var is_end: bool = region[1]
-			var idx := Geometry2D.triangulate_polygon(piece)
-			for i in range(0, idx.size(), 3):
-				var pa := piece[idx[i]]
-				var pb := piece[idx[i + 1]]
-				var pc := piece[idx[i + 2]]
-				var uvs := []
-				for p in [pa, pb, pc]:
-					if is_end:
-						uvs.push_back(Vector2((p - c).dot(v), absf((p - c).dot(u)) * slope_len) * ROOF_UV)
-					elif shape == "shed":
-						uvs.push_back(Vector2((p - c).dot(u), (p - c).dot(v) * slope_len) * ROOF_UV)
-					else:
-						uvs.push_back(Vector2((p - c).dot(u), absf((p - c).dot(v)) * slope_len) * ROOF_UV)
-				var ya0: float = roof_y.call(pa)
-				var yb0: float = roof_y.call(pb)
-				var yc0: float = roof_y.call(pc)
-				roof_surf.tri(Vector3(pa.x, ya0, pa.y), Vector3(pb.x, yb0, pb.y), Vector3(pc.x, yc0, pc.y),
-						Vector3.UP, roof_col, uvs[0], uvs[1], uvs[2])
-				surf["plain"].tri(Vector3(pa.x, ya0 - ROOF_T, pa.y), Vector3(pb.x, yb0 - ROOF_T, pb.y),
-						Vector3(pc.x, yc0 - ROOF_T, pc.y), Vector3.DOWN, TRIM.darkened(0.12))
-			for i in piece.size():
-				var a := piece[i]
-				var bb := piece[(i + 1) % piece.size()]
-				if not _on_ring((a + bb) * 0.5, roof_ring):
-					continue  # a cut along a ridge or hip, not an edge of the roof
-				var e := bb - a
-				if e.length() < 0.05:
-					continue
-				var nrm := Vector2(e.y, -e.x).normalized()
-				if Geometry2D.is_point_in_polygon((a + bb) * 0.5 + nrm * 0.05, roof_ring):
-					nrm = -nrm
-				var ya: float = roof_y.call(a)
-				var yb: float = roof_y.call(bb)
-				surf["plain"].quad(Vector3(a.x, ya - ROOF_T - 0.05, a.y), Vector3(bb.x, yb - ROOF_T - 0.05, bb.y),
-						Vector3(bb.x, yb + 0.02, bb.y), Vector3(a.x, ya + 0.02, a.y), Vector3(nrm.x, 0, nrm.y), TRIM)
-				# GENERATED gutter along a level eave, and a downpipe at its end
-				if absf(ya - yb) < 0.04 and e.length() > 2.0 and type != "outbuilding":
-					var gcol := Color(0.92, 0.92, 0.90) if _rnd(bi, 71) < 0.5 else Color(0.20, 0.21, 0.22)
-					var ed := e.normalized()
-					_box(surf["trim"], PackedVector2Array([a + nrm * 0.01, bb + nrm * 0.01, bb + nrm * 0.12, a + nrm * 0.12]),
-							ya - ROOF_T - 0.04, ya - ROOF_T + 0.07, gcol, gcol.darkened(0.6))
-					var dp := a + ed * 0.45 - nrm * (roof_over - 0.06)
-					var dg: float = d.ground(dp.x, dp.y)
-					if ya - dg > 1.5:
-						_box(surf["trim"], PackedVector2Array([dp - ed * 0.04, dp + ed * 0.04, dp + ed * 0.04 + nrm * 0.08,
-								dp - ed * 0.04 + nrm * 0.08]), dg + 0.15, ya - ROOF_T - 0.04, gcol, gcol)
-		if not pitched and not mansard:
-			var idx := Geometry2D.triangulate_polygon(ring)
-			for i in range(0, idx.size(), 3):
-				var pa := ring[idx[i]]
-				var pb := ring[idx[i + 1]]
-				var pc := ring[idx[i + 2]]
-				roof_surf.tri(Vector3(pa.x, roof_flat_y, pa.y), Vector3(pb.x, roof_flat_y, pb.y),
-						Vector3(pc.x, roof_flat_y, pc.y), Vector3.UP, roof_col, pa * ROOF_UV, pb * ROOF_UV, pc * ROOF_UV)
-
 		var door_done := false
 		var photos: Array = d.facades.get(b["id"], [])
 		var longest := 0.0
 		for i in ring.size():
 			longest = maxf(longest, ring[i].distance_to(ring[(i + 1) % ring.size()]))
-		for region in pieces:
-			var piece: PackedVector2Array = region[0]
-			for i in piece.size():
-				var a := piece[i]
-				var bb := piece[(i + 1) % piece.size()]
-				if pitched and not _on_ring((a + bb) * 0.5, ring):
-					continue  # a cut along a ridge or hip is not a wall
-				var e := bb - a
-				var len := e.length()
-				if len < 0.05:
-					continue
-				var nrm := Vector2(e.y, -e.x).normalized()
-				if Geometry2D.is_point_in_polygon((a + bb) * 0.5 + nrm * 0.1, ring):
-					nrm = -nrm
-				var ya: float = roof_y.call(a) - wall_drop if pitched else flat_wall_top
-				var yb: float = roof_y.call(bb) - wall_drop if pitched else flat_wall_top
-				var n3 := Vector3(nrm.x, 0, nrm.y)
-				var col_lo := Color(wall_col.r, wall_col.g, wall_col.b, 0.0)
-				var col_hi := Color(wall_col.r, wall_col.g, wall_col.b, 0.5)
-				# A wall photographed from the road (Vegbilder, NLOD) carries its real
-				# windows, doors and signs; nothing is generated on it.
-				var photo = _photo_for(photos, a, bb)
-				if photo != null:
-					var key := "photo_%d" % int(photo["atlas"])
-					if not surf.has(key):
-						surf[key] = Soup.new()
-					var pa := Vector2(photo["a"][0], photo["a"][1])
-					var pb := Vector2(photo["b"][0], photo["b"][1])
-					var py0: float = ground_c + float(photo["y0"])
-					var py1: float = ground_c + float(photo["y1"])
-					var rc: Array = photo["rect"]
-					var puv := func(p: Vector2, y: float) -> Vector2:
-						var s := clampf((p - pa).dot(pb - pa) / (pb - pa).length_squared(), 0.0, 1.0)
-						var t := clampf((py1 - y) / (py1 - py0), 0.0, 1.0)
-						return Vector2(float(rc[0]) + s * float(rc[2]), float(rc[1]) + t * float(rc[3]))
-					# The photo reaches down to the ground, in front of the generated foundation.
-					var a2 := a + nrm * 0.03
-					var b2 := bb + nrm * 0.03
-					var low := minf(d.ground(a.x, a.y), d.ground(bb.x, bb.y)) - 0.15
-					# On a gable the photo stops at the eave: above it the photographed
-					# bargeboards would not follow the built roof line. That part is cladding.
-					var pya := minf(ya, eave) if shape == "gable" else ya
-					var pyb := minf(yb, eave) if shape == "gable" else yb
-					var annotated = d.facade_elements.get("%s/%d" % [b["id"], int(photo["edge"])])
-					# The photo itself is kept only as a reference layer (hidden; F6 shows it).
-					var rkey := "ref_%d" % int(photo["atlas"])
-					if not surf.has(rkey):
-						surf[rkey] = Soup.new()
-					var a3 := a + nrm * 0.20
-					var b3 := bb + nrm * 0.20
-					(surf[rkey] as Soup).quad(Vector3(a3.x, low, a3.y), Vector3(b3.x, low, b3.y),
-							Vector3(b3.x, pyb, b3.y), Vector3(a3.x, pya, a3.y), n3, Color(1, 1, 1),
-							puv.call(a, low), puv.call(bb, low), puv.call(bb, pyb), puv.call(a, pya))
-					if annotated != null and annotated.has("zones"):
-						# the described part is level-topped; a sloping remainder (gable, mono-pitch)
-						# is cladding in the same colour, and carries the openings that lie in it
-						var flat_top := minf(pya, pyb)
-						_photo_wall(surf, surf[key], a, bb, low, flat_top, nrm, photo, annotated, ground_c, bi,
-								ya, yb, roof_surf, roof_col, top, rec)
-						if pya > flat_top + 0.02 or pyb > flat_top + 0.02:
-							wall_surf.quad_v(Vector3(a.x, flat_top, a.y), Vector3(bb.x, flat_top, bb.y),
-									Vector3(bb.x, pyb, bb.y), Vector3(a.x, pya, a.y), n3, col_hi, col_hi,
-									Vector2(0, -flat_top) * WALL_UV, Vector2(len, -flat_top) * WALL_UV,
+
+		for pk in plan.size():
+			var P: Dictionary = plan[pk]
+			var pring: PackedVector2Array = P["ring"]
+			var c: Vector2 = P["c"]
+			var u: Vector2 = P["u"]
+			var v: Vector2 = P["v"]
+			var hl: float = P["hl"]
+			var hw: float = P["hw"]
+			var shape: String = P["shape"]
+			var top_p: float = P["top"]
+			var rise: float = P["rise"]
+			var fitted = P["fitted"]
+			var pitched := shape != "flat"
+			var wall_surf: Soup = surf["timber"]
+			var wall_col: Color = colors[bi]
+			if type == "school":
+				wall_surf = surf["brick"]
+				wall_col = Color(1, 1, 1)
+			elif PLAIN_WALLS.has(type):
+				wall_surf = surf["steel"] if type == "industrial" else surf["plaster"]
+				wall_col = colors[bi] if d.overrides.has(b["id"]) or d.facades.has(b["id"]) else PLAIN_WALLS[type]
+			# the generated walls of a building with a described front use that front's material and colour
+			var bstyle := _facade_style(b["id"])
+			_style_frame = Color(0, 0, 0, 0)
+			for fk: String in d.facade_elements:
+				if fk.begins_with(String(b["id"]) + "/") and d.facade_elements[fk].has("frame"):
+					var fr: Array = d.facade_elements[fk]["frame"]
+					_style_frame = Color(fr[0], fr[1], fr[2], 1.0)
+			if not bstyle.is_empty():
+				wall_surf = surf[_class_surface(bstyle["class"])]
+				wall_col = bstyle["color"]
+			var roof_surf: Soup = surf["roof_flat"]
+			var roof_col := Color(0.55, 0.55, 0.55)
+			if pitched or (multi and plan[0]["shape"] != "flat"):  # a low flat wing takes the main roof's covering
+				var red := type == "school" or _rnd(bi, 23) < 0.6
+				if bov != null and bov.has("roof_cover"):
+					red = bov["roof_cover"] == "red_tile"  # as seen in the road photos
+				roof_surf = surf["roof_red"] if red else surf["roof_dark"]
+				if bov != null and bov.get("roof_cover", "") in ["grey", "brown"]:
+					roof_surf = surf["roof_" + String(bov["roof_cover"])]  # grey sheets or slate, brown tiles (BY EYE)
+				roof_col = Color(1, 1, 1).darkened(_rnd(bi, 29) * 0.18)
+			var run := hw * (2.0 if shape == "shed" else 1.0)
+			var slope_len := sqrt(run * run + rise * rise) / maxf(run, 0.01)
+			# Top of the roof covering. The ridge is at the measured height; the
+			# walls stop ROOF_T below the covering.
+			var roof_y := func(p: Vector2) -> float:
+				return _roof_at(P, p)
+			var wall_drop := ROOF_T if pitched else 0.0
+			var eave := top
+			for p in pring:
+				eave = minf(eave, roof_y.call(p))
+			eave -= wall_drop
+			var parapet: bool = not pitched and not mansard and type != "outbuilding" and top_p - ground_c > 3.5
+			var roof_flat_y := top_p - (0.35 if parapet else 0.0)
+			var flat_wall_top := top_p
+			if mansard:
+				flat_wall_top = ground_c + eave_m
+				roof_flat_y = flat_wall_top
+				eave = flat_wall_top
+				_mansard_roof(surf, ring, flat_wall_top, top, surf["roof_dark"], bi)
+
+			var pieces: Array = [[pring, false]]
+			var roof_pieces: Array = []
+			var roof_ring := pring
+			var roof_polys: Array = [pring]
+			var roof_over := 0.0
+			if pitched:
+				# GENERATED overhang at eaves and gables.
+				var over := 0.30 if type == "outbuilding" else 0.50
+				roof_over = over
+				var best_area := 0.0
+				for g: PackedVector2Array in Geometry2D.offset_polygon(pring, over, Geometry2D.JOIN_MITER):
+					var ar := absf(_area(g))
+					if ar > best_area:
+						best_area = ar
+						roof_ring = g
+				pieces = _roof_regions(pring, c, u, v, hl, hw, shape)
+				# a roof does not reach in over another volume of the same building
+				roof_polys = [roof_ring]
+				for ok in plan.size():
+					if ok == pk:
+						continue
+					var kept := []
+					for rp: PackedVector2Array in roof_polys:
+						for cp2: PackedVector2Array in Geometry2D.clip_polygons(rp, plan[ok]["ring"]):
+							if not Geometry2D.is_polygon_clockwise(cp2) and absf(_area(cp2)) > 0.05:
+								kept.push_back(cp2)
+					roof_polys = kept
+				for rp: PackedVector2Array in roof_polys:
+					roof_pieces.append_array(_roof_regions(rp, c, u, v, hl, hw, shape))
+
+			# roof covering, soffit and fascia boards
+			for region in roof_pieces:
+				var piece: PackedVector2Array = region[0]
+				var is_end: bool = region[1]
+				var idx := Geometry2D.triangulate_polygon(piece)
+				for i in range(0, idx.size(), 3):
+					var pa := piece[idx[i]]
+					var pb := piece[idx[i + 1]]
+					var pc := piece[idx[i + 2]]
+					var uvs := []
+					for p in [pa, pb, pc]:
+						if is_end:
+							uvs.push_back(Vector2((p - c).dot(v), absf((p - c).dot(u)) * slope_len) * ROOF_UV)
+						elif shape == "shed":
+							uvs.push_back(Vector2((p - c).dot(u), (p - c).dot(v) * slope_len) * ROOF_UV)
+						else:
+							uvs.push_back(Vector2((p - c).dot(u), absf((p - c).dot(v)) * slope_len) * ROOF_UV)
+					var ya0: float = roof_y.call(pa)
+					var yb0: float = roof_y.call(pb)
+					var yc0: float = roof_y.call(pc)
+					roof_surf.tri(Vector3(pa.x, ya0, pa.y), Vector3(pb.x, yb0, pb.y), Vector3(pc.x, yc0, pc.y),
+							Vector3.UP, roof_col, uvs[0], uvs[1], uvs[2])
+					surf["plain"].tri(Vector3(pa.x, ya0 - ROOF_T, pa.y), Vector3(pb.x, yb0 - ROOF_T, pb.y),
+							Vector3(pc.x, yc0 - ROOF_T, pc.y), Vector3.DOWN, TRIM.darkened(0.12))
+				for i in piece.size():
+					var a := piece[i]
+					var bb := piece[(i + 1) % piece.size()]
+					var on_edge := false
+					for rp: PackedVector2Array in roof_polys:
+						if _on_ring((a + bb) * 0.5, rp):
+							on_edge = true
+					if not on_edge:
+						continue  # a cut along a ridge or hip, not an edge of the roof
+					if multi and _other_roof_at(plan, pk, (a + bb) * 0.5) >= roof_y.call((a + bb) * 0.5) - 0.05:
+						continue  # the roof runs into a higher volume here: no fascia
+					var e := bb - a
+					if e.length() < 0.05:
+						continue
+					var nrm := Vector2(e.y, -e.x).normalized()
+					if _in_any((a + bb) * 0.5 + nrm * 0.05, roof_polys):
+						nrm = -nrm
+					var ya: float = roof_y.call(a)
+					var yb: float = roof_y.call(bb)
+					surf["plain"].quad(Vector3(a.x, ya - ROOF_T - 0.05, a.y), Vector3(bb.x, yb - ROOF_T - 0.05, bb.y),
+							Vector3(bb.x, yb + 0.02, bb.y), Vector3(a.x, ya + 0.02, a.y), Vector3(nrm.x, 0, nrm.y), TRIM)
+					# GENERATED gutter along a level eave, and a downpipe at its end
+					if absf(ya - yb) < 0.04 and e.length() > 2.0 and type != "outbuilding":
+						var gcol := Color(0.92, 0.92, 0.90) if _rnd(bi, 71) < 0.5 else Color(0.20, 0.21, 0.22)
+						var ed := e.normalized()
+						_box(surf["trim"], PackedVector2Array([a + nrm * 0.01, bb + nrm * 0.01, bb + nrm * 0.12, a + nrm * 0.12]),
+								ya - ROOF_T - 0.04, ya - ROOF_T + 0.07, gcol, gcol.darkened(0.6))
+						var dp := a + ed * 0.45 - nrm * (roof_over - 0.06)
+						var dg: float = d.ground(dp.x, dp.y)
+						if ya - dg > 1.5:
+							_box(surf["trim"], PackedVector2Array([dp - ed * 0.04, dp + ed * 0.04, dp + ed * 0.04 + nrm * 0.08,
+									dp - ed * 0.04 + nrm * 0.08]), dg + 0.15, ya - ROOF_T - 0.04, gcol, gcol)
+			if not pitched and not mansard:
+				var idx := Geometry2D.triangulate_polygon(pring)
+				for i in range(0, idx.size(), 3):
+					var pa := pring[idx[i]]
+					var pb := pring[idx[i + 1]]
+					var pc := pring[idx[i + 2]]
+					roof_surf.tri(Vector3(pa.x, roof_flat_y, pa.y), Vector3(pb.x, roof_flat_y, pb.y),
+							Vector3(pc.x, roof_flat_y, pc.y), Vector3.UP, roof_col, pa * ROOF_UV, pb * ROOF_UV, pc * ROOF_UV)
+
+			for region in pieces:
+				var piece: PackedVector2Array = region[0]
+				for i in piece.size():
+					var a := piece[i]
+					var bb := piece[(i + 1) % piece.size()]
+					if pitched and not _on_ring((a + bb) * 0.5, pring):
+						continue  # a cut along a ridge or hip is not a wall
+					if multi and not _on_ring((a + bb) * 0.5, ring):
+						# The edge between two volumes: where this one stands higher than the
+						# other's roof, its wall shows above that roof.
+						var e2 := bb - a
+						if e2.length() < 0.05:
+							continue
+						var n2 := Vector2(e2.y, -e2.x).normalized()
+						if Geometry2D.is_point_in_polygon((a + bb) * 0.5 + n2 * 0.1, pring):
+							n2 = -n2
+						var ta: float = (roof_y.call(a) - ROOF_T) if pitched else top_p
+						var tb: float = (roof_y.call(bb) - ROOF_T) if pitched else top_p
+						var la := _other_roof_at(plan, pk, a + n2 * 0.1 + e2.normalized() * 0.05) - ROOF_T - 0.05
+						var lb := _other_roof_at(plan, pk, bb + n2 * 0.1 - e2.normalized() * 0.05) - ROOF_T - 0.05
+						la = maxf(minf(la, ta), floor_y)
+						lb = maxf(minf(lb, tb), floor_y)
+						if ta > la + 0.05 or tb > lb + 0.05:
+							var sc := Color(wall_col.r, wall_col.g, wall_col.b, 0.5)
+							wall_surf.quad_v(Vector3(a.x, la, a.y), Vector3(bb.x, lb, bb.y), Vector3(bb.x, tb, bb.y),
+									Vector3(a.x, ta, a.y), Vector3(n2.x, 0, n2.y), sc, sc,
+									Vector2(0, -la) * WALL_UV, Vector2(e2.length(), -lb) * WALL_UV,
+									Vector2(e2.length(), -tb) * WALL_UV, Vector2(0, -ta) * WALL_UV)
+						continue
+					var e := bb - a
+					var len := e.length()
+					if len < 0.05:
+						continue
+					var nrm := Vector2(e.y, -e.x).normalized()
+					if Geometry2D.is_point_in_polygon((a + bb) * 0.5 + nrm * 0.1, ring):
+						nrm = -nrm
+					var ya: float = roof_y.call(a) - wall_drop if pitched else flat_wall_top
+					var yb: float = roof_y.call(bb) - wall_drop if pitched else flat_wall_top
+					var n3 := Vector3(nrm.x, 0, nrm.y)
+					var col_lo := Color(wall_col.r, wall_col.g, wall_col.b, 0.0)
+					var col_hi := Color(wall_col.r, wall_col.g, wall_col.b, 0.5)
+					# A wall photographed from the road (Vegbilder, NLOD) carries its real
+					# windows, doors and signs; nothing is generated on it.
+					var photo = _photo_for(photos, a, bb)
+					if photo != null:
+						var key := "photo_%d" % int(photo["atlas"])
+						if not surf.has(key):
+							surf[key] = Soup.new()
+						var pa := Vector2(photo["a"][0], photo["a"][1])
+						var pb := Vector2(photo["b"][0], photo["b"][1])
+						var py0: float = ground_c + float(photo["y0"])
+						var py1: float = ground_c + float(photo["y1"])
+						var rc: Array = photo["rect"]
+						var puv := func(p: Vector2, y: float) -> Vector2:
+							var s := clampf((p - pa).dot(pb - pa) / (pb - pa).length_squared(), 0.0, 1.0)
+							var t := clampf((py1 - y) / (py1 - py0), 0.0, 1.0)
+							return Vector2(float(rc[0]) + s * float(rc[2]), float(rc[1]) + t * float(rc[3]))
+						# The photo reaches down to the ground, in front of the generated foundation.
+						var a2 := a + nrm * 0.03
+						var b2 := bb + nrm * 0.03
+						var low := minf(d.ground(a.x, a.y), d.ground(bb.x, bb.y)) - 0.15
+						# On a gable the photo stops at the eave: above it the photographed
+						# bargeboards would not follow the built roof line. That part is cladding.
+						var pya := minf(ya, eave) if shape == "gable" else ya
+						var pyb := minf(yb, eave) if shape == "gable" else yb
+						var annotated = d.facade_elements.get("%s/%d" % [b["id"], int(photo["edge"])])
+						# The photo itself is kept only as a reference layer (hidden; F6 shows it).
+						var rkey := "ref_%d" % int(photo["atlas"])
+						if not surf.has(rkey):
+							surf[rkey] = Soup.new()
+						var a3 := a + nrm * 0.20
+						var b3 := bb + nrm * 0.20
+						(surf[rkey] as Soup).quad(Vector3(a3.x, low, a3.y), Vector3(b3.x, low, b3.y),
+								Vector3(b3.x, pyb, b3.y), Vector3(a3.x, pya, a3.y), n3, Color(1, 1, 1),
+								puv.call(a, low), puv.call(bb, low), puv.call(bb, pyb), puv.call(a, pya))
+						if annotated != null and annotated.has("zones"):
+							# the described part is level-topped; a sloping remainder (gable, mono-pitch)
+							# is cladding in the same colour, and carries the openings that lie in it
+							var flat_top := minf(pya, pyb)
+							_photo_wall(surf, surf[key], a, bb, low, flat_top, nrm, photo, annotated, ground_c, bi,
+									ya, yb, roof_surf, roof_col, top_p, rec)
+							if pya > flat_top + 0.02 or pyb > flat_top + 0.02:
+								wall_surf.quad_v(Vector3(a.x, flat_top, a.y), Vector3(bb.x, flat_top, bb.y),
+										Vector3(bb.x, pyb, bb.y), Vector3(a.x, pya, a.y), n3, col_hi, col_hi,
+										Vector2(0, -flat_top) * WALL_UV, Vector2(len, -flat_top) * WALL_UV,
+										Vector2(len, -pyb) * WALL_UV, Vector2(0, -pya) * WALL_UV)
+							rec["described"] = int(rec.get("described", 0)) + 1
+						else:
+							# not described (or a sloping top): plain wall in the building's material
+							wall_surf.quad_v(Vector3(a.x, low, a.y), Vector3(bb.x, low, bb.y),
+									Vector3(bb.x, pyb, bb.y), Vector3(a.x, pya, a.y), n3, col_lo, col_hi,
+									Vector2(0, -low) * WALL_UV, Vector2(len, -low) * WALL_UV,
 									Vector2(len, -pyb) * WALL_UV, Vector2(0, -pya) * WALL_UV)
-						rec["described"] = int(rec.get("described", 0)) + 1
+						if ya > pya + 0.02 or yb > pyb + 0.02:
+							wall_surf.quad_v(Vector3(a.x, pya, a.y), Vector3(bb.x, pyb, bb.y),
+									Vector3(bb.x, yb, bb.y), Vector3(a.x, ya, a.y), n3, col_hi, col_hi,
+									Vector2(0, -pya) * WALL_UV, Vector2(len, -pyb) * WALL_UV,
+									Vector2(len, -yb) * WALL_UV, Vector2(0, -ya) * WALL_UV)
+						door_done = true
 					else:
-						# not described (or a sloping top): plain wall in the building's material
-						wall_surf.quad_v(Vector3(a.x, low, a.y), Vector3(bb.x, low, bb.y),
-								Vector3(bb.x, pyb, bb.y), Vector3(a.x, pya, a.y), n3, col_lo, col_hi,
-								Vector2(0, -low) * WALL_UV, Vector2(len, -low) * WALL_UV,
-								Vector2(len, -pyb) * WALL_UV, Vector2(0, -pya) * WALL_UV)
-					if ya > pya + 0.02 or yb > pyb + 0.02:
-						wall_surf.quad_v(Vector3(a.x, pya, a.y), Vector3(bb.x, pyb, bb.y),
-								Vector3(bb.x, yb, bb.y), Vector3(a.x, ya, a.y), n3, col_hi, col_hi,
-								Vector2(0, -pya) * WALL_UV, Vector2(len, -pyb) * WALL_UV,
+						wall_surf.quad_v(Vector3(a.x, floor_y, a.y), Vector3(bb.x, floor_y, bb.y),
+								Vector3(bb.x, yb, bb.y), Vector3(a.x, ya, a.y), n3, col_lo, col_hi,
+								Vector2(0, -floor_y) * WALL_UV, Vector2(len, -floor_y) * WALL_UV,
 								Vector2(len, -yb) * WALL_UV, Vector2(0, -ya) * WALL_UV)
-					door_done = true
-				else:
-					wall_surf.quad_v(Vector3(a.x, floor_y, a.y), Vector3(bb.x, floor_y, bb.y),
-							Vector3(bb.x, yb, bb.y), Vector3(a.x, ya, a.y), n3, col_lo, col_hi,
-							Vector2(0, -floor_y) * WALL_UV, Vector2(len, -floor_y) * WALL_UV,
-							Vector2(len, -yb) * WALL_UV, Vector2(0, -ya) * WALL_UV)
-					# GENERATED vents in a foundation that stands clear of the ground
-					var mid := (a + bb) * 0.5
-					if floor_y - d.ground(mid.x, mid.y) > 0.45 and len > 3.0 and _on_ring(mid, ring):
-						for t in [0.25, 0.75]:
-							var vp: Vector2 = a.lerp(bb, t) + nrm * 0.012
-							var ve: Vector2 = e.normalized() * 0.16
-							surf["trim"].quad(Vector3(vp.x - ve.x, floor_y - 0.30, vp.y - ve.y), Vector3(vp.x + ve.x, floor_y - 0.30, vp.y + ve.y),
-									Vector3(vp.x + ve.x, floor_y - 0.14, vp.y + ve.y), Vector3(vp.x - ve.x, floor_y - 0.14, vp.y - ve.y),
-									n3, Color(0.10, 0.10, 0.10))
-				if parapet:
-					# GENERATED parapet: inner face and metal capping
-					var ia := a - nrm * 0.25
-					var ib := bb - nrm * 0.25
-					surf["plain"].quad(Vector3(a.x, top, a.y), Vector3(bb.x, top, bb.y), Vector3(ib.x, top, ib.y),
-							Vector3(ia.x, top, ia.y), Vector3.UP, Color(0.42, 0.43, 0.45))
-					surf["plain"].quad(Vector3(ia.x, roof_flat_y, ia.y), Vector3(ib.x, roof_flat_y, ib.y),
-							Vector3(ib.x, top, ib.y), Vector3(ia.x, top, ia.y), -n3, wall_col.darkened(0.25))
-				if photo != null:
-					continue
-				# GENERATED openings
-				var want_door := not door_done and len > longest * 0.45 and len > 2.2
-				_openings(surf, a, bb, nrm, floor_y, minf(ya, yb) if pitched else roof_flat_y, type, bi * 31 + i,
-						want_door, wall_col, eave if pitched else roof_flat_y, bi)
-				if want_door:
-					door_done = true
+						# GENERATED vents in a foundation that stands clear of the ground
+						var mid := (a + bb) * 0.5
+						if floor_y - d.ground(mid.x, mid.y) > 0.45 and len > 3.0 and _on_ring(mid, ring):
+							for t in [0.25, 0.75]:
+								var vp: Vector2 = a.lerp(bb, t) + nrm * 0.012
+								var ve: Vector2 = e.normalized() * 0.16
+								surf["trim"].quad(Vector3(vp.x - ve.x, floor_y - 0.30, vp.y - ve.y), Vector3(vp.x + ve.x, floor_y - 0.30, vp.y + ve.y),
+										Vector3(vp.x + ve.x, floor_y - 0.14, vp.y + ve.y), Vector3(vp.x - ve.x, floor_y - 0.14, vp.y - ve.y),
+										n3, Color(0.10, 0.10, 0.10))
+					if parapet:
+						# GENERATED parapet: inner face and metal capping
+						var ia := a - nrm * 0.25
+						var ib := bb - nrm * 0.25
+						surf["plain"].quad(Vector3(a.x, top, a.y), Vector3(bb.x, top, bb.y), Vector3(ib.x, top, ib.y),
+								Vector3(ia.x, top, ia.y), Vector3.UP, Color(0.42, 0.43, 0.45))
+						surf["plain"].quad(Vector3(ia.x, roof_flat_y, ia.y), Vector3(ib.x, roof_flat_y, ib.y),
+								Vector3(ib.x, top, ib.y), Vector3(ia.x, top, ia.y), -n3, wall_col.darkened(0.25))
+					if photo != null:
+						continue
+					# GENERATED openings
+					var want_door := not door_done and len > longest * 0.45 and len > 2.2
+					_openings(surf, a, bb, nrm, floor_y, minf(ya, yb) if pitched else roof_flat_y, type, bi * 31 + i,
+							want_door, wall_col, eave if pitched else roof_flat_y, bi)
+					if want_door:
+						door_done = true
 
-		# GENERATED corner boards on timber houses
-		if wall_surf == surf["timber"] and photos.is_empty():
-			for i in ring.size():
-				var p := ring[i]
-				var d1 := (p - ring[(i - 1 + ring.size()) % ring.size()]).normalized()
-				var d2 := (ring[(i + 1) % ring.size()] - p).normalized()
-				if absf(d1.cross(d2)) < 0.5:
-					continue
-				var post := PackedVector2Array([p + (-d1 - d2) * 0.07, p + (d1 - d2) * 0.07,
-						p + (d1 + d2) * 0.07, p + (-d1 + d2) * 0.07])
-				_box_walls(surf["plain"], post, p, floor_y, roof_y.call(p) - wall_drop, TRIM)
+			# GENERATED corner boards on timber houses
+			if wall_surf == surf["timber"] and photos.is_empty():
+				for i in pring.size():
+					var p := pring[i]
+					if multi and not _on_ring(p, ring):
+						continue
+					var d1 := (p - pring[(i - 1 + pring.size()) % pring.size()]).normalized()
+					var d2 := (pring[(i + 1) % pring.size()] - p).normalized()
+					if absf(d1.cross(d2)) < 0.5:
+						continue
+					var post := PackedVector2Array([p + (-d1 - d2) * 0.07, p + (d1 - d2) * 0.07,
+							p + (d1 + d2) * 0.07, p + (-d1 + d2) * 0.07])
+					_box_walls(surf["plain"], post, p, floor_y, roof_y.call(p) - wall_drop, TRIM)
 
-		# GENERATED chimney
-		if shape in ["gable", "hip"] and type in ["house", "terrace"] and hl > 3.5:
-			var cp := c + u * ((_rnd(bi, 41) - 0.5) * hl * 0.8) + v * (hw * 0.18)
-			if Geometry2D.is_point_in_polygon(cp, ring):
-				var ch := PackedVector2Array([cp - u * 0.32 - v * 0.26, cp + u * 0.32 - v * 0.26,
-						cp + u * 0.32 + v * 0.26, cp - u * 0.32 + v * 0.26])
-				_box(surf["brick"], ch, roof_y.call(cp) - 0.5, top + 0.55, Color(0.66, 0.62, 0.60), Color(0.15, 0.15, 0.15))
-				var cap := PackedVector2Array([cp - u * 0.39 - v * 0.33, cp + u * 0.39 - v * 0.33,
-						cp + u * 0.39 + v * 0.33, cp - u * 0.39 + v * 0.33])
-				_box(surf["trim"], cap, top + 0.55, top + 0.62, Color(0.30, 0.30, 0.31), Color(0.22, 0.22, 0.23))
-				var fl := PackedVector2Array([cp - u * 0.37 - v * 0.31, cp + u * 0.37 - v * 0.31,
-						cp + u * 0.37 + v * 0.31, cp - u * 0.37 + v * 0.31])
-				_box(surf["trim"], fl, roof_y.call(cp) - 0.05, roof_y.call(cp) + 0.16, Color(0.25, 0.26, 0.28), Color(0.25, 0.26, 0.28))
-		# GENERATED ridge capping on simple rectangular gable and hip roofs
-		if shape in ["gable", "hip"] and ring.size() == 4:
-			var rl := hl + roof_over if shape == "gable" else maxf(hl - hw, 0.0)
-			if rl > 0.3:
-				var rc2 := roof_col.darkened(0.25) * (Color(0.72, 0.36, 0.26) if roof_surf == surf["roof_red"] else Color(0.20, 0.20, 0.22))
-				_box(surf["trim"], PackedVector2Array([c - u * rl - v * 0.13, c + u * rl - v * 0.13, c + u * rl + v * 0.13,
-						c - u * rl + v * 0.13]), top - 0.04, top + 0.06, rc2, rc2)
-		rec["eave_y"] = eave
+			# GENERATED chimney
+			if shape in ["gable", "hip"] and type in ["house", "terrace"] and hl > 3.5 and pk == 0:
+				var cp := c + u * ((_rnd(bi, 41) - 0.5) * hl * 0.8) + v * (hw * 0.18)
+				if Geometry2D.is_point_in_polygon(cp, pring):
+					var ch := PackedVector2Array([cp - u * 0.32 - v * 0.26, cp + u * 0.32 - v * 0.26,
+							cp + u * 0.32 + v * 0.26, cp - u * 0.32 + v * 0.26])
+					_box(surf["brick"], ch, roof_y.call(cp) - 0.5, top_p + 0.55, Color(0.66, 0.62, 0.60), Color(0.15, 0.15, 0.15))
+					var cap := PackedVector2Array([cp - u * 0.39 - v * 0.33, cp + u * 0.39 - v * 0.33,
+							cp + u * 0.39 + v * 0.33, cp - u * 0.39 + v * 0.33])
+					_box(surf["trim"], cap, top_p + 0.55, top_p + 0.62, Color(0.30, 0.30, 0.31), Color(0.22, 0.22, 0.23))
+					var fl := PackedVector2Array([cp - u * 0.37 - v * 0.31, cp + u * 0.37 - v * 0.31,
+							cp + u * 0.37 + v * 0.31, cp - u * 0.37 + v * 0.31])
+					_box(surf["trim"], fl, roof_y.call(cp) - 0.05, roof_y.call(cp) + 0.16, Color(0.25, 0.26, 0.28), Color(0.25, 0.26, 0.28))
+			# GENERATED ridge capping on simple rectangular gable and hip roofs
+			if shape in ["gable", "hip"] and pring.size() == 4:
+				var rl := hl + roof_over if shape == "gable" else maxf(hl - hw, 0.0)
+				if rl > 0.3:
+					var rc2 := roof_col.darkened(0.25) * (Color(0.72, 0.36, 0.26) if roof_surf == surf["roof_red"] else Color(0.20, 0.20, 0.22))
+					_box(surf["trim"], PackedVector2Array([c - u * rl - v * 0.13, c + u * rl - v * 0.13, c + u * rl + v * 0.13,
+							c - u * rl + v * 0.13]), top_p - 0.04, top_p + 0.06, rc2, rc2)
+			(rec["part_tops"] as Array).push_back(top_p)
+			(rec["part_eaves"] as Array).push_back(eave)
+			if pk == 0:
+				rec["eave_y"] = eave
 		info.push_back(rec)
 
 	var out := {"surfaces": {}, "info": info}
@@ -778,6 +867,88 @@ func _buildings() -> Dictionary:
 			collision.append_array((surf[k] as Soup).v)
 	out["collision"] = collision
 	out["props"] = _props
+	return out
+
+
+## Roof height of one volume at a point (top of the covering).
+static func _roof_at(P: Dictionary, p: Vector2) -> float:
+	var c: Vector2 = P["c"]
+	var du := (p - c).dot(P["u"])
+	var dv := (p - c).dot(P["v"])
+	var hw: float = maxf(P["hw"], 0.01)
+	var top: float = P["top"]
+	var rise: float = P["rise"]
+	match P["shape"]:
+		"hip":
+			return top - rise * maxf(absf(dv), absf(du) - (float(P["hl"]) - hw)) / hw
+		"shed":
+			return top - rise * (dv + hw) / (2.0 * hw)
+		"gable":
+			return top - rise * absf(dv) / hw
+	return top
+
+
+## Roof height of whichever other volume of the building stands at p, or -INF.
+static func _other_roof_at(plan: Array, me: int, p: Vector2) -> float:
+	for k in plan.size():
+		if k != me and Geometry2D.is_point_in_polygon(p, plan[k]["ring"]):
+			return _roof_at(plan[k], p)
+	return -INF
+
+
+static func _in_any(p: Vector2, polys: Array) -> bool:
+	for q: PackedVector2Array in polys:
+		if Geometry2D.is_point_in_polygon(p, q):
+			return true
+	return false
+
+
+## The volumes of a building as [{ring, rel, roof}], largest first; empty for a
+## single volume. From data/tofte.json "parts" (tools/roof_parts.py). A building
+## keeps one volume if it has a mansard, a flat roof seen in a road photo, or if
+## the parts do not tile the footprint.
+func _parts_of(b: Dictionary, ring: PackedVector2Array, bov) -> Array:
+	var src = b.get("parts")
+	if src == null or (src as Array).size() < 2 or b["id"] in MANSARD or b["id"] in SINGLE_VOLUME:
+		return []
+	if bov != null and bov.has("roof") and bov["roof"]["shape"] == "flat":
+		return []
+	var out := []
+	var total := 0.0
+	for part in src:
+		var poly := PackedVector2Array()
+		for r in part["rects"]:
+			var rect := _poly(r)
+			if Geometry2D.is_polygon_clockwise(rect):
+				rect.reverse()
+			for piece: PackedVector2Array in Geometry2D.intersect_polygons(ring, rect):
+				if Geometry2D.is_polygon_clockwise(piece) or absf(_area(piece)) < 0.2:
+					continue
+				if poly.is_empty():
+					poly = piece
+				else:
+					var merged := Geometry2D.merge_polygons(poly, piece)
+					var outer := 0
+					for m: PackedVector2Array in merged:
+						if not Geometry2D.is_polygon_clockwise(m):
+							outer += 1
+					if outer == 1:
+						for m: PackedVector2Array in merged:
+							if not Geometry2D.is_polygon_clockwise(m):
+								poly = m
+					elif absf(_area(piece)) > absf(_area(poly)):
+						poly = piece
+		if poly.size() < 3 or absf(_area(poly)) < 4.0:
+			continue  # nothing of the footprint here worth a volume of its own
+		total += absf(_area(poly))
+		out.push_back({"ring": poly, "rel": float(part["rel_top_m"]), "roof": part["roof"]})
+	if out.size() < 2 or absf(total - absf(_area(ring))) > 0.02 * absf(_area(ring)):
+		return []
+	for i in out.size():
+		for j in range(i + 1, out.size()):
+			for ov: PackedVector2Array in Geometry2D.intersect_polygons(out[i]["ring"], out[j]["ring"]):
+				if absf(_area(ov)) > 0.5:
+					return []
 	return out
 
 
@@ -1031,6 +1202,8 @@ func _photo_wall(surf: Dictionary, ph: Soup, a: Vector2, bb: Vector2, low: float
 	var gables := []
 	for e in elements:
 		if e["kind"] == "gable":
+			if _multi and e.get("to_ridge", false):
+				continue  # a cross wing drawn as a gable: the building now has real volumes
 			var gm: float = (float(e["x0"]) + float(e["x1"])) * 0.5
 			if gm >= xa and gm < xb:
 				var half: float = (float(e["x1"]) - float(e["x0"])) * 0.5

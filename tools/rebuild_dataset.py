@@ -18,6 +18,7 @@ import struct
 
 import elevation
 import roof_fit
+import roof_parts
 import geo
 import prototype_data as proto
 
@@ -107,6 +108,9 @@ def main():
         g0 = dtm.sample(cx, cz)
         e["eave_height_m"] = roof_fit.eave_height(e, dom, lambda x, z, fp=fp: point_in_polygon(fp, x, z), g0) \
             if e["ridge_height_m"] is not None and g0 is not None else None
+        # volumes with their own roofs (tools/roof_parts.py); None for a single volume
+        e["parts"] = roof_parts.parts_for(e, dom, lambda x, z, fp=fp: point_in_polygon(fp, x, z)) \
+            if e["ridge_height_m"] is not None else None
         buildings.append(e)
         xs = [p[0] for p in b["footprint"]]
         zs = [p[1] for p in b["footprint"]]

@@ -72,6 +72,8 @@ def main():
         rows.append({
             "id": b["id"], "type": b["type"], "area": area(fp), "cov": cov, "cells": n,
             "height": b["ridge_height_m"], "roof": roof["shape"] if roof else None,
+            "parts": len(b["parts"]) if b.get("parts") else 1,
+            "parts_trusted": (all(p["roof"] for p in b["parts"]) if b.get("parts") else roof is not None),
             "pitch": roof["pitch_deg"] if roof else None,
             "colour": b["id"] in overrides or b["id"] in facades,
             "photo_walls": len(facades.get(b["id"], [])), "walls": walls,
@@ -96,6 +98,10 @@ def main():
       % (sum(r["height"] is not None for r in rows), sum(r["height"] is None for r in rows)))
     w("| Roof shape and pitch | %d fitted to the surface model | %d generated gable or flat |"
       % (sum(r["roof"] is not None for r in rows), sum(r["roof"] is None for r in rows)))
+    w("| Volumes | %d buildings are cut into %d volumes with a roof each (footprint shape and surface model) | %d are one volume |"
+      % (sum(r["parts"] > 1 for r in rows), sum(r["parts"] for r in rows if r["parts"] > 1), sum(r["parts"] == 1 for r in rows)))
+    w("| Roof on every volume | %d buildings have a fitted roof on every volume | %d have at least one volume with a generated roof |"
+      % (sum(r["parts_trusted"] for r in rows), sum(not r["parts_trusted"] for r in rows)))
     w("| Wall colour | %d read from road photos | %d generated |"
       % (sum(r["colour"] for r in rows), sum(not r["colour"] for r in rows)))
     w("| Windows, doors, details | %d buildings with at least one photographed wall (%d walls) | %d buildings fully generated |"
@@ -119,14 +125,15 @@ def main():
         w("")
     w("## All buildings")
     w("")
-    w("| Building | Type | Area m2 | Size check | Ridge m | Roof | Colour | Photo walls |")
-    w("|---|---|---|---|---|---|---|---|")
+    w("| Building | Type | Area m2 | Size check | Ridge m | Roof | Volumes | Colour | Photo walls |")
+    w("|---|---|---|---|---|---|---|---|---|")
     for r in rows:
-        w("| %s | %s | %.0f | %s | %s | %s | %s | %d of %d |" % (
+        w("| %s | %s | %.0f | %s | %s | %s | %s | %s | %d of %d |" % (
             r["id"], r["type"], r["area"],
             "-" if r["cov"] is None else "%.0f %%" % (r["cov"] * 100),
             "default" if r["height"] is None else "%.1f" % r["height"],
             "generated" if r["roof"] is None else "%s %.0f°" % (r["roof"], r["pitch"]),
+            "%d%s" % (r["parts"], "" if r["parts_trusted"] or r["parts"] == 1 else " (not all fitted)"),
             "photo" if r["colour"] else "generated", r["photo_walls"], r["walls"]))
     with open(os.path.join(ROOT, "docs", "building-audit.md"), "w", encoding="utf8") as f:
         f.write("\n".join(out) + "\n")
