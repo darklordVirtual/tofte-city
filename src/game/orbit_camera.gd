@@ -19,9 +19,9 @@ func _ready() -> void:
 	_arm.shape = sh
 	add_child(_arm)
 	camera = Camera3D.new()
-	camera.fov = 65.0
+	camera.fov = 62.0
 	camera.near = 0.2
-	camera.far = 3000.0
+	camera.far = 9000.0
 	_arm.add_child(camera)
 	camera.make_current()
 
@@ -45,5 +45,10 @@ func _process(dt: float) -> void:
 			yaw = lerp_angle(yaw, want, dt * 1.6)
 	else:
 		_arm.spring_length = lerpf(_arm.spring_length, 6.5, dt * 3.0)
-	global_position = target.global_position + Vector3(0, 1.5, 0)
+	# Follow with a short lag, so steps, kerbs and suspension do not shake the view.
+	var want_pos := target.global_position + Vector3(0, 1.5, 0)
+	if global_position.distance_to(want_pos) > 8.0:
+		global_position = want_pos
+	else:
+		global_position = global_position.lerp(want_pos, 1.0 - exp(-dt * 16.0))
 	rotation = Vector3(pitch, yaw, 0)

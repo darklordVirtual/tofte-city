@@ -13,6 +13,10 @@ uniform sampler2D forest_a : source_color, filter_linear_mipmap_anisotropic, rep
 uniform sampler2D forest_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D gravel_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D macro : filter_linear_mipmap, repeat_enable;
+uniform sampler2D mask_tex : filter_linear, repeat_disable;   // g: mown lawn (world_scene.gd)
+uniform vec2 origin = vec2(-420.0, -420.0);
+uniform vec2 grid = vec2(451.0, 371.0);
+uniform float cell = 2.0;
 // The granite at Tofte is pink-red (Drammen granite); the scan is grey.
 uniform vec3 rock_tint : source_color = vec3(1.50, 1.20, 1.08);
 
@@ -46,6 +50,8 @@ void fragment() {
 	grass = mix(vec3(dot(grass, vec3(0.3, 0.6, 0.1))), grass, 0.78);   // the scan is too saturated
 	grass *= mix(vec3(0.62, 0.70, 0.50), vec3(0.92, 0.90, 0.70), m);   // patchy lawn and meadow
 	grass = mix(grass, grass * vec3(1.20, 1.08, 0.72), smoothstep(0.55, 0.8, m2) * 0.5);
+	float lawn = texture(mask_tex, ((uv - origin) / cell + 0.5) / grid).g;
+	grass = mix(grass * vec3(1.15, 1.05, 0.70) * mix(0.8, 1.1, m2), grass * vec3(0.92, 1.04, 0.86), lawn);   // dry meadow or watered lawn
 	vec3 rock = two_scale(rock_a, uv, 0.16) * rock_tint;
 	rock = mix(rock, rock * vec3(0.30, 0.32, 0.26), smoothstep(0.75, 0.15, wpos.y + (m2 - 0.5) * 0.4));
 	rock *= mix(0.82, 1.12, m);

@@ -7,7 +7,7 @@ var _pitch := 0.0
 
 
 func _ready() -> void:
-	far = 4000.0
+	far = 12000.0
 	fov = 65.0
 
 

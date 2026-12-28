@@ -40,6 +40,7 @@ ASSETS = {
     "Asphalt031": "pavements: worn light asphalt",
     "Granite005A": "granite kerb stones",
     "Fence003": "chain-link fences (with opacity map)",
+    "ManholeCover009": "cast-iron manhole covers (decal with opacity)",
     "Rock030": "natural stone retaining walls",
 }
 

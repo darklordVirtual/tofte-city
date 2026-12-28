@@ -31,8 +31,8 @@ const YELLOW := Color(0.98, 0.76, 0.05)
 const WHITE := Color(0.95, 0.95, 0.94)
 const BLACK := Color(0.05, 0.05, 0.05)
 const SURFACES := ["metal", "matte", "sign", "signface", "kerb", "concrete", "rockwall", "paving", "fill",
-		"glass", "mesh", "marking", "lens", "iron", "hump"]
-const SOLID := ["metal", "matte", "kerb", "concrete", "rockwall"]
+		"glass", "mesh", "marking", "lens", "iron", "hump", "manhole"]
+const SOLID := ["metal", "matte", "kerb", "concrete", "rockwall", "paving", "hump"]  # walked and driven on: pavements, humps
 
 var d  # TofteData
 var _roads := []      # resampled centrelines from the world builder
@@ -624,7 +624,9 @@ func _kerb(r: Dictionary) -> void:
 		var side := -_road_side(run)  # the section is measured away from the road
 		var prof := func(i: int) -> Array:
 			var g := _g(run[i])
-			var top := g + ROAD_TOP + _reveal(run[i])
+			# the first and last stone of a run slope down into the surface (GENERATED)
+			var end := 0.0 if (i == 0 or i == run.size() - 1) else 1.0
+			var top := g + ROAD_TOP + maxf(_reveal(run[i]) * end, 0.025)
 			return [[0.0, g - 0.30], [0.0, top - 0.02], [0.02, top], [KERB_W, top], [KERB_W, g - 0.30]]
 		_extrude(s, run, side, prof, col, 1.1)
 
@@ -645,8 +647,12 @@ func _pavement(r: Dictionary) -> void:
 			var db := _dir_at(run, i + 1)
 			var sa := Vector2(-da.y, da.x) * w * 0.5
 			var sb := Vector2(-db.y, db.x) * w * 0.5
-			var ya := _g(a) + ROAD_TOP + _reveal(a)
-			var yb := _g(b) + ROAD_TOP + _reveal(b)
+			# The two ends ramp down to the level of the carriageway over one
+			# sample (GENERATED), so a pavement does not end in a step.
+			var ea := 0.0 if (i == 0 or i == run.size() - 1) else 1.0
+			var eb := 0.0 if (i + 1 == run.size() - 1) else 1.0
+			var ya := _g(a) + ROAD_TOP + _reveal(a) * ea + 0.004
+			var yb := _g(b) + ROAD_TOP + _reveal(b) * eb + 0.004
 			var q := [a + sa, b + sb, b - sb, a - sa]
 			s.quad(_v3(q[0], ya), _v3(q[1], yb), _v3(q[2], yb), _v3(q[3], ya), Vector3.UP, col,
 					q[0] * 0.35, q[1] * 0.35, q[2] * 0.35, q[3] * 0.35)
@@ -850,8 +856,8 @@ func _shelter(r: Dictionary) -> void:
 
 # ---------------------------------------------------------------- on the ground
 
-## Speed hump: 4 m long across the full road, 10 cm high. Drawn only, not in
-## the collision shape (the vehicle model has not been tuned for it yet).
+## Speed hump: 4 m long across the full road, 10 cm high, also in the
+## collision shape (ramps of 1 in 10, gentle for the vehicle model).
 func _hump(r: Dictionary) -> void:
 	var p := Vector2(r["x"], r["z"])
 	var nr := _near_road(p)
@@ -883,7 +889,7 @@ func _manhole(r: Dictionary) -> void:
 	if place in ["I fortau", "I g/s-veg"]:
 		y = _g(p) + ROAD_TOP + _reveal(p) + 0.006
 	elif place == "I vegbane" or (not nr.is_empty() and float(nr["dist"]) < float(nr["half"]) - 0.3):
-		y = _g(p) + ROAD_TOP + 0.022
+		y = _g(p) + ROAD_TOP + 0.006
 	var cover: String = r.get("cover", "")
 	var s: Soup = _s["iron"]
 	var concrete := cover.contains("betong")
@@ -896,11 +902,12 @@ func _manhole(r: Dictionary) -> void:
 			s.quad(Vector3(x - 0.015, y + 0.002, p.y - 0.18), Vector3(x + 0.015, y + 0.002, p.y - 0.18),
 					Vector3(x + 0.015, y + 0.002, p.y + 0.18), Vector3(x - 0.015, y + 0.002, p.y + 0.18), Vector3.UP, Color(0.02, 0.02, 0.02))
 		return
-	var ring := _ngon(16, 0.40, 0.0, p)
-	var lid := _ngon(16, 0.325, 0.0, p)
-	for i in 16:
-		s.tri(_v3(p, y), _v3(ring[i], y), _v3(ring[(i + 1) % 16], y), Vector3.UP, col.lightened(0.12))
-		s.tri(_v3(p, y + 0.003), _v3(lid[i], y + 0.003), _v3(lid[(i + 1) % 16], y + 0.003), Vector3.UP, col)
+	# Round cover: a scanned cast-iron cover as a decal, flush with the surface.
+	var m: Soup = _s["manhole"]
+	var q := _rect(p.x, p.y, 0.40, 0.40)
+	var tint := Color(1, 1, 1) if not concrete else Color(1.5, 1.5, 1.45)
+	m.quad(_v3(q[0], y), _v3(q[1], y), _v3(q[2], y), _v3(q[3], y), Vector3.UP, tint,
+			Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1))
 
 
 ## Litter bin on a post. The place is real; the shape is GENERATED.

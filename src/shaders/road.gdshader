@@ -12,6 +12,7 @@ uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, re
 uniform sampler2D rough_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform float grey_gain = 1.65;
+uniform float wetness = 0.0;   // 0 dry, 1 just after rain: darker, shinier, puddles in the hollows
 
 varying vec3 wpos;
 varying float lat;
@@ -47,9 +48,19 @@ void fragment() {
 	col *= 1.0 - 0.17 * track;
 	float edge = smoothstep(hw - 1.0, hw, a_lat) * (0.35 + 0.65 * n2);
 	col = mix(col, col * vec3(1.22, 1.18, 1.10) + 0.012, edge);  // dust and grit at the edge
+	// GENERATED stains: oil drips along the lane centres, tyre marks, darker patches of sealant
+	float lane_c = smoothstep(0.5, 0.0, abs(a_lat - lane)) ;
+	float oil = smoothstep(0.62, 0.78, texture(noise_tex, uv * 0.37 + 0.71).r) * lane_c;
+	float seal = smoothstep(0.012, 0.0, abs(texture(noise_tex, uv * 0.05 + 0.23).r - 0.5)) * step(0.55, n1);
+	col *= 1.0 - 0.35 * oil - 0.30 * seal;
+	// water: everything darkens, and it stands in the wheel tracks and low patches
+	float puddle = wetness * smoothstep(0.52, 0.62, n1 * 0.5 + n2 * 0.25 + track * 0.20 + wetness * 0.12);
+	col *= mix(1.0, 0.55, wetness * 0.8);
+	col = mix(col, col * 0.55, puddle);
 	ALBEDO = col;
 	NORMAL_MAP = texture(normal_tex, uv * 0.22).rgb;
-	NORMAL_MAP_DEPTH = 0.9;
-	ROUGHNESS = clamp(texture(rough_tex, uv * 0.22).g * mix(1.0, 0.78, track) + edge * 0.1, 0.0, 1.0);
-	SPECULAR = 0.4;
+	NORMAL_MAP_DEPTH = 0.9 * (1.0 - puddle);
+	float rough = clamp(texture(rough_tex, uv * 0.22).g * mix(1.0, 0.78, track) + edge * 0.1 - oil * 0.25, 0.0, 1.0);
+	ROUGHNESS = mix(mix(rough, 0.35, wetness * 0.8), 0.03, puddle);
+	SPECULAR = mix(0.4, 0.6, wetness);
 }

@@ -62,6 +62,14 @@ MANUAL_REJECT = set()
 # nothing loose in front of them (parasols, cars, bins, people, fences, poles, large
 # bushes). Automatic removal of such things from several photos was tried and was
 # not good enough, so the selection is by hand and only these walls are baked.
+# Vegvesen's anonymising blobs (people) that sit on a kept wall, as x0, y0, x1, y1
+# fractions of the wall texture. Inside each box the flat blob is painted over from
+# the texels to its left and right, so a blob behind glass becomes glass.
+BLOB_PATCHES = {
+    "b189/0": [(0.635, 0.63, 0.775, 0.81), (0.772, 0.63, 0.85, 0.81)],
+    "b189/12": [(0.27, 0.62, 0.37, 0.79), (0.92, 0.87, 1.0, 1.0)],
+    "b411/3": [(0.19, 0.84, 0.38, 1.0), (0.79, 0.83, 0.97, 1.0)],
+}
 KEEP = set("""
 b313/5 b319/4 b213/3 b178/3 b180/1 b178/2 b198/0 b189/12 b198/3 b189/0 b198/2 b189/1 b192/1 b411/3
 b194/8 b194/1 b241/1 b411/2 b391/9 b379/7 b202/3 b202/2 b099/3 b298/9 b099/4 b099/0 b099/1 b097/4
@@ -561,6 +569,17 @@ def pack(blds):
             continue
         e["img"] = z["img"].astype(np.float32) / 255.0
         e["mask"] = z["mask"].astype(np.float32)
+        for fx0, fy0, fx1, fy1 in BLOB_PATCHES.get("%s/%d" % (e["id"], e["edge"]), []):
+            im = e["img"]
+            hh, ww = im.shape[:2]
+            x0, x1 = max(2, int(fx0 * ww)), min(ww - 3, int(fx1 * ww))
+            y0, y1 = int(fy0 * hh), min(hh, int(fy1 * hh))
+            l = lum(im)
+            flat = box_blur(np.abs(l - box_blur(l, 2)), 3)[y0:y1, x0:x1] < 0.012
+            flat = box_blur(flat.astype(np.float32), 3) > 0.15
+            t = ((np.arange(x0, x1) - x0 + 0.5) / max(1, x1 - x0))[None, :, None]
+            fill = im[y0:y1, x0 - 2:x0 - 1] * (1 - t) + im[y0:y1, x1 + 1:x1 + 2] * t
+            im[y0:y1, x0:x1] = np.where(flat[..., None], fill, im[y0:y1, x0:x1])
         accepted.append(e)
     # shelf packing, tallest first
     os.makedirs(OUT_DIR, exist_ok=True)

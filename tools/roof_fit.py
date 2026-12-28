@@ -48,6 +48,32 @@ def obb(building):
     return best[1:] if best else None
 
 
+def eave_height(building, dom, inside, ground):
+    """Height of the eave above `ground`: the low end of the surface heights in a
+    band 0.7 to 2 m inside the footprint's outline. Independent of the shape fit,
+    so it also exists for roofs the fit gives up on (mansards, dormers, wings)."""
+    fp = building["footprint"]
+    xs = [p[0] for p in fp]
+    zs = [p[1] for p in fp]
+    hs = []
+    x = math.floor(min(xs)) + 0.25
+    while x < max(xs):
+        z = math.floor(min(zs)) + 0.25
+        while z < max(zs):
+            near = all(inside(x + ox, z + oz) for ox, oz in ((0.7, 0), (-0.7, 0), (0, 0.7), (0, -0.7)))
+            deep = all(inside(x + ox, z + oz) for ox, oz in ((2.0, 0), (-2.0, 0), (0, 2.0), (0, -2.0)))
+            if near and not deep:
+                a = dom.sample(x, z)
+                if a is not None and a - ground > 1.5:
+                    hs.append(a - ground)
+            z += 0.5
+        x += 0.5
+    if len(hs) < 8:
+        return None
+    hs.sort()
+    return round(hs[int(len(hs) * 0.25)], 2)
+
+
 def _regress(f, h):
     """Least squares h = top - k f. Returns top, k, residuals."""
     n = len(h)

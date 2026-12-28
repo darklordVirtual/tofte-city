@@ -44,6 +44,9 @@ const ROOF_UV := 0.45
 const ROAD_UV := 0.22
 const ROOF_T := 0.16      # GENERATED roof build-up above the wall plate
 const TRIM := Color(0.95, 0.95, 0.93)
+## Roofs corrected by hand from the road photos where the surface-model fit gives
+## up: a mansard (steep lower slope with dormers, nearly flat top).
+const MANSARD := ["b099"]
 
 var d  # TofteData
 var _verge := PackedFloat32Array()  # 0..1 per height-grid vertex: how much a road shapes it
@@ -97,6 +100,18 @@ class Soup:
 			ua := Vector2.ZERO, ub := Vector2.ZERO, uc := Vector2.ZERO, ue := Vector2.ZERO) -> void:
 		tri(a, b, cc, want, col, ua, ub, uc)
 		tri(a, cc, e, want, col, ua, uc, ue)
+
+	## A quad whose lower edge (a, b) and upper edge (cc, e) have different colours.
+	## Used for walls: the colour's alpha carries the height up the wall for the
+	## weathering in the building shader (0 at the foot, 0.5 at the top; 1 = no wall).
+	func quad_v(a: Vector3, b: Vector3, cc: Vector3, e: Vector3, want: Vector3, lo: Color, hi: Color,
+			ua := Vector2.ZERO, ub := Vector2.ZERO, uc := Vector2.ZERO, ue := Vector2.ZERO) -> void:
+		for t in [[a, b, cc, lo, lo, hi, ua, ub, uc], [a, cc, e, lo, hi, hi, ua, uc, ue]]:
+			var n0 := v.size()
+			tri(t[0], t[1], t[2], want, t[3], t[6], t[7], t[8])
+			var swapped: bool = v[n0 + 1] != t[1]
+			c[n0 + 1] = t[5] if swapped else t[4]
+			c[n0 + 2] = t[4] if swapped else t[5]
 
 	func out() -> Dictionary:
 		return {"vertices": v, "normals": n, "colors": c, "uvs": uv}
@@ -331,7 +346,8 @@ func _wall_color(index: int) -> Color:
 func _buildings() -> Dictionary:
 	var surf := {"timber": Soup.new(), "brick": Soup.new(), "plain": Soup.new(), "glass": Soup.new(),
 			"roof_red": Soup.new(), "roof_dark": Soup.new(), "roof_flat": Soup.new(),
-			"plaster": Soup.new(), "steel": Soup.new(), "concrete": Soup.new(), "asphalt": Soup.new(), "sign": Soup.new()}
+			"plaster": Soup.new(), "steel": Soup.new(), "concrete": Soup.new(), "asphalt": Soup.new(),
+			"trim": Soup.new(), "sign": Soup.new()}
 	var info := []
 	# GENERATED colours. Outbuildings take the colour of the nearest house
 	# (the prototype's garage rule).
@@ -433,6 +449,14 @@ func _buildings() -> Dictionary:
 			shape = "gable"
 		if hw < 0.8:
 			shape = "flat"
+		# Eave height from the surface model (tools/roof_fit.py eave_height), kept
+		# within what a roof of this height can have.
+		var eave_m: float = height * 0.62
+		if b.get("eave_height_m") != null:
+			eave_m = clampf(float(b["eave_height_m"]), height * 0.45, height * 0.88)
+		var mansard: bool = b["id"] in MANSARD
+		if mansard:
+			shape = "flat"  # the walls end level at the eave; the roof is built by _mansard_roof
 		var pitched := shape != "flat"
 		var wall_surf: Soup = surf["timber"]
 		var wall_col: Color = colors[bi]
@@ -458,6 +482,8 @@ func _buildings() -> Dictionary:
 		if pitched and fitted != null:
 			rise = tan(deg_to_rad(float(fitted["pitch_deg"]))) * hw * (2.0 if shape == "shed" else 1.0)
 			rise = minf(rise, (top - floor_y) * 0.6)
+		elif pitched and shape == "hip" and d.facades.has(b["id"]):
+			rise = clampf(height - eave_m, 0.5, hw * 1.4)  # eave at the measured height
 		elif pitched:
 			rise = minf(hw * 0.70, (top - floor_y) * 0.42)  # GENERATED pitch, at most 35 degrees
 		var run := hw * (2.0 if shape == "shed" else 1.0)
@@ -477,15 +503,23 @@ func _buildings() -> Dictionary:
 		for p in ring:
 			eave = minf(eave, roof_y.call(p))
 		eave -= wall_drop
-		var parapet: bool = not pitched and type != "outbuilding" and height > 3.5
+		var parapet: bool = not pitched and not mansard and type != "outbuilding" and height > 3.5
 		var roof_flat_y := top - (0.35 if parapet else 0.0)
+		var flat_wall_top := top
+		if mansard:
+			flat_wall_top = ground_c + eave_m
+			roof_flat_y = flat_wall_top
+			eave = flat_wall_top
+			_mansard_roof(surf, ring, flat_wall_top, top, surf["roof_dark"], bi)
 
 		var pieces: Array = [[ring, false]]
 		var roof_pieces: Array = []
 		var roof_ring := ring
+		var roof_over := 0.0
 		if pitched:
 			# GENERATED overhang at eaves and gables.
 			var over := 0.30 if type == "outbuilding" else 0.50
+			roof_over = over
 			var best_area := 0.0
 			for g: PackedVector2Array in Geometry2D.offset_polygon(ring, over, Geometry2D.JOIN_MITER):
 				var ar := absf(_area(g))
@@ -534,7 +568,18 @@ func _buildings() -> Dictionary:
 				var yb: float = roof_y.call(bb)
 				surf["plain"].quad(Vector3(a.x, ya - ROOF_T - 0.05, a.y), Vector3(bb.x, yb - ROOF_T - 0.05, bb.y),
 						Vector3(bb.x, yb + 0.02, bb.y), Vector3(a.x, ya + 0.02, a.y), Vector3(nrm.x, 0, nrm.y), TRIM)
-		if not pitched:
+				# GENERATED gutter along a level eave, and a downpipe at its end
+				if absf(ya - yb) < 0.04 and e.length() > 2.0 and type != "outbuilding":
+					var gcol := Color(0.92, 0.92, 0.90) if _rnd(bi, 71) < 0.5 else Color(0.20, 0.21, 0.22)
+					var ed := e.normalized()
+					_box(surf["trim"], PackedVector2Array([a + nrm * 0.01, bb + nrm * 0.01, bb + nrm * 0.12, a + nrm * 0.12]),
+							ya - ROOF_T - 0.04, ya - ROOF_T + 0.07, gcol, gcol.darkened(0.6))
+					var dp := a + ed * 0.45 - nrm * (roof_over - 0.06)
+					var dg: float = d.ground(dp.x, dp.y)
+					if ya - dg > 1.5:
+						_box(surf["trim"], PackedVector2Array([dp - ed * 0.04, dp + ed * 0.04, dp + ed * 0.04 + nrm * 0.08,
+								dp - ed * 0.04 + nrm * 0.08]), dg + 0.15, ya - ROOF_T - 0.04, gcol, gcol)
+		if not pitched and not mansard:
 			var idx := Geometry2D.triangulate_polygon(ring)
 			for i in range(0, idx.size(), 3):
 				var pa := ring[idx[i]]
@@ -562,9 +607,11 @@ func _buildings() -> Dictionary:
 				var nrm := Vector2(e.y, -e.x).normalized()
 				if Geometry2D.is_point_in_polygon((a + bb) * 0.5 + nrm * 0.1, ring):
 					nrm = -nrm
-				var ya: float = roof_y.call(a) - wall_drop if pitched else top
-				var yb: float = roof_y.call(bb) - wall_drop if pitched else top
+				var ya: float = roof_y.call(a) - wall_drop if pitched else flat_wall_top
+				var yb: float = roof_y.call(bb) - wall_drop if pitched else flat_wall_top
 				var n3 := Vector3(nrm.x, 0, nrm.y)
+				var col_lo := Color(wall_col.r, wall_col.g, wall_col.b, 0.0)
+				var col_hi := Color(wall_col.r, wall_col.g, wall_col.b, 0.5)
 				# A wall photographed from the road (Vegbilder, NLOD) carries its real
 				# windows, doors and signs; nothing is generated on it.
 				var photo = _photo_for(photos, a, bb)
@@ -585,15 +632,33 @@ func _buildings() -> Dictionary:
 					var a2 := a + nrm * 0.03
 					var b2 := bb + nrm * 0.03
 					var low := minf(d.ground(a.x, a.y), d.ground(bb.x, bb.y)) - 0.15
+					# On a gable the photo stops at the eave: above it the photographed
+					# bargeboards would not follow the built roof line. That part is cladding.
+					var pya := minf(ya, eave) if pitched else ya
+					var pyb := minf(yb, eave) if pitched else yb
 					(surf[key] as Soup).quad(Vector3(a2.x, low, a2.y), Vector3(b2.x, low, b2.y),
-							Vector3(b2.x, yb, b2.y), Vector3(a2.x, ya, a2.y), n3, Color(1, 1, 1),
-							puv.call(a, low), puv.call(bb, low), puv.call(bb, yb), puv.call(a, ya))
+							Vector3(b2.x, pyb, b2.y), Vector3(a2.x, pya, a2.y), n3, Color(1, 1, 1),
+							puv.call(a, low), puv.call(bb, low), puv.call(bb, pyb), puv.call(a, pya))
+					if ya > pya + 0.02 or yb > pyb + 0.02:
+						wall_surf.quad_v(Vector3(a.x, pya, a.y), Vector3(bb.x, pyb, bb.y),
+								Vector3(bb.x, yb, bb.y), Vector3(a.x, ya, a.y), n3, col_hi, col_hi,
+								Vector2(0, -pya) * WALL_UV, Vector2(len, -pyb) * WALL_UV,
+								Vector2(len, -yb) * WALL_UV, Vector2(0, -ya) * WALL_UV)
 					door_done = true
 				else:
-					wall_surf.quad(Vector3(a.x, floor_y, a.y), Vector3(bb.x, floor_y, bb.y),
-							Vector3(bb.x, yb, bb.y), Vector3(a.x, ya, a.y), n3, wall_col,
+					wall_surf.quad_v(Vector3(a.x, floor_y, a.y), Vector3(bb.x, floor_y, bb.y),
+							Vector3(bb.x, yb, bb.y), Vector3(a.x, ya, a.y), n3, col_lo, col_hi,
 							Vector2(0, -floor_y) * WALL_UV, Vector2(len, -floor_y) * WALL_UV,
 							Vector2(len, -yb) * WALL_UV, Vector2(0, -ya) * WALL_UV)
+					# GENERATED vents in a foundation that stands clear of the ground
+					var mid := (a + bb) * 0.5
+					if floor_y - d.ground(mid.x, mid.y) > 0.45 and len > 3.0 and _on_ring(mid, ring):
+						for t in [0.25, 0.75]:
+							var vp: Vector2 = a.lerp(bb, t) + nrm * 0.012
+							var ve: Vector2 = e.normalized() * 0.16
+							surf["trim"].quad(Vector3(vp.x - ve.x, floor_y - 0.30, vp.y - ve.y), Vector3(vp.x + ve.x, floor_y - 0.30, vp.y + ve.y),
+									Vector3(vp.x + ve.x, floor_y - 0.14, vp.y + ve.y), Vector3(vp.x - ve.x, floor_y - 0.14, vp.y - ve.y),
+									n3, Color(0.10, 0.10, 0.10))
 				if parapet:
 					# GENERATED parapet: inner face and metal capping
 					var ia := a - nrm * 0.25
@@ -607,7 +672,7 @@ func _buildings() -> Dictionary:
 				# GENERATED openings
 				var want_door := not door_done and len > longest * 0.45 and len > 2.2
 				_openings(surf, a, bb, nrm, floor_y, minf(ya, yb) if pitched else roof_flat_y, type, bi * 31 + i,
-						want_door, wall_col, eave if pitched else roof_flat_y)
+						want_door, wall_col, eave if pitched else roof_flat_y, bi)
 				if want_door:
 					door_done = true
 
@@ -630,6 +695,19 @@ func _buildings() -> Dictionary:
 				var ch := PackedVector2Array([cp - u * 0.32 - v * 0.26, cp + u * 0.32 - v * 0.26,
 						cp + u * 0.32 + v * 0.26, cp - u * 0.32 + v * 0.26])
 				_box(surf["brick"], ch, roof_y.call(cp) - 0.5, top + 0.55, Color(0.66, 0.62, 0.60), Color(0.15, 0.15, 0.15))
+				var cap := PackedVector2Array([cp - u * 0.39 - v * 0.33, cp + u * 0.39 - v * 0.33,
+						cp + u * 0.39 + v * 0.33, cp - u * 0.39 + v * 0.33])
+				_box(surf["trim"], cap, top + 0.55, top + 0.62, Color(0.30, 0.30, 0.31), Color(0.22, 0.22, 0.23))
+				var fl := PackedVector2Array([cp - u * 0.37 - v * 0.31, cp + u * 0.37 - v * 0.31,
+						cp + u * 0.37 + v * 0.31, cp - u * 0.37 + v * 0.31])
+				_box(surf["trim"], fl, roof_y.call(cp) - 0.05, roof_y.call(cp) + 0.16, Color(0.25, 0.26, 0.28), Color(0.25, 0.26, 0.28))
+		# GENERATED ridge capping on simple rectangular gable and hip roofs
+		if shape in ["gable", "hip"] and ring.size() == 4:
+			var rl := hl + roof_over if shape == "gable" else maxf(hl - hw, 0.0)
+			if rl > 0.3:
+				var rc2 := roof_col.darkened(0.25) * (Color(0.72, 0.36, 0.26) if roof_surf == surf["roof_red"] else Color(0.20, 0.20, 0.22))
+				_box(surf["trim"], PackedVector2Array([c - u * rl - v * 0.13, c + u * rl - v * 0.13, c + u * rl + v * 0.13,
+						c - u * rl + v * 0.13]), top - 0.04, top + 0.06, rc2, rc2)
 		rec["eave_y"] = eave
 		info.push_back(rec)
 
@@ -637,7 +715,7 @@ func _buildings() -> Dictionary:
 	var collision := PackedVector3Array()
 	for k in surf:
 		out["surfaces"][k] = (surf[k] as Soup).out()
-		if k != "glass" and k != "asphalt" and k != "sign":
+		if k != "glass" and k != "asphalt" and k != "sign" and k != "trim":
 			collision.append_array((surf[k] as Soup).v)
 	out["collision"] = collision
 	return out
@@ -823,15 +901,91 @@ static func _on_ring(p: Vector2, ring: PackedVector2Array) -> bool:
 	return false
 
 
-## GENERATED windows, doors, shop fronts and garage doors. Positions are invented.
-## `wall_top` is the lowest point of the wall's top edge, `eave_y` the eave height.
+## A mansard roof on a footprint: a steep lower slope from the eave on every side
+## up to a nearly flat top, with a cornice at the eave and dormers on the long
+## sides. The eave and top heights are measured; slope angle, dormer size and
+## spacing are GENERATED after the road photos.
+func _mansard_roof(surf: Dictionary, ring: PackedVector2Array, eave_y: float, top: float, roof: Soup, seed_: int) -> void:
+	var trim_s: Soup = surf["trim"]
+	var rise := top - 0.15 - eave_y
+	var inset := rise / tan(deg_to_rad(66.0))
+	var inner := PackedVector2Array()
+	var best := 0.0
+	for g: PackedVector2Array in Geometry2D.offset_polygon(ring, -inset, Geometry2D.JOIN_MITER):
+		if absf(_area(g)) > best:
+			best = absf(_area(g))
+			inner = g
+	var col := Color(0.62, 0.62, 0.64)
+	if inner.size() != ring.size():
+		inner = ring  # the footprint is too narrow for the slope: a flat lid
+	else:
+		# pair each outline corner with the nearest corner of the top outline
+		var start := 0
+		for j in inner.size():
+			if inner[j].distance_to(ring[0]) < inner[start].distance_to(ring[0]):
+				start = j
+		var dirn := 1 if inner[(start + 1) % inner.size()].distance_to(ring[1]) \
+				< inner[(start - 1 + inner.size()) % inner.size()].distance_to(ring[1]) else -1
+		var n := ring.size()
+		for i in n:
+			var a := ring[i]
+			var bb := ring[(i + 1) % n]
+			var ia := inner[((start + dirn * i) % n + n) % n]
+			var ib := inner[((start + dirn * (i + 1)) % n + n) % n]
+			var e := bb - a
+			var len := e.length()
+			var nrm := Vector2(e.y, -e.x).normalized()
+			if Geometry2D.is_point_in_polygon((a + bb) * 0.5 + nrm * 0.1, ring):
+				nrm = -nrm
+			var sl := sqrt(rise * rise + inset * inset)
+			roof.quad(Vector3(a.x, eave_y, a.y), Vector3(bb.x, eave_y, bb.y), Vector3(ib.x, top - 0.15, ib.y),
+					Vector3(ia.x, top - 0.15, ia.y), Vector3(nrm.x, 0.4, nrm.y), col,
+					Vector2(0, sl) * ROOF_UV, Vector2(len, sl) * ROOF_UV, Vector2(len, 0) * ROOF_UV, Vector2(0, 0))
+			# cornice
+			_box(trim_s, PackedVector2Array([a - e.normalized() * 0.18, bb + e.normalized() * 0.18,
+					bb + e.normalized() * 0.18 + nrm * 0.22, a - e.normalized() * 0.18 + nrm * 0.22]),
+					eave_y - 0.22, eave_y + 0.04, TRIM, TRIM)
+			# dormers
+			var nd := int(len / 4.2)
+			for k in nd:
+				var m := a + e * ((k + 0.5) / nd)
+				var ed := e.normalized()
+				var w := 0.75
+				var f0 := m - nrm * 0.30
+				var back := minf(inset * 0.95, 2.0)
+				var dy0 := eave_y + 0.25
+				var dy1 := minf(dy0 + 1.75, top - 0.35)
+				var box := PackedVector2Array([f0 - ed * w, f0 + ed * w, f0 + ed * w - nrm * back, f0 - ed * w - nrm * back])
+				_box(trim_s, box, dy0 - 0.2, dy1, TRIM, Color(0.20, 0.20, 0.22))
+				var roofbox := PackedVector2Array([f0 - ed * (w + 0.12) + nrm * 0.12, f0 + ed * (w + 0.12) + nrm * 0.12,
+						f0 + ed * (w + 0.12) - nrm * back, f0 - ed * (w + 0.12) - nrm * back])
+				_box(trim_s, roofbox, dy1, dy1 + 0.10, Color(0.20, 0.20, 0.22), Color(0.20, 0.20, 0.22))
+				var g0 := f0 + nrm * 0.012
+				var ws := seed_ * 19 + i * 7 + k
+				surf["glass"].quad(Vector3(g0.x - ed.x * 0.5, dy0 + 0.25, g0.y - ed.y * 0.5), Vector3(g0.x + ed.x * 0.5, dy0 + 0.25, g0.y + ed.y * 0.5),
+						Vector3(g0.x + ed.x * 0.5, dy1 - 0.2, g0.y + ed.y * 0.5), Vector3(g0.x - ed.x * 0.5, dy1 - 0.2, g0.y - ed.y * 0.5),
+						Vector3(nrm.x, 0, nrm.y), Color(_rnd(ws, 61), _rnd(ws, 67), 0.0),
+						Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0))
+	var idx := Geometry2D.triangulate_polygon(inner)
+	var ty := top - 0.15 if inner != ring else eave_y
+	for i in range(0, idx.size(), 3):
+		roof.tri(Vector3(inner[idx[i]].x, ty, inner[idx[i]].y), Vector3(inner[idx[i + 1]].x, ty, inner[idx[i + 1]].y),
+				Vector3(inner[idx[i + 2]].x, ty, inner[idx[i + 2]].y), Vector3.UP, col.darkened(0.2),
+				inner[idx[i]] * ROOF_UV, inner[idx[i + 1]] * ROOF_UV, inner[idx[i + 2]] * ROOF_UV)
+
+
+## GENERATED windows, doors, shop fronts, garage doors, porches, balconies and
+## small fittings. Positions are invented. `wall_top` is the lowest point of the
+## wall's top edge, `eave_y` the eave height. Small parts go to the "trim"
+## surface, which is drawn but is not part of the collision mesh.
 func _openings(surf: Dictionary, a: Vector2, b: Vector2, nrm: Vector2, floor_y: float, wall_top: float,
-		type: String, seed_: int, door: bool, wall_col: Color, eave_y: float) -> void:
+		type: String, seed_: int, door: bool, wall_col: Color, eave_y: float, bi: int) -> void:
 	var len := a.distance_to(b)
 	var along := (b - a) / len
-	var plain: Soup = surf["plain"]
+	var plain: Soup = surf["trim"]
 	var glass: Soup = surf["glass"]
 	var trim := TRIM if wall_col.get_luminance() < 0.8 else Color(0.87, 0.87, 0.85)
+	var dark := Color(0.22, 0.23, 0.25)
 	var n3 := Vector3(nrm.x, 0, nrm.y)
 	var rect := func(s: Soup, centre: float, y0: float, y1: float, w: float, off: float, col: Color) -> void:
 		var p0 := a + along * (centre - w * 0.5) + nrm * off
@@ -842,16 +996,31 @@ func _openings(surf: Dictionary, a: Vector2, b: Vector2, nrm: Vector2, floor_y: 
 		var p0 := a + along * (centre - w * 0.5)
 		var p1 := a + along * (centre + w * 0.5)
 		_box(s, PackedVector2Array([p0, p1, p1 + nrm * depth, p0 + nrm * depth]), y0, y1, col, col)
+	## An opening with real depth: the casing boards stand 7 cm proud of the wall
+	## and the pane sits back between them; the sill is deeper and sloped off.
+	var casing := func(centre: float, y0: float, w: float, h: float, col: Color, sill: bool) -> void:
+		var cw := 0.11
+		block.call(plain, centre, y0 + h, y0 + h + cw, w + 2.0 * cw, 0.07, col)
+		block.call(plain, centre - (w + cw) * 0.5, y0, y0 + h, cw, 0.07, col)
+		block.call(plain, centre + (w + cw) * 0.5, y0, y0 + h, cw, 0.07, col)
+		if sill:
+			block.call(plain, centre, y0 - 0.06, y0, w + 2.0 * cw + 0.06, 0.12, col)
+			rect.call(plain, centre, y0 - 0.16, y0 - 0.06, w + 2.0 * cw, 0.02, col)
 	var window := func(centre: float, y0: float, w: float, h: float, bars: int, transom: bool) -> void:
-		rect.call(plain, centre, y0 - 0.10, y0 + h + 0.10, w + 0.20, 0.03, trim)
 		# the pane's colour carries two random numbers for the window shader
 		var ws := seed_ * 7 + int(centre * 13.0) + int(y0 * 5.0)
-		rect.call(glass, centre, y0, y0 + h, w, 0.045, Color(_rnd(ws, 61), _rnd(ws, 67), 0.0))
-		for k in bars:
-			rect.call(plain, centre - w * 0.5 + w * float(k + 1) / float(bars + 1), y0, y0 + h, 0.05, 0.055, trim)
+		rect.call(glass, centre, y0, y0 + h, w, 0.012, Color(_rnd(ws, 61), _rnd(ws, 67), 0.0))
+		casing.call(centre, y0, w, h, trim, true)
+		# sash: a thin frame inside the casing, glazing bars
+		rect.call(plain, centre, y0, y0 + 0.045, w, 0.03, trim)
+		rect.call(plain, centre, y0 + h - 0.045, y0 + h, w, 0.03, trim)
+		for k in bars + 2:
+			var bw := 0.045 if k == 0 or k == bars + 1 else 0.055
+			var bx := centre - w * 0.5 + w * float(k) / float(bars + 1)
+			bx = clampf(bx, centre - w * 0.5 + bw * 0.5, centre + w * 0.5 - bw * 0.5)
+			rect.call(plain, bx, y0, y0 + h, bw, 0.03, trim)
 		if transom:
-			rect.call(plain, centre, y0 + h * 0.66, y0 + h * 0.66 + 0.05, w, 0.055, trim)
-		block.call(plain, centre, y0 - 0.15, y0 - 0.10, w + 0.30, 0.09, trim)
+			rect.call(plain, centre, y0 + h * 0.66, y0 + h * 0.66 + 0.05, w, 0.03, trim)
 	var steps := func(centre: float, w: float) -> void:
 		block.call(surf["concrete"], centre, floor_y - 1.4, floor_y - 0.02, w, 0.95, Color(0.8, 0.8, 0.78))
 		block.call(surf["concrete"], centre, floor_y - 1.4, floor_y - 0.20, w + 0.3, 1.30, Color(0.8, 0.8, 0.78))
@@ -860,10 +1029,11 @@ func _openings(surf: Dictionary, a: Vector2, b: Vector2, nrm: Vector2, floor_y: 
 		if door and len > 3.2 and wall_top - floor_y > 2.3:
 			var gw := minf(2.5, len - 0.8)
 			var gc := wall_col.lightened(0.25) if wall_col.get_luminance() < 0.5 else wall_col.darkened(0.30)
-			rect.call(plain, len * 0.5, floor_y, floor_y + 2.15, gw + 0.2, 0.025, trim)
-			rect.call(plain, len * 0.5, floor_y, floor_y + 2.05, gw, 0.04, gc)
-			for k in 3:
-				rect.call(plain, len * 0.5, floor_y + 0.5 * (k + 1), floor_y + 0.5 * (k + 1) + 0.025, gw, 0.05, gc.darkened(0.35))
+			casing.call(len * 0.5, floor_y, gw, 2.08, trim, false)
+			rect.call(plain, len * 0.5, floor_y, floor_y + 2.08, gw, 0.015, gc)
+			for k in 4:  # panels: a raised field between grooves
+				rect.call(plain, len * 0.5, floor_y + 0.06 + 0.5 * k, floor_y + 0.48 + 0.5 * k, gw - 0.12, 0.03, gc.lightened(0.06))
+			rect.call(plain, len * 0.5, floor_y + 0.95, floor_y + 1.0, 0.22, 0.045, dark)
 		elif len > 2.5 and wall_top - floor_y > 2.1 and _rnd(seed_, 3) < 0.35:
 			window.call(len * 0.5, floor_y + 1.1, 0.8, 0.8, 1, false)
 		return
@@ -878,16 +1048,30 @@ func _openings(surf: Dictionary, a: Vector2, b: Vector2, nrm: Vector2, floor_y: 
 					window.call((len - (nw - 1) * 4.5) * 0.5 + k * 4.5, floor_y + 1.9 + s * 3.4, 1.8, 0.9, 2, false)
 					s += 1
 			return
-		# shop front: glazing band, entrance, plain sign board (no brand)
+		# shop front: plinth, glazing band in dark frames, entrance, awning, plain sign board (no brand)
 		var w := len - 2.0
-		rect.call(plain, len * 0.5, floor_y + 0.15, floor_y + 2.75, w + 0.2, 0.03, Color(0.22, 0.23, 0.25))
-		rect.call(glass, len * 0.5, floor_y + 0.25, floor_y + 2.65, w, 0.045, Color(0.5, 0.5, 1.0))
+		block.call(surf["concrete"], len * 0.5, floor_y - 0.3, floor_y + 0.25, w + 0.3, 0.06, Color(0.55, 0.55, 0.56))
+		rect.call(glass, len * 0.5, floor_y + 0.25, floor_y + 2.65, w, 0.012, Color(0.5, 0.5, 1.0))
+		casing.call(len * 0.5, floor_y + 0.25, w, 2.4, dark, false)
 		var nb := maxi(1, int(w / 2.4))
-		for k in nb + 1:
-			rect.call(plain, len * 0.5 - w * 0.5 + w * float(k) / float(nb), floor_y + 0.25, floor_y + 2.65, 0.07, 0.055,
-					Color(0.22, 0.23, 0.25))
+		for k in range(1, nb):
+			block.call(plain, len * 0.5 - w * 0.5 + w * float(k) / float(nb), floor_y + 0.25, floor_y + 2.65, 0.07, 0.05, dark)
+		var dx := len * 0.5 - w * 0.5 + w * (float(nb / 2) + 0.5) / float(nb)
+		rect.call(plain, dx, floor_y + 0.25, floor_y + 2.3, 0.05, 0.03, dark)          # double door meeting stile
+		block.call(plain, dx - 0.12, floor_y + 1.0, floor_y + 1.4, 0.03, 0.06, Color(0.75, 0.76, 0.78))  # handles
+		block.call(plain, dx + 0.12, floor_y + 1.0, floor_y + 1.4, 0.03, 0.06, Color(0.75, 0.76, 0.78))
 		rect.call(plain, len * 0.5, floor_y + 2.95, floor_y + 3.75, w + 0.2, 0.05, Color(0.30, 0.31, 0.33))
-		block.call(plain, len * 0.5, floor_y + 2.75, floor_y + 2.9, minf(w, 6.0), 1.2, Color(0.30, 0.31, 0.33))
+		var aw := Color(0.46, 0.14, 0.12) if _rnd(bi, 83) < 0.5 else Color(0.16, 0.30, 0.22)
+		var p0 := a + along * (len * 0.5 - w * 0.5)
+		var p1 := a + along * (len * 0.5 + w * 0.5)
+		var q0 := p0 + nrm * 1.2
+		var q1 := p1 + nrm * 1.2
+		plain.quad(Vector3(q0.x, floor_y + 2.45, q0.y), Vector3(q1.x, floor_y + 2.45, q1.y), Vector3(p1.x, floor_y + 2.9, p1.y),
+				Vector3(p0.x, floor_y + 2.9, p0.y), Vector3(nrm.x, 1.5, nrm.y), aw)
+		plain.quad(Vector3(q0.x, floor_y + 2.45, q0.y), Vector3(q1.x, floor_y + 2.45, q1.y), Vector3(p1.x, floor_y + 2.9, p1.y),
+				Vector3(p0.x, floor_y + 2.9, p0.y), Vector3(-nrm.x, -1.5, -nrm.y), aw.darkened(0.4))
+		plain.quad(Vector3(q0.x, floor_y + 2.25, q0.y), Vector3(q1.x, floor_y + 2.25, q1.y), Vector3(q1.x, floor_y + 2.45, q1.y),
+				Vector3(q0.x, floor_y + 2.45, q0.y), n3, aw.darkened(0.1))
 		return
 
 	var big := PLAIN_WALLS.has(type) or type == "school"
@@ -901,6 +1085,27 @@ func _openings(surf: Dictionary, a: Vector2, b: Vector2, nrm: Vector2, floor_y: 
 		return
 	var margin := (len - (n - 1) * pitch) * 0.5
 	var door_slot := int(_rnd(seed_, 5) * n) if door else -1
+	# GENERATED balcony on the upper storey of some two-storey houses, on a wall without the door
+	var balcony_slot := -1
+	if not big and not door and n >= 2 and wall_top - floor_y > 5.0 and _rnd(bi, 91) < 0.30 and _rnd(seed_, 93) < 0.5:
+		balcony_slot = int(_rnd(seed_, 95) * (n - 1))
+		var bc := margin + (balcony_slot + 0.5) * pitch
+		var by := floor_y + storey - 0.1
+		block.call(plain, bc, by - 0.16, by, pitch + 1.4, 1.35, Color(0.78, 0.78, 0.76))
+		for sx in [-1.0, 1.0]:
+			var px: float = bc + float(sx) * (pitch + 1.3) * 0.5
+			var pp: Vector2 = a + along * px + nrm * 1.30
+			_box(plain, PackedVector2Array([pp - along * 0.05 - nrm * 0.05, pp + along * 0.05 - nrm * 0.05,
+					pp + along * 0.05 + nrm * 0.05, pp - along * 0.05 + nrm * 0.05]), floor_y - 1.4, by + 1.0, trim, trim)
+			var s0: Vector2 = a + along * px
+			_box(plain, PackedVector2Array([s0 - along * 0.02, s0 + along * 0.02, s0 + along * 0.02 + nrm * 1.3,
+					s0 - along * 0.02 + nrm * 1.3]), by + 0.12, by + 0.95, trim, trim)
+		var f0 := a + along * (bc - (pitch + 1.3) * 0.5) + nrm * 1.30
+		var f1 := a + along * (bc + (pitch + 1.3) * 0.5) + nrm * 1.30
+		_box(plain, PackedVector2Array([f0 - nrm * 0.02, f1 - nrm * 0.02, f1 + nrm * 0.02, f0 + nrm * 0.02]),
+				by + 0.12, by + 0.95, trim, trim)
+		_box(plain, PackedVector2Array([f0 - nrm * 0.04, f1 - nrm * 0.04, f1 + nrm * 0.04, f0 + nrm * 0.04]),
+				by + 0.95, by + 1.0, trim, trim)
 	for k in n:
 		var centre := margin + k * pitch
 		var s := 0
@@ -912,20 +1117,40 @@ func _openings(surf: Dictionary, a: Vector2, b: Vector2, nrm: Vector2, floor_y: 
 				var dc := Color(0.25, 0.30, 0.36) if _rnd(seed_, 7) < 0.5 else Color(0.42, 0.16, 0.12)
 				if _rnd(seed_, 9) < 0.25:
 					dc = Color(0.90, 0.90, 0.88)
-				rect.call(plain, centre, floor_y, floor_y + 2.20, 1.20, 0.03, trim)
-				rect.call(plain, centre, floor_y, floor_y + 2.08, 0.98, 0.045, dc)
-				rect.call(glass, centre, floor_y + 1.30, floor_y + 1.85, 0.42, 0.055, Color(0.0, 0.3, 0.0))
+				casing.call(centre, floor_y, 0.98, 2.08, trim, false)
+				rect.call(plain, centre, floor_y, floor_y + 2.08, 0.98, 0.015, dc)
+				rect.call(plain, centre, floor_y + 0.25, floor_y + 1.05, 0.62, 0.028, dc.lightened(0.07))   # lower panel
+				rect.call(glass, centre, floor_y + 1.30, floor_y + 1.85, 0.42, 0.03, Color(0.0, 0.3, 0.0))
+				block.call(plain, centre + 0.38, floor_y + 0.98, floor_y + 1.04, 0.12, 0.06, Color(0.72, 0.72, 0.70))  # handle
+				rect.call(plain, centre + 0.80, floor_y + 1.55, floor_y + 1.75, 0.24, 0.02, Color(0.12, 0.14, 0.30))  # number plate (blank)
+				block.call(plain, centre - 0.82, floor_y + 1.85, floor_y + 2.05, 0.12, 0.14, Color(0.12, 0.12, 0.12))  # outdoor lamp
+				rect.call(plain, centre - 0.82, floor_y + 1.80, floor_y + 1.85, 0.10, 0.10, Color(1.0, 0.95, 0.75))
 				steps.call(centre, 1.7)
-				if not big:
+				if not big and _rnd(bi, 97) < 0.45:
+					# porch: a roof on two posts over the steps
+					block.call(plain, centre, floor_y + 2.30, floor_y + 2.42, 2.3, 1.45, Color(0.30, 0.30, 0.31))
+					for sx in [-1.0, 1.0]:
+						var pp: Vector2 = a + along * (centre + float(sx) * 1.05) + nrm * 1.32
+						_box(plain, PackedVector2Array([pp - along * 0.05 - nrm * 0.05, pp + along * 0.05 - nrm * 0.05,
+								pp + along * 0.05 + nrm * 0.05, pp - along * 0.05 + nrm * 0.05]), floor_y - 1.4, floor_y + 2.30, trim, trim)
+				elif not big:
 					block.call(plain, centre, floor_y + 2.28, floor_y + 2.36, 1.8, 0.85, Color(0.30, 0.30, 0.31))
 			elif big:
 				window.call(centre, y0, 1.7, win_h, 2, false)
+			elif s == 1 and (k == balcony_slot or k == balcony_slot + 1) and balcony_slot >= 0:
+				# balcony door and window, full height
+				window.call(centre, y0 - 0.75, 0.9, win_h + 0.75, 0, false)
 			else:
 				var wide := _rnd(seed_ + k * 7 + s * 13, 3) < 0.30
 				window.call(centre, y0, 1.55 if wide else 1.0, win_h, 2 if wide else 1, true)
 			s += 1
 			if s > 5:
 				break
+	# GENERATED heat pump unit on some houses, on a wall without the door
+	if not big and not door and len > 4.0 and _rnd(bi, 101) < 0.35 and _rnd(seed_, 103) < 0.34:
+		var hx := margin + pitch * 0.5 if n >= 2 else len - 0.8
+		block.call(plain, hx, floor_y + 0.15, floor_y + 0.75, 0.85, 0.32, Color(0.86, 0.86, 0.84))
+		rect.call(plain, hx - 0.12, floor_y + 0.22, floor_y + 0.68, 0.46, 0.325, Color(0.25, 0.26, 0.27))
 
 
 # ---------------------------------------------------------------- gardens

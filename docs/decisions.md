@@ -491,3 +491,37 @@ Wrong in our own screenshots of the combined state:
 - Black bands run along some kerbs.
 - A pavement end stands up as a white wedge on Østre Strandvei.
 - The sports car is out of place; the generated cars are plain.
+
+## D-028 Second photorealism round, toward a large open-world game's look (2026-12-28)
+
+The owner asked for it to come as near to GTA 6 as possible. That standard is out
+of reach here (hand-built assets by a very large team, far stronger hardware; this
+world is generated from open map data and road photos and must run on a fanless
+M1 with 8 GB), and the owner was told so. What was done to close the distance:
+
+- **Buildings.** The corner building in the centre (b099) has a mansard roof with
+  dormers and its photos are clipped at the measured eave. All generated walls
+  have 3D detail on a non-colliding `trim` surface: window and door casings with
+  recessed panes, sills, glazing bars, gutters, downpipes, ridge capping, porches,
+  balconies, garage doors, lamps, heat pumps; shops get plinth, framed glazing and
+  awning. A building shader adds splash zone, streaks under eaves and moss.
+  Building triangles 95 397 to 208 179; collision mesh 90 323 to 52 463.
+- **Rendering.** Quality levels (F3: low, medium, high, ultra, saved in
+  `user://graphics.cfg`) and time of day (F4: afternoon, golden hour, overcast with
+  wet roads). Reflection probes, ground-bounce light, cloud shadows, a filmic
+  grade. Far terrain to 4 km from Kartverket's DTM
+  (`tools/fetch_far_terrain.py`). Roads, pavements and speed humps collide as
+  drawn. The black bands along kerbs were the road mesh's own shadow.
+- **Life** (`src/ai/`): 8 traffic cars on the two-lane roads obeying NVDB speed
+  limits and give-way signs, 95 parked cars, 8 pedestrians on pavements and
+  paths, 12 gulls. Tests in `tests/test_ai.gd`.
+
+Measured on a quiet machine at the start position, 1440 x 900: low 60 fps
+(display limit), medium 45 to 53, high 27. Medium is therefore under the 60 the
+SDD asks for (R-PERF) at one position, and a route has still not been measured.
+Tests: 22 of 22 in Godot, 7 of 7 in Python, smoke run passed.
+
+Wrong in our own screenshots: a white corner board or downpipe still crosses the
+photographed front of b099; moss on roofs is blotchy and too green; all
+pedestrians are the same man; generated cars are plain; photographed walls are
+flat (the owner's next request, D-029, is about exactly that).

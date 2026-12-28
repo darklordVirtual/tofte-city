@@ -46,7 +46,7 @@ candidate walls are dropped.
 | b094 | house | 0, 13 | 10: tree; 11: crossing sign and post | 0 is seen at an angle, soft |
 | b096 | civic | none | 3: masked people and objects at the door | |
 | b097 | house | 3, 4 | 8: shows other buildings | |
-| b099 | apartments (mansard) | 0, 1, 3, 4 | | low bush at the foot of 3; roof is a generated hip, not the real mansard |
+| b099 | apartments (mansard) | 0, 1, 3, 4 | | low bush at the foot of 3; the photos are clipped at the measured eave and the roof is built as a mansard with generated dormers (their number and places are not the real ones) |
 | b161 | kiosk | none | 0, 10, 11: blur, mask, banner | |
 | b169 | house | none | 4: fence and bush | |
 | b175 | house | none | 2, 3: fence, rock | |
@@ -95,8 +95,12 @@ candidate walls are dropped.
   from OpenStreetMap is longer or shorter than the real wall by more, a strip at
   the corner is wrong.
 - Roofs in the photos are not used. The game's roof is the fitted shape, or a
-  generated hip where no fit exists; it does not always meet the photographed
-  wall where the real eave is.
+  generated hip with its eave at the height measured from the surface model
+  where no fit exists. On gables the photo stops at the eave and the triangle
+  above it is generated cladding, so photographed bargeboards never cross the
+  built roof line (and the attic window in the photo is lost).
+- Anonymising blobs behind shop glass on b189 and at the foot of b411 are painted
+  over from the texels beside them (`BLOB_PATCHES`); a faint smear remains.
 - A wall seen at an angle is softer than one seen head-on.
 - Side and back walls are generated. They take the photographed wall's colour;
   their windows are not matched to the photo.

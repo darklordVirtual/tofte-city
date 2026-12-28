@@ -18,6 +18,7 @@ uniform float patch_size = 34.0;
 
 varying vec3 tint;
 varying float up;
+varying vec3 flower;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -30,13 +31,15 @@ void vertex() {
 	vec2 at = cam + rel;
 	vec2 guv = ((at - origin) / cell + 0.5) / grid;
 	float h = texture(height_tex, guv).r;
-	float mask = texture(mask_tex, guv).r;
+	vec2 mk = texture(mask_tex, guv).rg;
+	float mask = mk.r;
+	float lawn = mk.g;
 	float m = texture(macro, at * 0.004).r;
 	float m2 = texture(macro, at * 0.021 + 0.4).r;
 	float fade = smoothstep(patch_size * 0.5, patch_size * 0.30, length(rel));
 	float grow = smoothstep(0.45, 0.75, mask) * fade;
-	// mown lawn where the macro noise is high, longer grass where it is low
-	float len = mix(1.6, 0.55, smoothstep(0.35, 0.6, m)) * mix(0.7, 1.25, hash(base));
+	// mown lawn in gardens: short and even. Meadow elsewhere: long, uneven.
+	float len = mix(mix(2.4, 1.1, smoothstep(0.35, 0.6, m)), 0.38, lawn) * mix(0.7, 1.25, hash(base));
 	up = VERTEX.y / 0.14;
 	float y = VERTEX.y * len * grow;
 	vec2 sway = vec2(sin(TIME * 1.3 + at.x * 0.35 + at.y * 0.2), cos(TIME * 1.1 + at.y * 0.4)) * 0.035 * up * up * len;
@@ -48,11 +51,16 @@ void vertex() {
 	g *= mix(vec3(0.62, 0.70, 0.50), vec3(0.92, 0.90, 0.70), m);
 	g = mix(g, g * vec3(1.20, 1.08, 0.72), smoothstep(0.55, 0.8, m2) * 0.5);
 	tint = g * mix(0.85, 1.2, hash(base + 3.1));
+	tint = mix(tint, tint * vec3(1.15, 1.05, 0.70), (1.0 - lawn) * 0.35);       // meadow grass is drier
+	// sparse flowers and seed heads in the meadow: the tip takes the colour
+	float fl = step(0.985, hash(base + 7.7)) * (1.0 - lawn);
+	flower = fl * (hash(base + 1.3) > 0.5 ? vec3(0.95, 0.85, 0.25) : vec3(0.92, 0.92, 0.88));
 }
 
 void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);   // lit like the lawn under it, on both faces
-	ALBEDO = tint * mix(0.70, 1.15, up);   // darker at the root, where blades shade each other
+	vec3 col = tint * mix(0.70, 1.15, up);   // darker at the root, where blades shade each other
+	ALBEDO = mix(col, flower, step(0.01, flower.r) * smoothstep(0.75, 0.95, up));
 	ROUGHNESS = 0.75;
 	SPECULAR = 0.2;
 }

@@ -102,6 +102,11 @@ def main():
         fp = b["footprint"]
         e["roof"] = roof_fit.fit(e, dom, lambda x, z, fp=fp: point_in_polygon(fp, x, z)) \
             if e["ridge_height_m"] is not None else None
+        cx = sum(q[0] for q in fp) / len(fp)
+        cz = sum(q[1] for q in fp) / len(fp)
+        g0 = dtm.sample(cx, cz)
+        e["eave_height_m"] = roof_fit.eave_height(e, dom, lambda x, z, fp=fp: point_in_polygon(fp, x, z), g0) \
+            if e["ridge_height_m"] is not None and g0 is not None else None
         buildings.append(e)
         xs = [p[0] for p in b["footprint"]]
         zs = [p[1] for p in b["footprint"]]

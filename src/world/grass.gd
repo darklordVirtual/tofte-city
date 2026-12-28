@@ -39,9 +39,9 @@ static func _clump() -> ArrayMesh:
 	return m
 
 
-## `terrain` is the world's terrain layer; `mask` an Image (L8, one pixel per
-## height-grid vertex) that is white where grass may grow.
-func setup(terrain: Dictionary, mask: Image, grass_tex: Texture2D, macro: Texture2D) -> void:
+## `terrain` is the world's terrain layer; `mask` has one pixel per height-grid
+## vertex: red where grass may grow, green where it is mown lawn.
+func setup(terrain: Dictionary, mask: Texture2D, grass_tex: Texture2D, macro: Texture2D) -> void:
 	var cols: int = terrain["cols"]
 	var rows: int = terrain["rows"]
 	var himg := Image.create_from_data(cols, rows, false, Image.FORMAT_RF,
@@ -49,7 +49,7 @@ func setup(terrain: Dictionary, mask: Image, grass_tex: Texture2D, macro: Textur
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://src/shaders/grass.gdshader")
 	sm.set_shader_parameter("height_tex", ImageTexture.create_from_image(himg))
-	sm.set_shader_parameter("mask_tex", ImageTexture.create_from_image(mask))
+	sm.set_shader_parameter("mask_tex", mask)
 	sm.set_shader_parameter("grass_a", grass_tex)
 	sm.set_shader_parameter("macro", macro)
 	sm.set_shader_parameter("origin", Vector2(terrain["x0"], terrain["z0"]))
@@ -59,11 +59,24 @@ func setup(terrain: Dictionary, mask: Image, grass_tex: Texture2D, macro: Textur
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = _clump()
-	mm.instance_count = CLUMPS
-	for i in CLUMPS:
-		var t := Transform3D(Basis(Vector3.UP, _rnd(i, 1) * TAU), Vector3(_rnd(i, 2) * PATCH, 0, _rnd(i, 4) * PATCH))
-		mm.set_instance_transform(i, t)
 	multimesh = mm
 	material_override = sm
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_to_group("grass")
+	set_level(1)
 	custom_aabb = AABB(Vector3(-1e5, -1e3, -1e5), Vector3(2e5, 2e3, 2e5))  # the shader moves it; never cull
+
+
+## Density by quality level (graphics.gd): none, the M1 Air default, and two
+## larger, denser patches for stronger machines.
+func set_level(rank: int) -> void:
+	var count: int = [0, CLUMPS, 70000, 140000][clampi(rank, 0, 3)]
+	var patch: float = [PATCH, PATCH, 46.0, 60.0][clampi(rank, 0, 3)]
+	visible = count > 0
+	if count == 0 or multimesh.instance_count == count:
+		return
+	multimesh.instance_count = count
+	for i in count:
+		multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.UP, _rnd(i, 1) * TAU),
+				Vector3(_rnd(i, 2) * patch, 0, _rnd(i, 4) * patch)))
+	(material_override as ShaderMaterial).set_shader_parameter("patch_size", patch)
