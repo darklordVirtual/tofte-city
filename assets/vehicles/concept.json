@@ -1,0 +1,54 @@
+{
+ "materials": [
+  "Brakelight",
+  "Dashboard",
+  "Disc",
+  "Glass",
+  "Hardware",
+  "Headlight",
+  "Interior 1",
+  "Interior 2",
+  "Interior 3 Carmine",
+  "License",
+  "Material_2",
+  "Mechanical",
+  "Mirror",
+  "Paint 1 Carmine",
+  "Paint 2 Carmine",
+  "Panel Sides",
+  "Rim1",
+  "Rim2",
+  "Signallight",
+  "Tireside",
+  "Tiretread"
+ ],
+ "radius": 0.344,
+ "size": [
+  2.288,
+  1.034,
+  3.922
+ ],
+ "triangles": 68380,
+ "wheels": {
+  "fl": [
+   0.878,
+   0.346,
+   1.26
+  ],
+  "fr": [
+   -0.879,
+   0.346,
+   1.259
+  ],
+  "rl": [
+   0.891,
+   0.346,
+   -1.259
+  ],
+  "rr": [
+   -0.888,
+   0.346,
+   -1.259
+  ]
+ }
+}

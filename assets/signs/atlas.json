@@ -1,0 +1,233 @@
+{
+ "109": {
+  "aspect": 0.8788,
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NO_road_sign_109.svg",
+  "uv": [
+   0.0009765625,
+   0.0221354166666667,
+   0.123046875,
+   0.287760416666667
+  ]
+ },
+ "142": {
+  "aspect": 0.8788,
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NO_road_sign_142.svg",
+  "uv": [
+   0.1259765625,
+   0.0221354166666667,
+   0.123046875,
+   0.287760416666667
+  ]
+ },
+ "202": {
+  "aspect": 0.8788,
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NO_road_sign_202.svg",
+  "uv": [
+   0.2509765625,
+   0.0221354166666667,
+   0.123046875,
+   0.287760416666667
+  ]
+ },
+ "206": {
+  "aspect": 1.0,
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NO_road_sign_206.svg",
+  "uv": [
+   0.3759765625,
+   0.00260416666666667,
+   0.123046875,
+   0.328125
+  ]
+ },
+ "306.5": {
+  "aspect": 1.0,
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NO_road_sign_306.5.svg",
+  "uv": [
+   0.5009765625,
+   0.00260416666666667,
+   0.123046875,
+   0.328125
+  ]
+ },
+ "362.40": {
+  "aspect": 1.0,
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NO_road_sign_362.40.svg",
+  "uv": [
+   0.6259765625,
+   0.00260416666666667,
+   0.123046875,
+   0.328125
+  ]
+ },
+ "362.50": {
+  "aspect": 1.0,
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NO_road_sign_362.50.svg",
+  "uv": [
+   0.7509765625,
+   0.00260416666666667,
+   0.123046875,
+   0.328125
+  ]
+ },
+ "366": {
+  "aspect": 1.3909,
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NO_road_sign_366.svg",
+  "uv": [
+   0.89306640625,
+   0.00260416666666667,
+   0.08837890625,
+   0.328125
+  ]
+ },
+ "368": {
+  "aspect": 1.3909,
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NO_road_sign_368.svg",
+  "uv": [
+   0.01806640625,
+   0.3359375,
+   0.08837890625,
+   0.328125
+  ]
+ },
+ "370": {
+  "aspect": 1.0,
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NO_road_sign_370.svg",
+  "uv": [
+   0.1259765625,
+   0.3359375,
+   0.123046875,
+   0.328125
+  ]
+ },
+ "372": {
+  "aspect": 1.0,
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NO_road_sign_372.svg",
+  "uv": [
+   0.2509765625,
+   0.3359375,
+   0.123046875,
+   0.328125
+  ]
+ },
+ "378.1": {
+  "aspect": 1.3333,
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NO_road_sign_378.1.svg",
+  "uv": [
+   0.39111328125,
+   0.3359375,
+   0.09228515625,
+   0.328125
+  ]
+ },
+ "512": {
+  "aspect": 0.6515,
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NO_road_sign_512.svg",
+  "uv": [
+   0.5009765625,
+   0.393229166666667,
+   0.123046875,
+   0.213541666666667
+  ]
+ },
+ "516": {
+  "aspect": 1.0,
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NO_road_sign_516.H.svg",
+  "uv": [
+   0.6259765625,
+   0.3359375,
+   0.123046875,
+   0.328125
+  ]
+ },
+ "552": {
+  "aspect": 1.0,
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NO_road_sign_552.svg",
+  "uv": [
+   0.7509765625,
+   0.3359375,
+   0.123046875,
+   0.328125
+  ]
+ },
+ "650.10": {
+  "aspect": 1.0,
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NO_road_sign_650.10.svg",
+  "uv": [
+   0.8759765625,
+   0.3359375,
+   0.123046875,
+   0.328125
+  ]
+ },
+ "767": {
+  "aspect": 1.0,
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NO_road_sign_767.svg",
+  "uv": [
+   0.0009765625,
+   0.669270833333333,
+   0.123046875,
+   0.328125
+  ]
+ },
+ "810.H90": {
+  "aspect": 1.0,
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NO_road_sign_810.H90.svg",
+  "uv": [
+   0.1259765625,
+   0.669270833333333,
+   0.123046875,
+   0.328125
+  ]
+ },
+ "810.V90": {
+  "aspect": 1.0,
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NO_road_sign_810.V90.svg",
+  "uv": [
+   0.2509765625,
+   0.669270833333333,
+   0.123046875,
+   0.328125
+  ]
+ },
+ "828.1": {
+  "aspect": 2.6636,
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NO_road_sign_828.1.svg",
+  "uv": [
+   0.4140625,
+   0.669270833333333,
+   0.04638671875,
+   0.328125
+  ]
+ },
+ "828.2": {
+  "aspect": 2.6636,
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:NO_road_sign_828.2.svg",
+  "uv": [
+   0.5390625,
+   0.669270833333333,
+   0.04638671875,
+   0.328125
+  ]
+ }
+}

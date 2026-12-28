@@ -1,0 +1,205 @@
+{
+ "meta": {
+  "what": "Numeric limits of the game written as MGAV families (schema mgav-mcp-family/1: finite integer domains, predicates joined with AND). Each was checked with the owner's MGAV server (mgav.validate_family, 2026-12-27): finite domain, two independent evaluators agree, and the always-true and always-false controls fail. The server's claim level is SYNTHETIC_DEVELOPMENT_ONLY: it validates the rule and its boundary cases, it does not run the game. tests/test_bounds.gd and tests/test_bounds.py run the game's own functions on every case.",
+  "mgav_repository": "darklordVirtual/REMORA-vault (private)"
+ },
+ "families": [
+  {
+   "family": "tofte_play_bounds",
+   "unit": "whole metres",
+   "rule": "A position (x east, z south) is inside the play area if and only if -396 <= x <= 456 and -396 <= z <= 296. Both edges are inside.",
+   "rule_source": "data/tofte.json meta.play_bounds (SDD-TOFTE-001 section 4.1)",
+   "checked_function": "src/world/tofte_data.gd inside_play(x, z)",
+   "domains": {
+    "x": [
+     -397,
+     -396,
+     -395,
+     0,
+     455,
+     456,
+     457
+    ],
+    "z": [
+     -397,
+     -396,
+     -395,
+     0,
+     295,
+     296,
+     297
+    ]
+   },
+   "predicates": [
+    [
+     "x",
+     "ge",
+     -396
+    ],
+    [
+     "x",
+     "le",
+     456
+    ],
+    [
+     "z",
+     "ge",
+     -396
+    ],
+    [
+     "z",
+     "le",
+     296
+    ]
+   ],
+   "mgav": {
+    "state": "VALID_CANDIDATE",
+    "case_count": 49,
+    "oracle_disagreements": 0,
+    "spec_sha256": "0be8d23f68b254d45bc3d0a4464f3d2b9018e6bf8826ca135e924c67b1dcd6ce"
+   }
+  },
+  {
+   "family": "tofte_height_grid_index",
+   "unit": "grid index",
+   "rule": "A (col, row) pair addresses a stored height sample if and only if 0 <= col <= 450 and 0 <= row <= 370 (grid 451 x 371, 2 m step).",
+   "rule_source": "data/height_2m.bin header and data/tofte.json meta.height_grid",
+   "checked_function": "src/world/tofte_data.gd has_sample(col, row)",
+   "domains": {
+    "col": [
+     -1,
+     0,
+     1,
+     449,
+     450,
+     451
+    ],
+    "row": [
+     -1,
+     0,
+     1,
+     369,
+     370,
+     371
+    ]
+   },
+   "predicates": [
+    [
+     "col",
+     "ge",
+     0
+    ],
+    [
+     "col",
+     "le",
+     450
+    ],
+    [
+     "row",
+     "ge",
+     0
+    ],
+    [
+     "row",
+     "le",
+     370
+    ]
+   ],
+   "mgav": {
+    "state": "VALID_CANDIDATE",
+    "case_count": 36,
+    "oracle_disagreements": 0,
+    "spec_sha256": "f3da49ac168e0c0a8f501aa2d752f77ea166b486e9f13a1fa833feb55caecd4e"
+   }
+  },
+  {
+   "family": "tofte_roof_pitch_accept",
+   "unit": "tenths of a degree",
+   "rule": "A fitted roof pitch counts as a pitched roof if and only if pitch >= 70 (7.0 degrees); a flatter fit is a flat roof.",
+   "rule_source": "tools/roof_fit.py MIN_PITCH_DEG",
+   "checked_function": "tools/roof_fit.py is_pitched(pitch_deg)",
+   "domains": {
+    "pitch": [
+     0,
+     69,
+     70,
+     71,
+     251,
+     550
+    ]
+   },
+   "predicates": [
+    [
+     "pitch",
+     "ge",
+     70
+    ]
+   ],
+   "mgav": {
+    "state": "VALID_CANDIDATE",
+    "case_count": 6,
+    "oracle_disagreements": 0,
+    "spec_sha256": "81dcd89d73dad6a29e2755704e51828e51f21e5b32beed011feaa40adb2a65e0"
+   }
+  },
+  {
+   "family": "tofte_ridge_measured",
+   "unit": "millimetres",
+   "rule": "A ridge height above ground is kept as measured if and only if it is at least 2200 mm; lower values are treated as not measured.",
+   "rule_source": "tools/rebuild_dataset.py MIN_RIDGE (SDD Appendix A)",
+   "checked_function": "tools/rebuild_dataset.py ridge_is_measured(height_m)",
+   "domains": {
+    "ridge": [
+     0,
+     2199,
+     2200,
+     2201,
+     6500
+    ]
+   },
+   "predicates": [
+    [
+     "ridge",
+     "ge",
+     2200
+    ]
+   ],
+   "mgav": {
+    "state": "VALID_CANDIDATE",
+    "case_count": 5,
+    "oracle_disagreements": 0,
+    "spec_sha256": "70715beb04ca9f5a0af3c452b04c1344c6cf6a163a8f5d402efb1524f77f9166"
+   }
+  },
+  {
+   "family": "tofte_car_sunk",
+   "unit": "centimetres",
+   "rule": "A car whose body origin is at height y counts as sunk if and only if y < -120 (below -1.2 m); at exactly -120 it is not sunk.",
+   "rule_source": "src/vehicles/car.gd SINK_Y (R-GAME-03)",
+   "checked_function": "src/vehicles/car.gd is_sunk_at(y)",
+   "domains": {
+    "y": [
+     -500,
+     -121,
+     -120,
+     -119,
+     0,
+     150
+    ]
+   },
+   "predicates": [
+    [
+     "y",
+     "lt",
+     -120
+    ]
+   ],
+   "mgav": {
+    "state": "VALID_CANDIDATE",
+    "case_count": 6,
+    "oracle_disagreements": 0,
+    "spec_sha256": "da2f7ad43abc461e2f1f9eaf08219e738765c1ba35668cbf99edd82333a1cd60"
+   }
+  }
+ ]
+}

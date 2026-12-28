@@ -1,0 +1,27 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py'
+
+  godot:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import (R-QA-01)
+        run: godot --headless --path . --import
+      - name: World build
+        run: godot --headless --path . -s tools/build_world.gd
+      - name: Tests (R-WORLD-01, 02, 05, R-QA-02, R-LEGAL-01)
+        run: godot --headless --path . -s tests/run_tests.gd
+      - name: Smoke run
+        run: godot --headless --path . -s tests/smoke_run.gd

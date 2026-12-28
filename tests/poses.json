@@ -1,18 +1,146 @@
 {
   "version": 1,
-  "status": "draft: coordinates marked null are resolved from data/tofte.json in Stage 1, see docs/test-plan.md",
+  "status": "coordinates fixed. Poses 3 to 10 were resolved from data/tofte.json by tools/resolve_poses.py.",
   "frame": "x east, z south, y up, metres. yaw_deg is the compass bearing the camera looks along (0 = north = -Z, 90 = east = +X). pitch_deg is negative when looking down.",
-  "capture": { "width": 1440, "height": 900, "fov_deg": 60, "settle_frames": 120 },
+  "capture": {
+    "width": 1440,
+    "height": 900,
+    "fov_deg": 60,
+    "settle_frames": 120
+  },
   "poses": [
-    { "id": 1, "name": "aerial_reference", "purpose": "Approximates reference/tofte-flyfoto.jpg, looking north-east along Vestre Strandvei", "x": -420, "y": 230, "z": 330, "yaw_deg": 45, "pitch_deg": -28, "fov_deg": 50 },
-    { "id": 2, "name": "origin_junction", "purpose": "Junction of Vestre Strandvei, Østre Strandvei and Skoledalen, eye height, looking north at the fuel station canopy", "x": 0, "y_above_ground": 1.7, "z": 12, "yaw_deg": 0, "pitch_deg": 0 },
-    { "id": 3, "name": "vestre_strandvei_beach", "purpose": "On Vestre Strandvei beside the beach: road markings, grass strip, sand, water, parked cars", "anchor": { "road_name": "Vestre Strandvei", "nearest_area_kind": "beach" }, "x": null, "y_above_ground": 1.7, "z": null, "yaw_deg": null, "pitch_deg": -2 },
-    { "id": 4, "name": "ostre_strandvei_shops", "purpose": "Østre Strandvei towards the retail buildings: signage, kerbs, crossing", "anchor": { "road_name": "Østre Strandvei", "look_at_poi": "Kiwi" }, "x": null, "y_above_ground": 1.7, "z": null, "yaw_deg": null, "pitch_deg": 0 },
-    { "id": 5, "name": "skoledalen_crest", "purpose": "Hill crest on Skoledalen looking down towards the fjord (R-VEH-01 location)", "anchor": { "road_name": "Skoledalen", "rule": "highest point of the centreline, look downhill" }, "x": null, "y_above_ground": 1.7, "z": null, "yaw_deg": null, "pitch_deg": -4 },
-    { "id": 6, "name": "tofte_skole", "purpose": "Red-brick school and its grounds", "anchor": { "look_at_poi": "Tofte skole", "distance_m": 45 }, "x": null, "y_above_ground": 1.7, "z": null, "yaw_deg": null, "pitch_deg": 3 },
-    { "id": 7, "name": "ringveien_gardens", "purpose": "Residential street: white timber houses, tile roofs, hedges, fences, garden density (R-WORLD-08)", "anchor": { "road_name": "Ringveien", "rule": "midpoint of the centreline, look along the road" }, "x": null, "y_above_ground": 1.7, "z": null, "yaw_deg": null, "pitch_deg": 0 },
-    { "id": 8, "name": "apotekerstranda_shore", "purpose": "At the waterline: sand, svaberg granite, seaweed, shallow green water turning blue (R-REND-04)", "anchor": { "look_at_poi": "Apotekerstranda", "rule": "stand 3 m inland of the coastline, look out along the shore" }, "x": null, "y_above_ground": 1.6, "z": null, "yaw_deg": null, "pitch_deg": -6 },
-    { "id": 9, "name": "pier", "purpose": "On the pier looking back at the village: water reflection of shore, boats", "anchor": { "area_kind": "pier", "rule": "seaward end of the longest pier centreline, look landward" }, "x": null, "y_above_ground": 1.7, "z": null, "yaw_deg": null, "pitch_deg": 0 },
-    { "id": 10, "name": "west_hill_path", "purpose": "On a path on the steep west hill: pine on grey rock, long view over roofs and fjord (LOD and pop-in, R-REND-06)", "anchor": { "road_class": "path", "rule": "highest path vertex west of x = -150, look east" }, "x": null, "y_above_ground": 1.7, "z": null, "yaw_deg": null, "pitch_deg": -8 }
+    {
+      "id": 1,
+      "name": "aerial_reference",
+      "purpose": "Approximates reference/tofte-flyfoto.jpg, looking north-east along Vestre Strandvei",
+      "x": -420,
+      "y": 230,
+      "z": 330,
+      "yaw_deg": 45,
+      "pitch_deg": -28,
+      "fov_deg": 50
+    },
+    {
+      "id": 2,
+      "name": "origin_junction",
+      "purpose": "Junction of Vestre Strandvei, Østre Strandvei and Skoledalen, eye height, looking north at the fuel station canopy",
+      "x": 0,
+      "y_above_ground": 1.7,
+      "z": 12,
+      "yaw_deg": 0,
+      "pitch_deg": 0
+    },
+    {
+      "id": 3,
+      "name": "vestre_strandvei_beach",
+      "purpose": "On Vestre Strandvei beside the beach: road markings, grass strip, sand, water, parked cars",
+      "anchor": {
+        "road_name": "Vestre Strandvei",
+        "nearest_area_kind": "beach"
+      },
+      "x": -249.5,
+      "y_above_ground": 1.7,
+      "z": 106.0,
+      "yaw_deg": 127.4,
+      "pitch_deg": -2
+    },
+    {
+      "id": 4,
+      "name": "ostre_strandvei_shops",
+      "purpose": "Østre Strandvei towards the retail buildings: signage, kerbs, crossing",
+      "anchor": {
+        "road_name": "Østre Strandvei",
+        "look_at_poi": "Kiwi"
+      },
+      "x": 219.5,
+      "y_above_ground": 1.7,
+      "z": -110.0,
+      "yaw_deg": 49.7,
+      "pitch_deg": 0
+    },
+    {
+      "id": 5,
+      "name": "skoledalen_crest",
+      "purpose": "Hill crest on Skoledalen looking down towards the fjord (R-VEH-01 location)",
+      "anchor": {
+        "road_name": "Skoledalen",
+        "rule": "highest point of the centreline, look downhill"
+      },
+      "x": -54.0,
+      "y_above_ground": 1.7,
+      "z": -369.0,
+      "yaw_deg": 171.7,
+      "pitch_deg": -4
+    },
+    {
+      "id": 6,
+      "name": "tofte_skole",
+      "purpose": "Red-brick school and its grounds",
+      "anchor": {
+        "look_at_poi": "Tofte skole",
+        "distance_m": 45
+      },
+      "x": -115.5,
+      "y_above_ground": 1.7,
+      "z": -27.0,
+      "yaw_deg": 308.0,
+      "pitch_deg": 3
+    },
+    {
+      "id": 7,
+      "name": "ringveien_gardens",
+      "purpose": "Residential street: white timber houses, tile roofs, hedges, fences, garden density (R-WORLD-08)",
+      "anchor": {
+        "road_name": "Ringveien",
+        "rule": "midpoint of the centreline, look along the road"
+      },
+      "x": 244.0,
+      "y_above_ground": 1.7,
+      "z": -300.0,
+      "yaw_deg": 141.8,
+      "pitch_deg": 0
+    },
+    {
+      "id": 8,
+      "name": "apotekerstranda_shore",
+      "purpose": "At the waterline: sand, svaberg granite, seaweed, shallow green water turning blue (R-REND-04)",
+      "anchor": {
+        "look_at_poi": "Apotekerstranda",
+        "rule": "stand 3 m inland of the coastline, look out along the shore"
+      },
+      "x": -255,
+      "y_above_ground": 1.6,
+      "z": 148,
+      "yaw_deg": 122.0,
+      "pitch_deg": -6
+    },
+    {
+      "id": 9,
+      "name": "pier",
+      "purpose": "On the pier looking back at the village: water reflection of shore, boats",
+      "anchor": {
+        "area_kind": "pier",
+        "rule": "seaward end of the longest pier centreline, look landward"
+      },
+      "x": 428.5,
+      "y_above_ground": 1.7,
+      "z": -247.0,
+      "yaw_deg": 256.6,
+      "pitch_deg": 0
+    },
+    {
+      "id": 10,
+      "name": "west_hill_path",
+      "purpose": "On a path on the steep west hill: pine on grey rock, long view over roofs and fjord (LOD and pop-in, R-REND-06)",
+      "anchor": {
+        "road_class": "path",
+        "rule": "highest path vertex west of x = -150, look east"
+      },
+      "x": -367.0,
+      "y_above_ground": 1.7,
+      "z": -288.0,
+      "yaw_deg": 100.0,
+      "pitch_deg": -8
+    }
   ]
 }

@@ -1,0 +1,1300 @@
+{
+ "buildings": {
+  "b013": {
+   "distance_m": 9.8,
+   "photo": "FV00281_S3D1_m07145_f2.jpg",
+   "raw_rgb": [
+    0.378,
+    0.356,
+    0.336
+   ],
+   "share": 0.5,
+   "wall_rgb": [
+    0.66,
+    0.67,
+    0.66
+   ]
+  },
+  "b015": {
+   "distance_m": 10.6,
+   "photo": "FV00281_S3D1_m07481_f1.jpg",
+   "raw_rgb": [
+    0.99,
+    0.924,
+    0.608
+   ],
+   "roof_cover": "grey",
+   "share": 0.76,
+   "wall_rgb": [
+    0.99,
+    0.924,
+    0.608
+   ]
+  },
+  "b016": {
+   "distance_m": 18.6,
+   "photo": "FV00281_S3D1_m07793_f1.jpg",
+   "raw_rgb": [
+    0.987,
+    0.992,
+    0.987
+   ],
+   "share": 0.82,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b025": {
+   "distance_m": 41.0,
+   "photo": "FV00281_S3D1_m07260_f1.jpg",
+   "raw_rgb": [
+    0.353,
+    0.405,
+    0.395
+   ],
+   "share": 0.61,
+   "wall_rgb": [
+    0.66,
+    0.67,
+    0.66
+   ]
+  },
+  "b041": {
+   "distance_m": 22.5,
+   "photo": "FV00281_S3D1_m07451_f1.jpg",
+   "raw_rgb": [
+    0.51,
+    0.554,
+    0.547
+   ],
+   "share": 0.77,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b061": {
+   "distance_m": 32.5,
+   "photo": "FV00281_S3D1_m07055_f2.jpg",
+   "raw_rgb": [
+    0.24,
+    0.227,
+    0.231
+   ],
+   "share": 0.68,
+   "wall_rgb": [
+    0.254,
+    0.254,
+    0.254
+   ]
+  },
+  "b077": {
+   "distance_m": 19.8,
+   "photo": "FV00281_S3D1_m06724_f2.jpg",
+   "raw_rgb": [
+    0.414,
+    0.533,
+    0.587
+   ],
+   "share": 0.76,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b080": {
+   "distance_m": 11.2,
+   "photo": "FV00281_S3D1_m06658_f1.jpg",
+   "raw_rgb": [
+    0.271,
+    0.369,
+    0.401
+   ],
+   "share": 0.76,
+   "wall_rgb": [
+    0.66,
+    0.67,
+    0.66
+   ]
+  },
+  "b081": {
+   "distance_m": 8.1,
+   "photo": "FV00281_S3D1_m06748_f1.jpg",
+   "raw_rgb": [
+    0.42,
+    0.493,
+    0.51
+   ],
+   "share": 0.61,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b089": {
+   "roof": {
+    "pitch_deg": 36.6,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "dark_tile"
+  },
+  "b090": {
+   "distance_m": 27.5,
+   "photo": "FV00281_S3D1_m07637_f2.jpg",
+   "raw_rgb": [
+    0.384,
+    0.385,
+    0.383
+   ],
+   "share": 1.0,
+   "wall_rgb": [
+    0.66,
+    0.67,
+    0.66
+   ]
+  },
+  "b091": {
+   "distance_m": 7.9,
+   "photo": "FV00281_S3D1_m07612_f1.jpg",
+   "raw_rgb": [
+    0.498,
+    0.501,
+    0.461
+   ],
+   "share": 0.67,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b092": {
+   "distance_m": 25.1,
+   "photo": "FV00281_S3D1_m07737_f2.jpg",
+   "raw_rgb": [
+    0.563,
+    0.536,
+    0.28
+   ],
+   "share": 0.53,
+   "wall_rgb": [
+    0.563,
+    0.536,
+    0.28
+   ]
+  },
+  "b093": {
+   "distance_m": 28.9,
+   "photo": "FV00281_S3D1_m07336_f2.jpg",
+   "raw_rgb": [
+    0.409,
+    0.439,
+    0.441
+   ],
+   "share": 0.83,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b094": {
+   "distance_m": 6.7,
+   "photo": "FV00281_S3D1_m07437_f2.jpg",
+   "raw_rgb": [
+    0.456,
+    0.547,
+    0.577
+   ],
+   "roof": {
+    "pitch_deg": 0.0,
+    "shape": "flat",
+    "source": "road photo, by eye"
+   },
+   "share": 0.85,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b096": {
+   "distance_m": 9.6,
+   "photo": "FV00281_S3D1_m07296_f2.jpg",
+   "raw_rgb": [
+    0.269,
+    0.312,
+    0.316
+   ],
+   "roof": {
+    "pitch_deg": 0.0,
+    "shape": "flat",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "dark_tile",
+   "share": 0.94,
+   "wall_rgb": [
+    0.329,
+    0.329,
+    0.329
+   ]
+  },
+  "b097": {
+   "distance_m": 8.1,
+   "photo": "FV00281_S3D1_m07296_f2.jpg",
+   "raw_rgb": [
+    0.552,
+    0.651,
+    0.682
+   ],
+   "roof": {
+    "pitch_deg": 26.3,
+    "ridge_along": "short",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "dark_tile",
+   "share": 0.64,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b099": {
+   "distance_m": 8.1,
+   "photo": "FV00281_S3D1_m07260_f1.jpg",
+   "raw_rgb": [
+    0.463,
+    0.486,
+    0.47
+   ],
+   "share": 0.85,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b133": {
+   "distance_m": 50.4,
+   "photo": "FV00281_S3D1_m07266_f2.jpg",
+   "raw_rgb": [
+    0.333,
+    0.374,
+    0.363
+   ],
+   "share": 0.64,
+   "wall_rgb": [
+    0.66,
+    0.67,
+    0.66
+   ]
+  },
+  "b161": {
+   "distance_m": 18.7,
+   "photo": "FV00281_S3D1_m07230_f1.jpg",
+   "raw_rgb": [
+    0.427,
+    0.5,
+    0.521
+   ],
+   "share": 0.71,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b168": {
+   "distance_m": 23.1,
+   "photo": "FV00281_S3D1_m07070_f1.jpg",
+   "raw_rgb": [
+    0.194,
+    0.205,
+    0.128
+   ],
+   "share": 0.92,
+   "wall_rgb": [
+    0.242,
+    0.256,
+    0.161
+   ]
+  },
+  "b169": {
+   "distance_m": 13.0,
+   "photo": "FV00281_S3D1_m07019_f1.jpg",
+   "raw_rgb": [
+    0.545,
+    0.661,
+    0.702
+   ],
+   "share": 0.89,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b170": {
+   "distance_m": 18.9,
+   "photo": "FV00281_S3D1_m06979_f1.jpg",
+   "raw_rgb": [
+    0.366,
+    0.452,
+    0.458
+   ],
+   "share": 0.73,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b172": {
+   "distance_m": 40.5,
+   "photo": "FV00281_S3D1_m06939_f1.jpg",
+   "raw_rgb": [
+    0.339,
+    0.332,
+    0.304
+   ],
+   "share": 1.0,
+   "wall_rgb": [
+    0.66,
+    0.67,
+    0.66
+   ]
+  },
+  "b174": {
+   "distance_m": 38.7,
+   "photo": "FV00281_S3D1_m06899_f1.jpg",
+   "raw_rgb": [
+    0.379,
+    0.441,
+    0.41
+   ],
+   "share": 0.7,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b175": {
+   "distance_m": 12.2,
+   "photo": "FV00281_S3D1_m06929_f1.jpg",
+   "raw_rgb": [
+    0.259,
+    0.296,
+    0.315
+   ],
+   "share": 0.83,
+   "wall_rgb": [
+    0.316,
+    0.316,
+    0.316
+   ]
+  },
+  "b178": {
+   "distance_m": 8.4,
+   "photo": "FV00281_S3D1_m06904_f2.jpg",
+   "raw_rgb": [
+    0.548,
+    0.638,
+    0.664
+   ],
+   "roof": {
+    "pitch_deg": 30.4,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "dark_tile",
+   "share": 0.41,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b179": {
+   "distance_m": 26.6,
+   "photo": "FV00281_S3D1_m06844_f2.jpg",
+   "raw_rgb": [
+    0.73,
+    0.791,
+    0.775
+   ],
+   "share": 0.56,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b180": {
+   "distance_m": 9.7,
+   "photo": "FV00281_S3D1_m06889_f1.jpg",
+   "raw_rgb": [
+    0.264,
+    0.318,
+    0.327
+   ],
+   "roof": {
+    "pitch_deg": 20,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "dark_tile",
+   "share": 0.82,
+   "wall_rgb": [
+    0.66,
+    0.67,
+    0.66
+   ]
+  },
+  "b188": {
+   "distance_m": 10.6,
+   "photo": "FV00281_S3D1_m06924_f2.jpg",
+   "raw_rgb": [
+    0.304,
+    0.354,
+    0.334
+   ],
+   "share": 0.82,
+   "wall_rgb": [
+    0.66,
+    0.67,
+    0.66
+   ]
+  },
+  "b189": {
+   "distance_m": 6.7,
+   "photo": "FV00281_S3D1_m06955_f2.jpg",
+   "raw_rgb": [
+    0.294,
+    0.325,
+    0.313
+   ],
+   "roof_cover": "dark_tile",
+   "share": 0.76,
+   "wall_rgb": [
+    0.66,
+    0.67,
+    0.66
+   ]
+  },
+  "b192": {
+   "distance_m": 7.5,
+   "photo": "FV00281_S3D1_m07075_f2.jpg",
+   "raw_rgb": [
+    0.252,
+    0.256,
+    0.256
+   ],
+   "roof_cover": "dark_tile",
+   "share": 0.92,
+   "wall_rgb": [
+    0.28,
+    0.28,
+    0.28
+   ]
+  },
+  "b193": {
+   "distance_m": 52.4,
+   "photo": "FV00281_S3D1_m07045_f2.jpg",
+   "raw_rgb": [
+    0.475,
+    0.543,
+    0.527
+   ],
+   "share": 0.62,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b194": {
+   "distance_m": 7.9,
+   "photo": "FV00281_S3D1_m07125_f2.jpg",
+   "raw_rgb": [
+    0.348,
+    0.399,
+    0.411
+   ],
+   "roof": {
+    "pitch_deg": 0.0,
+    "shape": "flat",
+    "source": "road photo, by eye"
+   },
+   "share": 0.7,
+   "wall_rgb": [
+    0.66,
+    0.67,
+    0.66
+   ]
+  },
+  "b196": {
+   "distance_m": 7.3,
+   "photo": "FV00281_S3D1_m07216_f2.jpg",
+   "raw_rgb": [
+    0.369,
+    0.439,
+    0.462
+   ],
+   "roof": {
+    "pitch_deg": 0.0,
+    "shape": "flat",
+    "source": "road photo, by eye"
+   },
+   "share": 0.67,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b198": {
+   "distance_m": 8.1,
+   "photo": "FV00281_S3D1_m06955_f2.jpg",
+   "raw_rgb": [
+    0.404,
+    0.42,
+    0.378
+   ],
+   "roof": {
+    "pitch_deg": 34.8,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "dark_tile",
+   "share": 0.65,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b200": {
+   "distance_m": 23.8,
+   "photo": "FV00281_S3D1_m07175_f2.jpg",
+   "raw_rgb": [
+    0.395,
+    0.39,
+    0.239
+   ],
+   "share": 0.79,
+   "wall_rgb": [
+    0.494,
+    0.487,
+    0.299
+   ]
+  },
+  "b202": {
+   "distance_m": 15.0,
+   "photo": "FV00281_S3D1_m07180_f1.jpg",
+   "raw_rgb": [
+    0.911,
+    0.96,
+    0.95
+   ],
+   "roof": {
+    "pitch_deg": 23.1,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "red_tile",
+   "share": 0.52,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b203": {
+   "distance_m": 33.1,
+   "photo": "FV00281_S3D1_m07170_f1.jpg",
+   "raw_rgb": [
+    0.327,
+    0.341,
+    0.307
+   ],
+   "share": 0.56,
+   "wall_rgb": [
+    0.66,
+    0.67,
+    0.66
+   ]
+  },
+  "b206": {
+   "distance_m": 8.2,
+   "photo": "FV00281_S3D1_m06838_f1.jpg",
+   "raw_rgb": [
+    0.406,
+    0.468,
+    0.463
+   ],
+   "share": 0.64,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b213": {
+   "distance_m": 10.1,
+   "photo": "FV00281_S3D1_m06869_f1.jpg",
+   "raw_rgb": [
+    0.412,
+    0.526,
+    0.564
+   ],
+   "roof": {
+    "pitch_deg": 26.5,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "grey",
+   "share": 0.77,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b214": {
+   "distance_m": 37.0,
+   "photo": "FV00281_S3D1_m06778_f1.jpg",
+   "raw_rgb": [
+    0.211,
+    0.268,
+    0.249
+   ],
+   "share": 0.94,
+   "wall_rgb": [
+    0.274,
+    0.274,
+    0.274
+   ]
+  },
+  "b221": {
+   "distance_m": 16.9,
+   "photo": "FV00281_S3D1_m07110_f1.jpg",
+   "raw_rgb": [
+    0.386,
+    0.386,
+    0.386
+   ],
+   "share": 0.86,
+   "wall_rgb": [
+    0.66,
+    0.67,
+    0.66
+   ]
+  },
+  "b231": {
+   "distance_m": 16.8,
+   "photo": "FV00281_S3D1_m07577_f2.jpg",
+   "raw_rgb": [
+    0.352,
+    0.448,
+    0.476
+   ],
+   "share": 0.92,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b233": {
+   "distance_m": 11.1,
+   "photo": "FV00281_S3D1_m07737_f2.jpg",
+   "raw_rgb": [
+    0.981,
+    0.985,
+    0.972
+   ],
+   "roof": {
+    "pitch_deg": 32.0,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "grey",
+   "share": 0.62,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b234": {
+   "distance_m": 7.0,
+   "photo": "FV00281_S3D1_m07783_f1.jpg",
+   "raw_rgb": [
+    0.973,
+    0.988,
+    0.974
+   ],
+   "roof": {
+    "pitch_deg": 34.5,
+    "ridge_along": "short",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "dark_tile",
+   "share": 0.8,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b236": {
+   "distance_m": 39.9,
+   "photo": "FV00281_S3D1_m07733_f1.jpg",
+   "raw_rgb": [
+    0.54,
+    0.557,
+    0.39
+   ],
+   "share": 0.64,
+   "wall_rgb": [
+    0.54,
+    0.557,
+    0.39
+   ]
+  },
+  "b238": {
+   "distance_m": 13.0,
+   "photo": "FV00281_S3D1_m07687_f2.jpg",
+   "raw_rgb": [
+    0.959,
+    0.973,
+    0.957
+   ],
+   "roof": {
+    "pitch_deg": 38,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "brown",
+   "share": 0.36,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b240": {
+   "distance_m": 14.3,
+   "photo": "FV00281_S3D1_m07672_f1.jpg",
+   "raw_rgb": [
+    0.327,
+    0.404,
+    0.425
+   ],
+   "roof": {
+    "pitch_deg": 48.0,
+    "ridge_along": "short",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "dark_tile",
+   "share": 0.76,
+   "wall_rgb": [
+    0.66,
+    0.67,
+    0.66
+   ]
+  },
+  "b241": {
+   "distance_m": 18.2,
+   "photo": "FV00281_S3D1_m07130_f1.jpg",
+   "raw_rgb": [
+    0.98,
+    0.987,
+    0.977
+   ],
+   "roof": {
+    "pitch_deg": 25.5,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "brown",
+   "share": 0.56,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b265": {
+   "distance_m": 53.9,
+   "photo": "FV00281_S3D1_m07286_f2.jpg",
+   "raw_rgb": [
+    0.383,
+    0.419,
+    0.396
+   ],
+   "share": 0.73,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b292": {
+   "distance_m": 7.6,
+   "photo": "FV00281_S3D1_m07331_f1.jpg",
+   "raw_rgb": [
+    0.472,
+    0.514,
+    0.511
+   ],
+   "roof_cover": "red_tile",
+   "share": 0.68,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b294": {
+   "distance_m": 7.1,
+   "photo": "FV00281_S3D1_m07451_f1.jpg",
+   "raw_rgb": [
+    0.867,
+    0.917,
+    0.909
+   ],
+   "roof_cover": "dark_tile",
+   "share": 0.86,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b298": {
+   "distance_m": 7.4,
+   "photo": "FV00281_S3D1_m07280_f1.jpg",
+   "raw_rgb": [
+    0.721,
+    0.696,
+    0.61
+   ],
+   "roof_cover": "dark_tile",
+   "share": 0.65,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b301": {
+   "distance_m": 38.7,
+   "photo": "FV00281_S3D1_m07311_f1.jpg",
+   "raw_rgb": [
+    0.877,
+    0.962,
+    0.949
+   ],
+   "share": 0.39,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b302": {
+   "distance_m": 6.3,
+   "photo": "FV00281_S3D1_m07356_f2.jpg",
+   "raw_rgb": [
+    0.287,
+    0.338,
+    0.356
+   ],
+   "roof": {
+    "pitch_deg": 0.0,
+    "shape": "flat",
+    "source": "road photo, by eye"
+   },
+   "share": 0.71,
+   "wall_rgb": [
+    0.66,
+    0.67,
+    0.66
+   ]
+  },
+  "b303": {
+   "distance_m": 31.0,
+   "photo": "FV00281_S3D1_m07356_f2.jpg",
+   "raw_rgb": [
+    0.939,
+    0.967,
+    0.941
+   ],
+   "share": 0.47,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b304": {
+   "distance_m": 53.4,
+   "photo": "FV00281_S3D1_m07401_f1.jpg",
+   "raw_rgb": [
+    0.948,
+    0.979,
+    0.952
+   ],
+   "share": 0.41,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b306": {
+   "distance_m": 8.3,
+   "photo": "FV00281_S3D1_m07366_f2.jpg",
+   "raw_rgb": [
+    0.966,
+    0.994,
+    0.986
+   ],
+   "roof": {
+    "pitch_deg": 25.5,
+    "ridge_along": "short",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "dark_tile",
+   "share": 0.5,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b307": {
+   "distance_m": 9.3,
+   "photo": "FV00281_S3D1_m07501_f1.jpg",
+   "raw_rgb": [
+    0.933,
+    0.964,
+    0.951
+   ],
+   "share": 0.39,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b312": {
+   "distance_m": 36.6,
+   "photo": "FV00281_S3D1_m07170_f1.jpg",
+   "raw_rgb": [
+    0.324,
+    0.318,
+    0.211
+   ],
+   "share": 0.97,
+   "wall_rgb": [
+    0.405,
+    0.398,
+    0.263
+   ]
+  },
+  "b313": {
+   "distance_m": 8.2,
+   "photo": "FV00281_S3D1_m06768_f1.jpg",
+   "raw_rgb": [
+    0.633,
+    0.395,
+    0.404
+   ],
+   "roof_cover": "dark_tile",
+   "share": 0.71,
+   "wall_rgb": [
+    0.791,
+    0.494,
+    0.505
+   ]
+  },
+  "b315": {
+   "distance_m": 18.2,
+   "photo": "FV00281_S3D1_m06708_f1.jpg",
+   "raw_rgb": [
+    0.422,
+    0.504,
+    0.502
+   ],
+   "share": 0.59,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b316": {
+   "distance_m": 17.6,
+   "photo": "FV00281_S3D1_m06718_f1.jpg",
+   "raw_rgb": [
+    0.293,
+    0.357,
+    0.337
+   ],
+   "share": 0.71,
+   "wall_rgb": [
+    0.66,
+    0.67,
+    0.66
+   ]
+  },
+  "b317": {
+   "distance_m": 28.8,
+   "photo": "FV00281_S3D1_m06768_f1.jpg",
+   "raw_rgb": [
+    0.203,
+    0.244,
+    0.232
+   ],
+   "share": 0.94,
+   "wall_rgb": [
+    0.254,
+    0.254,
+    0.254
+   ]
+  },
+  "b319": {
+   "distance_m": 8.8,
+   "photo": "FV00281_S3D1_m06798_f1.jpg",
+   "raw_rgb": [
+    0.968,
+    0.984,
+    0.97
+   ],
+   "roof": {
+    "pitch_deg": 47.7,
+    "ridge_along": "short",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "dark_tile",
+   "share": 0.89,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b325": {
+   "distance_m": 23.1,
+   "photo": "FV00281_S3D1_m07175_f2.jpg",
+   "raw_rgb": [
+    0.317,
+    0.385,
+    0.389
+   ],
+   "share": 0.58,
+   "wall_rgb": [
+    0.66,
+    0.67,
+    0.66
+   ]
+  },
+  "b336": {
+   "distance_m": 44.2,
+   "photo": "FV00281_S3D1_m07602_f1.jpg",
+   "raw_rgb": [
+    0.348,
+    0.399,
+    0.412
+   ],
+   "share": 0.98,
+   "wall_rgb": [
+    0.66,
+    0.67,
+    0.66
+   ]
+  },
+  "b338": {
+   "distance_m": 38.2,
+   "photo": "FV00281_S3D1_m07336_f2.jpg",
+   "raw_rgb": [
+    0.471,
+    0.534,
+    0.55
+   ],
+   "share": 0.47,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b358": {
+   "distance_m": 23.1,
+   "photo": "FV00281_S3D1_m06854_f2.jpg",
+   "raw_rgb": [
+    0.338,
+    0.356,
+    0.348
+   ],
+   "share": 0.74,
+   "wall_rgb": [
+    0.66,
+    0.67,
+    0.66
+   ]
+  },
+  "b377": {
+   "distance_m": 17.8,
+   "photo": "FV00281_S3D1_m07195_f2.jpg",
+   "raw_rgb": [
+    0.411,
+    0.444,
+    0.425
+   ],
+   "share": 0.47,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b379": {
+   "distance_m": 6.8,
+   "photo": "FV00281_S3D1_m07185_f2.jpg",
+   "raw_rgb": [
+    0.455,
+    0.524,
+    0.53
+   ],
+   "roof": {
+    "pitch_deg": 24.0,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "red_tile",
+   "share": 0.89,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b391": {
+   "distance_m": 9.9,
+   "photo": "FV00281_S3D1_m07145_f2.jpg",
+   "raw_rgb": [
+    0.383,
+    0.44,
+    0.453
+   ],
+   "roof": {
+    "pitch_deg": 0.0,
+    "shape": "flat",
+    "source": "road photo, by eye"
+   },
+   "share": 0.97,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b408": {
+   "distance_m": 8.3,
+   "photo": "FV00281_S3D1_m07005_f2.jpg",
+   "raw_rgb": [
+    0.195,
+    0.276,
+    0.294
+   ],
+   "share": 0.91,
+   "wall_rgb": [
+    0.279,
+    0.279,
+    0.279
+   ]
+  },
+  "b411": {
+   "distance_m": 6.8,
+   "photo": "FV00281_S3D1_m07105_f2.jpg",
+   "raw_rgb": [
+    0.435,
+    0.501,
+    0.509
+   ],
+   "roof": {
+    "pitch_deg": 25.8,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "dark_tile",
+   "share": 0.55,
+   "wall_rgb": [
+    0.93,
+    0.92,
+    0.88
+   ]
+  },
+  "b413": {
+   "distance_m": 24.6,
+   "photo": "FV00281_S3D1_m07085_f2.jpg",
+   "raw_rgb": [
+    0.15,
+    0.181,
+    0.182
+   ],
+   "share": 1.0,
+   "wall_rgb": [
+    0.189,
+    0.189,
+    0.189
+   ]
+  },
+  "b417": {
+   "distance_m": 10.1,
+   "photo": "FV00281_S3D1_m07230_f1.jpg",
+   "raw_rgb": [
+    0.373,
+    0.41,
+    0.385
+   ],
+   "share": 0.59,
+   "wall_rgb": [
+    0.66,
+    0.67,
+    0.66
+   ]
+  }
+ },
+ "meta": {
+  "wall_rgb": "Dominant wall colour (sRGB 0..1) read from Statens vegvesen Vegbilder 360, 2024, licence NLOD, by tools/facade_colours.py. Colours include the light of the photo (sun or shade); they are not calibrated.",
+  "what": "Per-building corrections to the generated appearance."
+ }
+}

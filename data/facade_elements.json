@@ -1,0 +1,6063 @@
+{
+ "meta": {
+  "what": "Parts of photographed walls, annotated by eye on metre-grid images of the rectified road photos (Statens vegvesen Vegbilder 360, 2024, NLOD). x is metres along the wall from its start vertex (facades.json 'a'), y metres above the base of the wall texture (facades.json y0), read to about 0.15 m. 'out' is metres in front of the wall. Depths (recess, stand_off, depth of canopies and steps, 'out' of props) are GENERATED unless a note says otherwise: one view does not give them. 'erase' rectangles are painted out of the wall texture by tools/bake_facades.py. See docs/facade-review.md."
+ },
+ "walls": {
+  "b015/0": {
+   "barge": [
+    0.45,
+    0.12,
+    0.14
+   ],
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 3,
+      "rows": 2,
+      "t_post": false
+     },
+     "layout_source": "by_eye, this window",
+     "x0": 5.6,
+     "x1": 7.75,
+     "y0": 4.45,
+     "y1": 5.85
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, this window",
+     "x0": 2.15,
+     "x1": 3.5,
+     "y0": 4.85,
+     "y1": 5.75
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, this window",
+     "x0": 2.15,
+     "x1": 3.6,
+     "y0": 1.55,
+     "y1": 2.85
+    },
+    {
+     "color": [
+      0.45,
+      0.12,
+      0.12
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": false,
+     "kind": "door",
+     "x0": 4.15,
+     "x1": 5.05,
+     "y0": 1.1,
+     "y1": 2.75
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 6.0,
+     "x1": 7.35,
+     "y0": 1.35,
+     "y1": 2.75
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 9.75,
+     "x1": 11.0,
+     "y0": 0.9,
+     "y1": 2.55
+    },
+    {
+     "color": [
+      0.93,
+      0.93,
+      0.91
+     ],
+     "h": 0.9,
+     "kind": "rail",
+     "out": 2.0,
+     "x0": 0.3,
+     "x1": 8.0,
+     "y": 0.6
+    },
+    {
+     "kind": "gable",
+     "rise": 4.0,
+     "source": "by_eye",
+     "window": true,
+     "x0": 4.03,
+     "x1": 9.2
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Front with a central gable: ochre boards above, white upright boards below. The ramp with white railings is built as a railing only (ramp slope not measurable); a closed parasol on the ramp is left out.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber_v",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 3.3
+    },
+    {
+     "albedo": [
+      0.82,
+      0.6,
+      0.26
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 3.3,
+     "y1": 9.84
+    }
+   ]
+  },
+  "b089/5": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.75,
+     "x1": 3.45,
+     "y0": 4.1,
+     "y1": 5.6
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 5.4,
+     "x1": 7.05,
+     "y0": 4.1,
+     "y1": 5.6
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.75,
+     "x1": 3.1,
+     "y0": 2.0,
+     "y1": 2.75
+    }
+   ],
+   "frame": [
+    0.45,
+    0.12,
+    0.14
+   ],
+   "note": "Gable end. The satellite dish stays painted.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.72,
+      0.75,
+      0.68
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 10.43
+    }
+   ]
+  },
+  "b094/0": {
+   "elements": [
+    {
+     "color": [
+      0.93,
+      0.93,
+      0.91
+     ],
+     "depth": 1.0,
+     "h": 1.0,
+     "kind": "balcony",
+     "x0": 2.65,
+     "x1": 4.5,
+     "y": 4.6
+    },
+    {
+     "color": [
+      0.988,
+      0.992,
+      0.961
+     ],
+     "glazed": false,
+     "kind": "door",
+     "x0": 3.05,
+     "x1": 3.95,
+     "y0": 1.75,
+     "y1": 3.2
+    }
+   ],
+   "note": "Balcony over the door. Shrubs and a parked car at the foot stay painted.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "render",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 8.95
+    }
+   ]
+  },
+  "b094/13": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.1,
+     "x1": 1.6,
+     "y0": 4.0,
+     "y1": 4.65
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.1,
+     "x1": 2.6,
+     "y0": 4.0,
+     "y1": 4.65
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 3.1,
+     "x1": 3.6,
+     "y0": 4.0,
+     "y1": 4.65
+    }
+   ],
+   "note": "Narrow wall with three small windows.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "render",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 8.95
+    }
+   ]
+  },
+  "b096/3": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 3,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 1.5,
+     "x1": 6.0,
+     "y0": 4.1,
+     "y1": 6.55
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 7,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 6.5,
+     "x1": 16.85,
+     "y0": 4.1,
+     "y1": 6.55
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 2,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 17.75,
+     "x1": 19.25,
+     "y0": 4.35,
+     "y1": 6.35
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 2,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 20.85,
+     "x1": 22.25,
+     "y0": 4.35,
+     "y1": 6.35
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 2,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 23.95,
+     "x1": 25.35,
+     "y0": 4.35,
+     "y1": 6.35
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 2,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 27.0,
+     "x1": 28.4,
+     "y0": 4.35,
+     "y1": 6.35
+    },
+    {
+     "color": [
+      0.2,
+      0.21,
+      0.22
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": true,
+     "kind": "door",
+     "x0": 5.5,
+     "x1": 7.15,
+     "y0": 1.1,
+     "y1": 3.35
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 2,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 11.85,
+     "x1": 13.15,
+     "y0": 2.35,
+     "y1": 3.45
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 2,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 14.85,
+     "x1": 16.15,
+     "y0": 2.35,
+     "y1": 3.45
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 2,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 17.85,
+     "x1": 19.25,
+     "y0": 2.4,
+     "y1": 3.6
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 2,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 20.85,
+     "x1": 22.25,
+     "y0": 2.4,
+     "y1": 3.6
+    },
+    {
+     "color": [
+      0.2,
+      0.21,
+      0.22
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": true,
+     "kind": "door",
+     "x0": 23.85,
+     "x1": 26.65,
+     "y0": 1.1,
+     "y1": 3.65
+    },
+    {
+     "kind": "sign",
+     "stand_off": 0.04,
+     "x0": 13.35,
+     "x1": 17.0,
+     "y0": 7.2,
+     "y1": 7.65
+    },
+    {
+     "kind": "sign",
+     "stand_off": 0.05,
+     "x0": 1.5,
+     "x1": 2.85,
+     "y0": 7.0,
+     "y1": 7.65
+    },
+    {
+     "kind": "sign",
+     "stand_off": 0.05,
+     "x0": 1.35,
+     "x1": 2.85,
+     "y0": 2.1,
+     "y1": 3.25
+    },
+    {
+     "color": [
+      0.8,
+      0.4,
+      0.6
+     ],
+     "kind": "prop",
+     "out": 1.5,
+     "type": "bench",
+     "x": 20.0
+    },
+    {
+     "color": [
+      0.2,
+      0.55,
+      0.25
+     ],
+     "d": 0.6,
+     "h": 0.5,
+     "kind": "prop",
+     "out": 1.5,
+     "type": "crate",
+     "w": 1.6,
+     "x": 15.8
+    },
+    {
+     "color": [
+      0.1,
+      0.42,
+      0.38
+     ],
+     "kind": "lettering",
+     "source": "by_eye",
+     "text": "bibliotek",
+     "x0": 8.44,
+     "x1": 16.3,
+     "y0": 4.86,
+     "y1": 6.54
+    }
+   ],
+   "frame": [
+    0.2,
+    0.21,
+    0.22
+   ],
+   "note": "Tofte innbyggertorg: dark panel front with a long band of glazing. A bench and a planter box in front are props; the bicycle is left out.",
+   "trim": [
+    0.2,
+    0.21,
+    0.22
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.72,
+      0.71,
+      0.66
+     ],
+     "class": "panel",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 3.4
+    },
+    {
+     "albedo": [
+      0.62,
+      0.62,
+      0.6
+     ],
+     "class": "panel",
+     "source": "by_eye",
+     "y0": 3.4,
+     "y1": 8.94
+    }
+   ]
+  },
+  "b097/3": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.5,
+     "x1": 2.95,
+     "y0": 3.75,
+     "y1": 4.95
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 5.0,
+     "x1": 6.4,
+     "y0": 3.75,
+     "y1": 4.95
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.4,
+     "x1": 2.85,
+     "y0": 0.65,
+     "y1": 1.85
+    }
+   ],
+   "note": "Gable end. The satellite dish stays painted.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 10.79
+    }
+   ]
+  },
+  "b097/4": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.25,
+     "x1": 4.15,
+     "y0": 3.85,
+     "y1": 5.25
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 6.35,
+     "x1": 7.95,
+     "y0": 3.6,
+     "y1": 5.05
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.0,
+     "x1": 3.65,
+     "y0": 0.75,
+     "y1": 2.45
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 5.5,
+     "x1": 7.35,
+     "y0": 0.7,
+     "y1": 2.3
+    }
+   ],
+   "frame": [
+    0.45,
+    0.74,
+    0.71
+   ],
+   "note": "Four windows.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.84,
+      0.89,
+      0.92
+     ],
+     "class": "timber_v",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 10.79
+    }
+   ]
+  },
+  "b099/0": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 0.0,
+     "x1": 0.95,
+     "y0": 5.15,
+     "y1": 6.75
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.95,
+     "x1": 4.0,
+     "y0": 5.15,
+     "y1": 6.75
+    },
+    {
+     "color": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": true,
+     "kind": "door",
+     "x0": 2.4,
+     "x1": 3.05,
+     "y0": 1.5,
+     "y1": 3.65
+    },
+    {
+     "color": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": true,
+     "kind": "door",
+     "x0": 3.35,
+     "x1": 4.05,
+     "y0": 1.5,
+     "y1": 3.65
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 5.15,
+     "x1": 7.15,
+     "y0": 2.45,
+     "y1": 3.75
+    },
+    {
+     "kind": "erase",
+     "x0": 1.95,
+     "x1": 2.4,
+     "y0": 1.0,
+     "y1": 2.1
+    },
+    {
+     "kind": "erase",
+     "x0": 5.0,
+     "x1": 5.15,
+     "y0": 1.0,
+     "y1": 2.1
+    },
+    {
+     "color": [
+      0.15,
+      0.3,
+      0.15
+     ],
+     "h": 0.9,
+     "kind": "prop",
+     "out": 0.4,
+     "type": "urn",
+     "x": 2.2
+    },
+    {
+     "color": [
+      0.15,
+      0.3,
+      0.15
+     ],
+     "h": 0.9,
+     "kind": "prop",
+     "out": 0.4,
+     "type": "urn",
+     "x": 5.3
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Corner building, short side. Two potted conifers by the doors are props.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.9,
+      0.86,
+      0.74
+     ],
+     "class": "render",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 14.18
+    }
+   ]
+  },
+  "b099/1": {
+   "elements": [
+    {
+     "color": [
+      0.18,
+      0.2,
+      0.2
+     ],
+     "depth": 1.2,
+     "h": 1.1,
+     "kind": "balcony",
+     "x0": 2.6,
+     "x1": 6.95,
+     "y": 5.8
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 3.6,
+     "x1": 5.6,
+     "y0": 5.85,
+     "y1": 7.85
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 8.25,
+     "x1": 9.4,
+     "y0": 6.7,
+     "y1": 8.3
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.15,
+     "x1": 3.25,
+     "y0": 3.4,
+     "y1": 4.95
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 8.1,
+     "x1": 9.65,
+     "y0": 3.3,
+     "y1": 5.1
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.85,
+     "x1": 3.25,
+     "y0": 0.8,
+     "y1": 1.95
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 8.75,
+     "x1": 10.5,
+     "y0": 0.8,
+     "y1": 1.95
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Corner building, back. The balcony is built (depth GENERATED) and its photo also stays on the wall. The fire ladder and the shrubs at the foot stay painted.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.9,
+      0.86,
+      0.74
+     ],
+     "class": "render",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 15.49
+    }
+   ]
+  },
+  "b099/3": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 3.6,
+     "x1": 4.65,
+     "y0": 6.0,
+     "y1": 7.4
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 6.0,
+     "x1": 7.05,
+     "y0": 6.0,
+     "y1": 7.4
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 8.05,
+     "x1": 9.0,
+     "y0": 6.0,
+     "y1": 7.4
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.65,
+     "x1": 3.75,
+     "y0": 3.0,
+     "y1": 4.4
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 5.85,
+     "x1": 7.0,
+     "y0": 3.0,
+     "y1": 4.4
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 9.15,
+     "x1": 10.4,
+     "y0": 3.0,
+     "y1": 4.4
+    },
+    {
+     "kind": "erase",
+     "x0": 2.0,
+     "x1": 3.0,
+     "y0": 2.0,
+     "y1": 3.1
+    },
+    {
+     "kind": "erase",
+     "x0": 9.6,
+     "x1": 10.9,
+     "y0": 2.9,
+     "y1": 3.5
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Corner building, gable end to the junction. Shrubs hide the foot of the wall and stay painted on it (nothing to fill from).",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.9,
+      0.86,
+      0.74
+     ],
+     "class": "render",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 15.07
+    }
+   ]
+  },
+  "b099/4": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.2,
+     "x1": 3.3,
+     "y0": 4.7,
+     "y1": 6.2
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 6.25,
+     "x1": 8.0,
+     "y0": 4.7,
+     "y1": 6.2
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 10.3,
+     "x1": 12.0,
+     "y0": 4.7,
+     "y1": 6.2
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 14.7,
+     "x1": 15.7,
+     "y0": 4.7,
+     "y1": 6.2
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 17.75,
+     "x1": 18.36,
+     "y0": 4.7,
+     "y1": 6.2
+    },
+    {
+     "kind": "sign",
+     "stand_off": 0.04,
+     "x0": 1.25,
+     "x1": 4.15,
+     "y0": 3.2,
+     "y1": 3.6
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 1.8,
+     "x1": 4.1,
+     "y0": 1.1,
+     "y1": 3.1
+    },
+    {
+     "color": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": true,
+     "kind": "door",
+     "x0": 4.65,
+     "x1": 5.4,
+     "y0": 1.05,
+     "y1": 2.9
+    },
+    {
+     "color": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": true,
+     "kind": "door",
+     "x0": 6.45,
+     "x1": 8.35,
+     "y0": 1.05,
+     "y1": 3.15
+    },
+    {
+     "color": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": true,
+     "kind": "door",
+     "x0": 9.4,
+     "x1": 10.05,
+     "y0": 1.05,
+     "y1": 2.9
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 10.55,
+     "x1": 12.0,
+     "y0": 1.2,
+     "y1": 3.35
+    },
+    {
+     "color": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": true,
+     "kind": "door",
+     "x0": 12.9,
+     "x1": 13.6,
+     "y0": 1.0,
+     "y1": 3.3
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 14.1,
+     "x1": 16.1,
+     "y0": 1.35,
+     "y1": 3.45
+    },
+    {
+     "kind": "erase",
+     "x0": 16.9,
+     "x1": 17.7,
+     "y0": 0.8,
+     "y1": 6.9
+    },
+    {
+     "arch": true,
+     "kind": "gable",
+     "rise": 5.31,
+     "source": "by_eye",
+     "window": true,
+     "x0": 6.06,
+     "x1": 12.3
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "The corner building's long front. A lamp post and its shadow that were painted on the wall near the right end are painted out (the real post is a street light from NVDB standing in front).",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.9,
+      0.86,
+      0.74
+     ],
+     "class": "render",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 13.87
+    }
+   ]
+  },
+  "b178/2": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.0,
+     "x1": 2.35,
+     "y0": 3.75,
+     "y1": 5.0
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 4.45,
+     "x1": 5.85,
+     "y0": 3.75,
+     "y1": 5.0
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 8.0,
+     "x1": 9.4,
+     "y0": 3.75,
+     "y1": 5.0
+    },
+    {
+     "kind": "relief",
+     "stand_off": 0.03,
+     "x0": 4.15,
+     "x1": 6.85,
+     "y0": 2.75,
+     "y1": 3.15
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 0.95,
+     "x1": 2.25,
+     "y0": 0.95,
+     "y1": 2.15
+    },
+    {
+     "color": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": true,
+     "kind": "door",
+     "x0": 3.0,
+     "x1": 3.85,
+     "y0": 0.7,
+     "y1": 2.15
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 4.5,
+     "x1": 5.85,
+     "y0": 0.95,
+     "y1": 2.15
+    },
+    {
+     "color": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": true,
+     "kind": "door",
+     "x0": 7.4,
+     "x1": 8.15,
+     "y0": 0.7,
+     "y1": 2.15
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 8.95,
+     "x1": 10.0,
+     "y0": 0.95,
+     "y1": 2.2
+    },
+    {
+     "fill": "u",
+     "kind": "erase",
+     "x0": 0.2,
+     "x1": 10.9,
+     "y0": 0.0,
+     "y1": 0.68
+    },
+    {
+     "color": [
+      0.93,
+      0.93,
+      0.91
+     ],
+     "h": 0.9,
+     "kind": "rail",
+     "out": 1.2,
+     "x0": 0.5,
+     "x1": 10.6,
+     "y": 0.0
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "White house with a name in iron letters. The white fence in front is a railing and is painted out of the foot of the wall. The ladder stays painted.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 9.76
+    }
+   ]
+  },
+  "b178/3": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 3.85,
+     "x1": 4.95,
+     "y0": 3.65,
+     "y1": 4.85
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Gable end. The outside stair and its railing stay painted.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 9.76
+    }
+   ]
+  },
+  "b180/1": {
+   "elements": [
+    {
+     "kind": "sign",
+     "stand_off": 0.08,
+     "x0": 3.35,
+     "x1": 4.95,
+     "y0": 1.95,
+     "y1": 2.95
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 1.3,
+     "x1": 3.95,
+     "y0": 0.75,
+     "y1": 1.6
+    },
+    {
+     "color": [
+      0.376,
+      0.478,
+      0.518
+     ],
+     "glazed": true,
+     "kind": "door",
+     "x0": 4.25,
+     "x1": 4.85,
+     "y0": 0.15,
+     "y1": 1.7
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 5.95,
+     "x1": 6.85,
+     "y0": 0.75,
+     "y1": 1.6
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Pizza place: low resolution photo, read to about 0.25 m.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.74,
+      0.8,
+      0.84
+     ],
+     "class": "timber_v",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 4.1
+    }
+   ]
+  },
+  "b189/0": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 0.9,
+     "x1": 2.85,
+     "y0": 4.4,
+     "y1": 5.6
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 5.9,
+     "x1": 7.95,
+     "y0": 4.35,
+     "y1": 5.55
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 11.05,
+     "x1": 13.05,
+     "y0": 4.3,
+     "y1": 5.45
+    },
+    {
+     "color": [
+      0.33,
+      0.09,
+      0.09
+     ],
+     "depth": 1.5,
+     "kind": "canopy",
+     "posts": [
+      0.5,
+      7.3,
+      10.45,
+      13.3
+     ],
+     "thick": 0.45,
+     "x0": 0.0,
+     "x1": 13.79,
+     "y": 3.2
+    },
+    {
+     "color": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": true,
+     "kind": "door",
+     "x0": 2.0,
+     "x1": 2.8,
+     "y0": 0.65,
+     "y1": 2.75
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 3.8,
+     "x1": 5.85,
+     "y0": 1.1,
+     "y1": 2.75
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 6.15,
+     "x1": 8.0,
+     "y0": 1.0,
+     "y1": 2.75
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 8.15,
+     "x1": 10.4,
+     "y0": 1.0,
+     "y1": 2.75
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 10.7,
+     "x1": 13.0,
+     "y0": 1.0,
+     "y1": 2.75
+    },
+    {
+     "kind": "erase",
+     "x0": 3.7,
+     "x1": 7.5,
+     "y0": 0.15,
+     "y1": 1.0
+    },
+    {
+     "color": [
+      0.28,
+      0.28,
+      0.3
+     ],
+     "d": 0.6,
+     "h": 0.5,
+     "kind": "prop",
+     "out": 0.8,
+     "type": "crate",
+     "w": 1.8,
+     "x": 4.7
+    },
+    {
+     "color": [
+      0.72,
+      0.62,
+      0.45
+     ],
+     "d": 0.6,
+     "h": 0.6,
+     "kind": "prop",
+     "out": 0.8,
+     "type": "crate",
+     "w": 1.8,
+     "x": 6.4
+    },
+    {
+     "fill": "v",
+     "kind": "erase",
+     "x0": 0.0,
+     "x1": 13.79,
+     "y0": 3.12,
+     "y1": 3.98
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Red shop row. The porch roof along the front is a canopy on posts (reach GENERATED) and is painted out of the wall behind it. Two crates in front are props.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.56,
+      0.13,
+      0.12
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 7.35
+    }
+   ]
+  },
+  "b189/1": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 0.1,
+     "x1": 1.5,
+     "y0": 5.65,
+     "y1": 6.85
+    },
+    {
+     "color": [
+      0.765,
+      0.4,
+      0.384
+     ],
+     "glazed": false,
+     "kind": "door",
+     "x0": 1.6,
+     "x1": 2.65,
+     "y0": 1.75,
+     "y1": 3.75
+    },
+    {
+     "color": [
+      0.85,
+      0.85,
+      0.83
+     ],
+     "depth": 0.35,
+     "kind": "extension",
+     "x0": 3.2,
+     "x1": 5.8,
+     "y0": 1.0,
+     "y1": 2.35
+    },
+    {
+     "kind": "erase",
+     "x0": 0.6,
+     "x1": 1.25,
+     "y0": 1.2,
+     "y1": 2.2
+    },
+    {
+     "color": [
+      0.12,
+      0.2,
+      0.14
+     ],
+     "kind": "prop",
+     "out": 0.5,
+     "type": "wheelie",
+     "x": 0.9
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Red end wall. The bank of letterboxes on its plinth is built as a shallow extension; a waste bin is a prop.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "render",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 0.9
+    },
+    {
+     "albedo": [
+      0.56,
+      0.13,
+      0.12
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.9,
+     "y1": 8.07
+    }
+   ]
+  },
+  "b189/11": {
+   "elements": [
+    {
+     "kind": "sign",
+     "stand_off": 0.06,
+     "x0": 12.0,
+     "x1": 14.5,
+     "y0": 1.6,
+     "y1": 2.3
+    },
+    {
+     "kind": "erase",
+     "x0": 9.4,
+     "x1": 10.05,
+     "y0": 0.0,
+     "y1": 2.9
+    },
+    {
+     "kind": "erase",
+     "x0": 8.2,
+     "x1": 11.1,
+     "y0": 0.9,
+     "y1": 1.8
+    },
+    {
+     "color": [
+      0.93,
+      0.93,
+      0.91
+     ],
+     "h": 7.0,
+     "kind": "prop",
+     "out": 1.0,
+     "type": "flagpole",
+     "x": 9.7
+    }
+   ],
+   "note": "Back of the pharmacy row, brought back. A flagpole and a hanging flower basket stood in front: painted out, the flagpole is a prop.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.56,
+      0.13,
+      0.12
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 7.35
+    }
+   ]
+  },
+  "b189/12": {
+   "elements": [
+    {
+     "kind": "sign",
+     "stand_off": 0.08,
+     "x0": 2.3,
+     "x1": 4.6,
+     "y0": 3.6,
+     "y1": 4.35
+    },
+    {
+     "kind": "sign",
+     "stand_off": 0.1,
+     "x0": 10.6,
+     "x1": 14.5,
+     "y0": 3.5,
+     "y1": 4.45
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 0.25,
+     "x1": 2.7,
+     "y0": 0.75,
+     "y1": 2.95
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 2.8,
+     "x1": 5.15,
+     "y0": 0.75,
+     "y1": 2.95
+    },
+    {
+     "color": [
+      0.2,
+      0.21,
+      0.22
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": true,
+     "kind": "door",
+     "x0": 5.5,
+     "x1": 6.15,
+     "y0": 0.4,
+     "y1": 2.05
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 7.85,
+     "x1": 10.1,
+     "y0": 0.65,
+     "y1": 2.6
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 10.2,
+     "x1": 12.35,
+     "y0": 0.65,
+     "y1": 2.6
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 12.5,
+     "x1": 14.3,
+     "y0": 0.65,
+     "y1": 2.9
+    },
+    {
+     "kind": "erase",
+     "x0": 6.55,
+     "x1": 7.8,
+     "y0": 0.2,
+     "y1": 2.45
+    },
+    {
+     "kind": "erase",
+     "x0": 14.4,
+     "x1": 15.57,
+     "y0": 0.0,
+     "y1": 0.85
+    },
+    {
+     "color": [
+      0.25,
+      0.42,
+      0.2
+     ],
+     "h": 0.45,
+     "kind": "prop",
+     "out": 0.45,
+     "r": 0.3,
+     "type": "urn",
+     "x": 7.15
+    }
+   ],
+   "frame": [
+    0.2,
+    0.21,
+    0.22
+   ],
+   "note": "Pharmacy and funeral office. Fascia signs stand off the corrugated band. The canopy beam under the fascia is left flat. Depths GENERATED.",
+   "trim": [
+    0.2,
+    0.21,
+    0.22
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.2,
+      0.21,
+      0.22
+     ],
+     "class": "panel",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 3.15
+    },
+    {
+     "albedo": [
+      0.56,
+      0.13,
+      0.12
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 3.15,
+     "y1": 3.5
+    },
+    {
+     "albedo": [
+      0.76,
+      0.78,
+      0.79
+     ],
+     "class": "steel",
+     "source": "by_eye",
+     "y0": 3.5,
+     "y1": 7.35
+    }
+   ]
+  },
+  "b192/1": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.65,
+     "x1": 3.95,
+     "y0": 3.75,
+     "y1": 4.75
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 6.0,
+     "x1": 7.0,
+     "y0": 3.75,
+     "y1": 4.75
+    },
+    {
+     "color": [
+      0.235,
+      0.169,
+      0.188
+     ],
+     "glazed": false,
+     "kind": "door",
+     "x0": 4.25,
+     "x1": 5.5,
+     "y0": 0.25,
+     "y1": 2.0
+    },
+    {
+     "kind": "relief",
+     "stand_off": 0.03,
+     "x0": 0.65,
+     "x1": 3.35,
+     "y0": 2.4,
+     "y1": 2.75
+    },
+    {
+     "class": "brick",
+     "color": [
+      0.58,
+      0.28,
+      0.2
+     ],
+     "kind": "patch",
+     "source": "by_eye",
+     "x0": 4.08,
+     "x1": 5.9,
+     "y0": 0.0,
+     "y1": 7.0
+    },
+    {
+     "class": "brick",
+     "color": [
+      0.58,
+      0.28,
+      0.2
+     ],
+     "kind": "patch",
+     "source": "by_eye",
+     "x0": 5.9,
+     "x1": 9.88,
+     "y0": 3.9,
+     "y1": 6.3
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Parish house. The fence at the right stays painted.",
+   "trim": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.5,
+      0.49,
+      0.45
+     ],
+     "class": "render",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 7.73
+    }
+   ]
+  },
+  "b194/1": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.9,
+     "x1": 2.3,
+     "y0": 4.15,
+     "y1": 5.35
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 4.05,
+     "x1": 5.15,
+     "y0": 4.25,
+     "y1": 5.4
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 6.5,
+     "x1": 7.6,
+     "y0": 4.25,
+     "y1": 5.4
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 9.6,
+     "x1": 9.9,
+     "y0": 4.3,
+     "y1": 5.5
+    },
+    {
+     "kind": "sign",
+     "stand_off": 0.05,
+     "x0": 7.8,
+     "x1": 11.0,
+     "y0": 3.35,
+     "y1": 4.4
+    },
+    {
+     "kind": "sign",
+     "stand_off": 0.04,
+     "x0": 1.25,
+     "x1": 4.85,
+     "y0": 2.72,
+     "y1": 3.15
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 1.45,
+     "x1": 4.8,
+     "y0": 1.0,
+     "y1": 2.65
+    },
+    {
+     "color": [
+      0.2,
+      0.21,
+      0.22
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": true,
+     "kind": "door",
+     "x0": 5.1,
+     "x1": 6.75,
+     "y0": 0.85,
+     "y1": 2.7
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 7.0,
+     "x1": 10.4,
+     "y0": 1.0,
+     "y1": 2.7
+    },
+    {
+     "color": [
+      0.74,
+      0.75,
+      0.75
+     ],
+     "kind": "top",
+     "y": 6.1
+    }
+   ],
+   "frame": [
+    0.2,
+    0.21,
+    0.22
+   ],
+   "note": "Vinmonopolet and an electrician. The railing and ramp in front are left painted on the wall (not measurable from one view).",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.74,
+      0.75,
+      0.73
+     ],
+     "class": "render",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 3.2
+    },
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber_v",
+     "source": "by_eye",
+     "y0": 3.2,
+     "y1": 8.29
+    }
+   ]
+  },
+  "b194/8": {
+   "elements": [],
+   "note": "Looked at: a plain wall, or nothing that can be read reliably. Stays a flat photo.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.8,
+      0.8,
+      0.76
+     ],
+     "class": "timber_v",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 7.63
+    }
+   ]
+  },
+  "b196/2": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.2,
+     "x1": 3.15,
+     "y0": 6.55,
+     "y1": 7.9
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 3.75,
+     "x1": 5.7,
+     "y0": 6.55,
+     "y1": 7.9
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 6.1,
+     "x1": 8.05,
+     "y0": 6.55,
+     "y1": 7.9
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 8.45,
+     "x1": 10.5,
+     "y0": 6.55,
+     "y1": 7.9
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 10.9,
+     "x1": 12.9,
+     "y0": 6.55,
+     "y1": 7.9
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 13.3,
+     "x1": 15.3,
+     "y0": 6.55,
+     "y1": 7.9
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 15.65,
+     "x1": 17.6,
+     "y0": 6.55,
+     "y1": 7.9
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 18.0,
+     "x1": 19.95,
+     "y0": 6.55,
+     "y1": 7.9
+    },
+    {
+     "kind": "sign",
+     "stand_off": 0.06,
+     "x0": 3.6,
+     "x1": 8.3,
+     "y0": 4.35,
+     "y1": 4.85
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 0.15,
+     "x1": 1.8,
+     "y0": 2.2,
+     "y1": 4.0
+    },
+    {
+     "interior": true,
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 3.75,
+     "x1": 5.95,
+     "y0": 2.35,
+     "y1": 4.2
+    },
+    {
+     "interior": true,
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 6.25,
+     "x1": 8.3,
+     "y0": 2.35,
+     "y1": 4.2
+    },
+    {
+     "color": [
+      0.25,
+      0.42,
+      0.55
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": true,
+     "kind": "door",
+     "x0": 8.45,
+     "x1": 9.7,
+     "y0": 2.0,
+     "y1": 4.0
+    },
+    {
+     "interior": true,
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 10.95,
+     "x1": 13.05,
+     "y0": 2.3,
+     "y1": 4.1
+    },
+    {
+     "interior": true,
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 13.2,
+     "x1": 15.15,
+     "y0": 2.3,
+     "y1": 4.1
+    },
+    {
+     "color": [
+      0.25,
+      0.42,
+      0.55
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": true,
+     "kind": "door",
+     "x0": 15.2,
+     "x1": 16.0,
+     "y0": 2.0,
+     "y1": 3.85
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 17.8,
+     "x1": 19.85,
+     "y0": 2.3,
+     "y1": 4.1
+    },
+    {
+     "kind": "erase",
+     "x0": 3.7,
+     "x1": 6.0,
+     "y0": 1.8,
+     "y1": 2.33
+    },
+    {
+     "kind": "erase",
+     "x0": 7.4,
+     "x1": 8.42,
+     "y0": 1.8,
+     "y1": 2.33
+    },
+    {
+     "kind": "erase",
+     "x0": 9.75,
+     "x1": 13.1,
+     "y0": 1.2,
+     "y1": 2.28
+    },
+    {
+     "kind": "erase",
+     "x0": 17.7,
+     "x1": 21.0,
+     "y0": 1.2,
+     "y1": 2.28
+    },
+    {
+     "color": [
+      0.9,
+      0.9,
+      0.88
+     ],
+     "kind": "prop",
+     "out": 2.0,
+     "type": "aboard",
+     "x": 10.1
+    },
+    {
+     "color": [
+      0.3,
+      0.3,
+      0.32
+     ],
+     "kind": "prop",
+     "out": 1.6,
+     "type": "table",
+     "x": 11.6
+    },
+    {
+     "color": [
+      0.25,
+      0.25,
+      0.27
+     ],
+     "kind": "prop",
+     "out": 1.6,
+     "type": "chair",
+     "x": 11.0
+    },
+    {
+     "color": [
+      0.25,
+      0.25,
+      0.27
+     ],
+     "kind": "prop",
+     "out": 1.6,
+     "type": "chair",
+     "x": 12.2
+    },
+    {
+     "color": [
+      0.2,
+      0.4,
+      0.7
+     ],
+     "kind": "prop",
+     "out": 1.6,
+     "type": "aboard",
+     "x": 20.4
+    },
+    {
+     "color": [
+      0.85,
+      0.4,
+      0.5
+     ],
+     "kind": "prop",
+     "out": 1.0,
+     "type": "urn",
+     "x": 18.9
+    },
+    {
+     "color": [
+      0.15,
+      0.38,
+      0.42
+     ],
+     "depth": 2.0,
+     "kind": "porch_glass",
+     "rise": 1.8,
+     "x0": 6.5,
+     "x1": 10.7,
+     "y": 4.85
+    },
+    {
+     "color": [
+      0.15,
+      0.38,
+      0.42
+     ],
+     "depth": 2.0,
+     "kind": "porch_glass",
+     "rise": 1.8,
+     "x0": 15.4,
+     "x1": 18.75,
+     "y": 4.7
+    },
+    {
+     "color": [
+      0.15,
+      0.38,
+      0.42
+     ],
+     "depth": 2.0,
+     "kind": "porch_glass",
+     "rise": 1.6,
+     "x0": 0.05,
+     "x1": 3.3,
+     "y": 4.85
+    },
+    {
+     "fill": "u",
+     "kind": "erase",
+     "x0": 6.4,
+     "x1": 10.8,
+     "y0": 4.9,
+     "y1": 6.5
+    },
+    {
+     "fill": "u",
+     "kind": "erase",
+     "x0": 15.3,
+     "x1": 18.85,
+     "y0": 4.75,
+     "y1": 6.5
+    },
+    {
+     "fill": "u",
+     "kind": "erase",
+     "x0": 0.0,
+     "x1": 3.4,
+     "y0": 4.9,
+     "y1": 6.5
+    }
+   ],
+   "frame": [
+    0.25,
+    0.42,
+    0.55
+   ],
+   "glass": "blue",
+   "note": "Shops under offices. The three glazed porch roofs are built as glass gables on steel frames (reach and exact shape GENERATED) and painted out of the wall. Panes whose photo held a masked person have a generated interior instead. Cafe furniture and A-boards are props.",
+   "trim": [
+    0.25,
+    0.42,
+    0.55
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.8,
+      0.82,
+      0.84
+     ],
+     "class": "panel",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 10.67
+    }
+   ]
+  },
+  "b196/3": {
+   "elements": [
+    {
+     "kind": "sign",
+     "stand_off": 0.06,
+     "x0": 1.1,
+     "x1": 2.9,
+     "y0": 8.2,
+     "y1": 8.95
+    },
+    {
+     "kind": "relief",
+     "stand_off": 0.03,
+     "x0": 0.3,
+     "x1": 3.7,
+     "y0": 7.65,
+     "y1": 8.1
+    },
+    {
+     "kind": "sign",
+     "stand_off": 0.06,
+     "x0": 0.3,
+     "x1": 1.9,
+     "y0": 5.9,
+     "y1": 6.6
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 0.4,
+     "x1": 3.7,
+     "y0": 2.8,
+     "y1": 5.1
+    },
+    {
+     "fill": "u",
+     "kind": "erase",
+     "x0": 0.0,
+     "x1": 9.7,
+     "y0": 0.0,
+     "y1": 2.4
+    },
+    {
+     "kind": "erase",
+     "x0": 5.3,
+     "x1": 6.6,
+     "y0": 2.4,
+     "y1": 4.2
+    }
+   ],
+   "note": "Bank side wall, brought back. A masked car across the foot of the wall is painted out from the wall above it; a street-name sign on a post in front is painted out.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "render",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 11.54
+    }
+   ]
+  },
+  "b198/0": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 3.5,
+     "x1": 4.25,
+     "y0": 5.6,
+     "y1": 6.25
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.1,
+     "x1": 2.0,
+     "y0": 2.05,
+     "y1": 3.05
+    },
+    {
+     "color": [
+      0.38,
+      0.435,
+      0.467
+     ],
+     "glazed": false,
+     "kind": "door",
+     "x0": 3.65,
+     "x1": 4.5,
+     "y0": 1.85,
+     "y1": 3.15
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 6.15,
+     "x1": 7.0,
+     "y0": 2.1,
+     "y1": 3.1
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Gable end. The chain-link fence in front stays painted.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.74,
+      0.75,
+      0.73
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 3.2
+    },
+    {
+     "albedo": [
+      0.84,
+      0.72,
+      0.42
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 3.2,
+     "y1": 10.19
+    }
+   ]
+  },
+  "b198/2": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.0,
+     "x1": 3.4,
+     "y0": 4.55,
+     "y1": 5.75
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 5.25,
+     "x1": 6.75,
+     "y0": 4.55,
+     "y1": 5.75
+    },
+    {
+     "color": [
+      0.3,
+      0.32,
+      0.35
+     ],
+     "depth": 1.5,
+     "kind": "canopy",
+     "posts": [
+      0.4,
+      4.9,
+      8.8
+     ],
+     "thick": 0.35,
+     "x0": 0.0,
+     "x1": 9.0,
+     "y": 2.9
+    },
+    {
+     "fill": "v",
+     "kind": "erase",
+     "x0": 0.0,
+     "x1": 9.0,
+     "y0": 2.75,
+     "y1": 3.65
+    },
+    {
+     "color": [
+      0.498,
+      0.58,
+      0.6
+     ],
+     "glazed": false,
+     "kind": "door",
+     "x0": 5.0,
+     "x1": 6.35,
+     "y0": 0.75,
+     "y1": 2.65
+    },
+    {
+     "depth": 1.6,
+     "kind": "steps",
+     "rail": true,
+     "top": 0.75,
+     "x0": 3.4,
+     "x1": 6.4
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Gable with the entrance: porch roof as a canopy (painted out of the wall), steps with railings. The ramp railing at the left stays painted.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 3.2
+    },
+    {
+     "albedo": [
+      0.84,
+      0.72,
+      0.42
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 3.2,
+     "y1": 10.51
+    }
+   ]
+  },
+  "b198/3": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, this window",
+     "x0": 2.65,
+     "x1": 3.95,
+     "y0": 4.85,
+     "y1": 5.9
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 3,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, this window",
+     "x0": 5.5,
+     "x1": 7.25,
+     "y0": 4.85,
+     "y1": 5.9
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 3,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, this window",
+     "x0": 8.85,
+     "x1": 10.65,
+     "y0": 4.85,
+     "y1": 5.9
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, this window",
+     "x0": 13.05,
+     "x1": 14.35,
+     "y0": 4.85,
+     "y1": 5.9
+    },
+    {
+     "color": [
+      0.3,
+      0.32,
+      0.35
+     ],
+     "depth": 1.4,
+     "kind": "canopy",
+     "posts": [
+      0.5,
+      5.0,
+      10.0,
+      14.8
+     ],
+     "thick": 0.35,
+     "x0": 0.3,
+     "x1": 15.0,
+     "y": 3.2
+    },
+    {
+     "fill": "v",
+     "kind": "erase",
+     "x0": 0.3,
+     "x1": 15.0,
+     "y0": 3.1,
+     "y1": 3.95
+    },
+    {
+     "interior": true,
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 3.25,
+     "x1": 5.35,
+     "y0": 1.5,
+     "y1": 3.1
+    },
+    {
+     "interior": true,
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 6.9,
+     "x1": 8.95,
+     "y0": 1.5,
+     "y1": 3.1
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 10.85,
+     "x1": 12.85,
+     "y0": 1.5,
+     "y1": 3.1
+    },
+    {
+     "color": [
+      0.8,
+      0.3,
+      0.4
+     ],
+     "kind": "prop",
+     "out": 0.4,
+     "type": "urn",
+     "x": 2.4
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Long side with shop windows under a porch roof (canopy, painted out of the wall). Two panes held masked people: generated interior.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.72,
+      0.71,
+      0.66
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 3.2
+    },
+    {
+     "albedo": [
+      0.84,
+      0.72,
+      0.42
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 3.2,
+     "y1": 10.51
+    }
+   ]
+  },
+  "b202/2": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.6,
+     "x1": 3.6,
+     "y0": 3.25,
+     "y1": 4.35
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 5.15,
+     "x1": 6.25,
+     "y0": 3.3,
+     "y1": 4.4
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.95,
+     "x1": 4.4,
+     "y0": 0.45,
+     "y1": 1.65
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Gable end; shrubs at the left stay painted.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 8.27
+    }
+   ]
+  },
+  "b202/3": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 4,
+      "rows": 2,
+      "t_post": false
+     },
+     "layout_source": "by_eye, this window",
+     "x0": 4.6,
+     "x1": 6.85,
+     "y0": 4.2,
+     "y1": 5.45
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 4,
+      "rows": 2,
+      "t_post": false
+     },
+     "layout_source": "by_eye, this window",
+     "x0": 4.45,
+     "x1": 6.5,
+     "y0": 1.2,
+     "y1": 2.55
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 3,
+      "rows": 2,
+      "t_post": false
+     },
+     "layout_source": "by_eye, this window",
+     "x0": 1.35,
+     "x1": 2.6,
+     "y0": 1.1,
+     "y1": 2.35
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 2,
+      "t_post": false
+     },
+     "layout_source": "by_eye, this window",
+     "x0": 7.85,
+     "x1": 8.75,
+     "y0": 1.0,
+     "y1": 1.95
+    },
+    {
+     "kind": "gable",
+     "rise": 1.93,
+     "source": "by_eye",
+     "to_ridge": true,
+     "x0": 2.89,
+     "x1": 7.42
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Front with a central gable. The wings' roofs in the photo stay painted.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 8.27
+    }
+   ]
+  },
+  "b213/3": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 4,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, this window",
+     "x0": 3.6,
+     "x1": 6.65,
+     "y0": 4.0,
+     "y1": 5.25
+    },
+    {
+     "color": [
+      0.93,
+      0.93,
+      0.91
+     ],
+     "depth": 0.5,
+     "h": 0.8,
+     "kind": "balcony",
+     "x0": 4.05,
+     "x1": 6.05,
+     "y": 3.25
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, this window",
+     "x0": 1.5,
+     "x1": 3.5,
+     "y0": 1.25,
+     "y1": 2.35
+    },
+    {
+     "color": [
+      0.6,
+      0.6,
+      0.58
+     ],
+     "depth": 0.5,
+     "kind": "awning",
+     "x0": 1.3,
+     "x1": 3.7,
+     "y0": 2.38,
+     "y1": 2.62
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, this window",
+     "x0": 6.85,
+     "x1": 8.75,
+     "y0": 1.3,
+     "y1": 2.4
+    },
+    {
+     "color": [
+      0.6,
+      0.6,
+      0.58
+     ],
+     "depth": 0.5,
+     "kind": "awning",
+     "x0": 6.65,
+     "x1": 8.95,
+     "y0": 2.43,
+     "y1": 2.67
+    },
+    {
+     "kind": "gable",
+     "rise": 2.51,
+     "source": "by_eye",
+     "to_ridge": true,
+     "x0": 2.32,
+     "x1": 8.23
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "French balcony and two windows with small awnings.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 7.84
+    }
+   ]
+  },
+  "b233/2": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 0.35,
+     "x1": 1.5,
+     "y0": 5.45,
+     "y1": 5.8
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.35,
+     "x1": 3.5,
+     "y0": 5.45,
+     "y1": 5.8
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 0.25,
+     "x1": 1.35,
+     "y0": 3.05,
+     "y1": 4.2
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Narrow wall.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 10.21
+    }
+   ]
+  },
+  "b234/0": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 0.5,
+     "x1": 1.5,
+     "y0": 4.15,
+     "y1": 4.75
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 4.1,
+     "x1": 5.85,
+     "y0": 3.15,
+     "y1": 4.45
+    },
+    {
+     "fill": "u",
+     "kind": "erase",
+     "x0": 0.0,
+     "x1": 1.4,
+     "y0": 0.5,
+     "y1": 2.5
+    },
+    {
+     "fill": "u",
+     "kind": "erase",
+     "x0": 9.6,
+     "x1": 10.9,
+     "y0": 0.0,
+     "y1": 2.0
+    },
+    {
+     "box": true,
+     "kind": "gable",
+     "rise": 1.5,
+     "source": "by_eye",
+     "window": true,
+     "x0": 4.18,
+     "x1": 7.93
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Masked figures at both ends of the foot are painted out from the wall above.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "render",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 2.2
+    },
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 2.2,
+     "y1": 10.91
+    }
+   ]
+  },
+  "b234/1": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.15,
+     "x1": 3.05,
+     "y0": 5.55,
+     "y1": 6.75
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 4.95,
+     "x1": 5.75,
+     "y0": 5.6,
+     "y1": 6.8
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.6,
+     "x1": 3.0,
+     "y0": 2.75,
+     "y1": 4.0
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 5.15,
+     "x1": 6.65,
+     "y0": 2.9,
+     "y1": 4.15
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.0,
+     "x1": 2.95,
+     "y0": 0.7,
+     "y1": 1.5
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 3.75,
+     "x1": 4.75,
+     "y0": 0.75,
+     "y1": 1.6
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 5.5,
+     "x1": 6.55,
+     "y0": 0.75,
+     "y1": 1.6
+    },
+    {
+     "color": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": false,
+     "kind": "door",
+     "x0": 7.15,
+     "x1": 8.0,
+     "y0": 0.2,
+     "y1": 1.6
+    },
+    {
+     "kind": "erase",
+     "x0": 8.05,
+     "x1": 9.4,
+     "y0": 0.0,
+     "y1": 1.6
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 9.65,
+     "x1": 10.85,
+     "y0": 0.95,
+     "y1": 1.75
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Gable front. The roof terrace at the right stays painted. People or flags at the door are painted out.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "render",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 2.2
+    },
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 2.2,
+     "y1": 10.94
+    }
+   ]
+  },
+  "b238/0": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 3,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.6,
+     "x1": 3.35,
+     "y0": 1.7,
+     "y1": 2.95
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 3,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 5.6,
+     "x1": 7.25,
+     "y0": 1.65,
+     "y1": 2.9
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Two windows under the eave.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 7.71
+    }
+   ]
+  },
+  "b240/0": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.4,
+     "x1": 2.6,
+     "y0": 5.1,
+     "y1": 6.25
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 4.6,
+     "x1": 5.75,
+     "y0": 5.1,
+     "y1": 6.25
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.35,
+     "x1": 2.4,
+     "y0": 2.9,
+     "y1": 3.6
+    },
+    {
+     "color": [
+      0.6,
+      0.62,
+      0.62
+     ],
+     "depth": 2.5,
+     "kind": "extension",
+     "x0": 0.0,
+     "x1": 6.8,
+     "y0": 0.0,
+     "y1": 2.85
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Gable end with a lean-to in front, built as an extension (depth GENERATED). The greenhouse stays painted.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.7,
+      0.72,
+      0.7
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 9.42
+    }
+   ]
+  },
+  "b240/4": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.4,
+     "x1": 2.2,
+     "y0": 3.55,
+     "y1": 4.5
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 4.4,
+     "x1": 5.25,
+     "y0": 3.75,
+     "y1": 4.65
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.4,
+     "x1": 2.4,
+     "y0": 0.9,
+     "y1": 1.9
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 4.4,
+     "x1": 5.4,
+     "y0": 1.0,
+     "y1": 2.0
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Gable end.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.9,
+      0.89,
+      0.81
+     ],
+     "class": "timber_v",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 9.4
+    }
+   ]
+  },
+  "b241/1": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 4.05,
+     "x1": 5.95,
+     "y0": 3.65,
+     "y1": 4.8
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.25,
+     "x1": 3.95,
+     "y0": 0.8,
+     "y1": 1.95
+    },
+    {
+     "kind": "gable",
+     "rise": 2.08,
+     "source": "by_eye",
+     "to_ridge": true,
+     "window": true,
+     "x0": 2.83,
+     "x1": 7.57
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Front gable. The large shrub at the right stays painted.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 7.98
+    }
+   ]
+  },
+  "b292/1": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.15,
+     "x1": 3.15,
+     "y0": 5.45,
+     "y1": 6.95
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 4.05,
+     "x1": 5.05,
+     "y0": 5.45,
+     "y1": 6.95
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 6.65,
+     "x1": 7.75,
+     "y0": 5.45,
+     "y1": 6.95
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 8.6,
+     "x1": 9.65,
+     "y0": 5.45,
+     "y1": 6.95
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 2.15,
+     "x1": 5.05,
+     "y0": 1.95,
+     "y1": 4.05
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 7.25,
+     "x1": 9.45,
+     "y0": 2.1,
+     "y1": 4.25
+    },
+    {
+     "color": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": true,
+     "kind": "door",
+     "x0": 9.55,
+     "x1": 10.5,
+     "y0": 2.1,
+     "y1": 4.05
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Old shop front.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.74,
+      0.75,
+      0.73
+     ],
+     "class": "render",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 4.6
+    },
+    {
+     "albedo": [
+      0.86,
+      0.8,
+      0.62
+     ],
+     "class": "render",
+     "source": "by_eye",
+     "y0": 4.6,
+     "y1": 11.78
+    }
+   ]
+  },
+  "b292/2": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.75,
+     "x1": 3.65,
+     "y0": 6.5,
+     "y1": 8.25
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 5.55,
+     "x1": 6.5,
+     "y0": 6.5,
+     "y1": 8.25
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 8.4,
+     "x1": 9.35,
+     "y0": 6.5,
+     "y1": 8.25
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 11.25,
+     "x1": 12.15,
+     "y0": 6.5,
+     "y1": 8.25
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 13.05,
+     "x1": 14.0,
+     "y0": 6.5,
+     "y1": 8.25
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 15.15,
+     "x1": 16.1,
+     "y0": 6.5,
+     "y1": 8.25
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 17.25,
+     "x1": 18.2,
+     "y0": 6.5,
+     "y1": 8.25
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 19.25,
+     "x1": 20.2,
+     "y0": 6.5,
+     "y1": 8.25
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.85,
+     "x1": 3.75,
+     "y0": 3.25,
+     "y1": 4.85
+    },
+    {
+     "color": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": false,
+     "kind": "door",
+     "x0": 8.4,
+     "x1": 9.4,
+     "y0": 3.0,
+     "y1": 4.85
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 14.25,
+     "x1": 15.15,
+     "y0": 3.6,
+     "y1": 5.05
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 17.3,
+     "x1": 18.25,
+     "y0": 3.6,
+     "y1": 5.05
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 19.3,
+     "x1": 20.25,
+     "y0": 3.6,
+     "y1": 5.05
+    },
+    {
+     "fill": "u",
+     "kind": "erase",
+     "x0": 6.85,
+     "x1": 15.4,
+     "y0": 2.3,
+     "y1": 3.45
+    },
+    {
+     "color": [
+      0.6,
+      0.58,
+      0.52
+     ],
+     "depth": 1.5,
+     "h": 0.95,
+     "kind": "balcony",
+     "posts": [
+      7.0,
+      11.1,
+      15.2
+     ],
+     "x0": 6.85,
+     "x1": 15.4,
+     "y": 2.45
+    },
+    {
+     "kind": "erase",
+     "x0": 2.9,
+     "x1": 3.65,
+     "y0": 1.6,
+     "y1": 2.85
+    },
+    {
+     "color": [
+      0.12,
+      0.2,
+      0.14
+     ],
+     "kind": "prop",
+     "out": 3.0,
+     "type": "wheelie",
+     "x": 9.6
+    },
+    {
+     "color": [
+      0.12,
+      0.2,
+      0.14
+     ],
+     "kind": "prop",
+     "out": 3.0,
+     "type": "wheelie",
+     "x": 10.6
+    },
+    {
+     "color": [
+      0.15,
+      0.15,
+      0.16
+     ],
+     "kind": "prop",
+     "out": 3.0,
+     "type": "wheelie",
+     "x": 12.5
+    },
+    {
+     "color": [
+      0.12,
+      0.2,
+      0.14
+     ],
+     "kind": "prop",
+     "out": 3.0,
+     "type": "wheelie",
+     "x": 13.8
+    },
+    {
+     "color": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "kind": "prop",
+     "out": 1.5,
+     "type": "urn",
+     "x": 1.7
+    },
+    {
+     "color": [
+      0.2,
+      0.2,
+      0.22
+     ],
+     "kind": "prop",
+     "out": 2.6,
+     "type": "bikerack",
+     "x": 8.1
+    },
+    {
+     "kind": "gable",
+     "rise": 3.37,
+     "source": "by_eye",
+     "x0": 8.5,
+     "x1": 14.53
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Long side with a raised deck (balcony element, painted out of the wall), waste bins, a bike and flower boxes as props. The low wing at the right stays painted.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.9,
+      0.87,
+      0.77
+     ],
+     "class": "render",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 12.68
+    }
+   ]
+  },
+  "b294/1": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 3,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.15,
+     "x1": 3.65,
+     "y0": 3.45,
+     "y1": 4.5
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 3,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 6.4,
+     "x1": 8.1,
+     "y0": 3.45,
+     "y1": 4.5
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 3,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 9.0,
+     "x1": 10.6,
+     "y0": 3.45,
+     "y1": 4.5
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Three upper windows. The boarded lower openings and the ramp railing stay painted.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber_v",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 6.76
+    }
+   ]
+  },
+  "b298/7": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 3.05,
+     "x1": 4.35,
+     "y0": 6.55,
+     "y1": 8.1
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 5.35,
+     "x1": 6.6,
+     "y0": 6.55,
+     "y1": 8.1
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 4.15,
+     "x1": 4.95,
+     "y0": 4.25,
+     "y1": 5.05
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 6.0,
+     "x1": 6.75,
+     "y0": 4.25,
+     "y1": 5.05
+    },
+    {
+     "color": [
+      0.2,
+      0.22,
+      0.24
+     ],
+     "depth": 1.2,
+     "kind": "canopy",
+     "thick": 0.3,
+     "x0": 0.0,
+     "x1": 3.0,
+     "y": 3.1
+    },
+    {
+     "color": [
+      0.2,
+      0.21,
+      0.22
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": true,
+     "kind": "door",
+     "x0": 2.25,
+     "x1": 2.95,
+     "y0": 1.2,
+     "y1": 2.45
+    }
+   ],
+   "frame": [
+    0.3,
+    0.45,
+    0.5
+   ],
+   "note": "Rendered wall with a small canopy over a side door. A lamp post stands in front in the photo (not part of the building).",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.84,
+      0.78,
+      0.58
+     ],
+     "class": "render",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 11.52
+    }
+   ]
+  },
+  "b298/9": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.1,
+     "x1": 2.5,
+     "y0": 6.15,
+     "y1": 7.85
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 3.55,
+     "x1": 4.95,
+     "y0": 6.15,
+     "y1": 7.85
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 6.05,
+     "x1": 7.4,
+     "y0": 6.15,
+     "y1": 7.85
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 8.5,
+     "x1": 9.85,
+     "y0": 6.15,
+     "y1": 7.85
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.15,
+     "x1": 1.95,
+     "y0": 3.7,
+     "y1": 4.5
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 3.6,
+     "x1": 4.4,
+     "y0": 3.7,
+     "y1": 4.5
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 6.05,
+     "x1": 6.85,
+     "y0": 3.7,
+     "y1": 4.5
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 8.45,
+     "x1": 9.15,
+     "y0": 3.7,
+     "y1": 4.5
+    },
+    {
+     "depth": 2.5,
+     "kind": "steps",
+     "top": 1.6,
+     "x0": 3.0,
+     "x1": 11.0
+    }
+   ],
+   "frame": [
+    0.3,
+    0.45,
+    0.5
+   ],
+   "note": "Seen at an angle, so positions are less sure (about 0.3 m). Wide steps at the foot.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.84,
+      0.78,
+      0.58
+     ],
+     "class": "render",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 11.11
+    }
+   ]
+  },
+  "b302/1": {
+   "elements": [],
+   "note": "Looked at: a plain wall, or nothing that can be read reliably. Stays a flat photo.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.84,
+      0.89,
+      0.92
+     ],
+     "class": "timber_v",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 8.28
+    }
+   ]
+  },
+  "b302/10": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 6.95,
+     "x1": 8.15,
+     "y0": 5.15,
+     "y1": 6.45
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "One window; heat pump and downpipe stay painted.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.58,
+      0.62,
+      0.6
+     ],
+     "class": "timber_v",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 8.25
+    }
+   ]
+  },
+  "b306/1": {
+   "elements": [],
+   "note": "Looked at: a plain wall, or nothing that can be read reliably. Stays a flat photo.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 8.2
+    }
+   ]
+  },
+  "b306/2": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 3.95,
+     "x1": 5.25,
+     "y0": 4.05,
+     "y1": 5.25
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.4,
+     "x1": 3.35,
+     "y0": 1.7,
+     "y1": 2.9
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 5.5,
+     "x1": 7.15,
+     "y0": 1.6,
+     "y1": 2.8
+    },
+    {
+     "kind": "gable",
+     "rise": 2.52,
+     "source": "by_eye",
+     "to_ridge": true,
+     "x0": 1.57,
+     "x1": 7.51
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Front gable.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 8.2
+    }
+   ]
+  },
+  "b306/3": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.95,
+     "x1": 2.95,
+     "y0": 4.55,
+     "y1": 5.65
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 4.6,
+     "x1": 5.4,
+     "y0": 4.55,
+     "y1": 5.65
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Gable end.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 8.05
+    }
+   ]
+  },
+  "b313/5": {
+   "elements": [],
+   "note": "Looked at: a plain wall, or nothing that can be read reliably. Stays a flat photo.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.56,
+      0.13,
+      0.12
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 9.51
+    }
+   ]
+  },
+  "b313/6": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.6,
+     "x1": 3.25,
+     "y0": 5.35,
+     "y1": 6.45
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 5.25,
+     "x1": 6.65,
+     "y0": 5.3,
+     "y1": 6.45
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.5,
+     "x1": 3.05,
+     "y0": 3.1,
+     "y1": 3.7
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 4.95,
+     "x1": 6.5,
+     "y0": 3.0,
+     "y1": 3.6
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 8.75,
+     "x1": 10.35,
+     "y0": 2.95,
+     "y1": 3.6
+    },
+    {
+     "color": [
+      0.2,
+      0.21,
+      0.22
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": true,
+     "kind": "door",
+     "x0": 3.5,
+     "x1": 4.5,
+     "y0": 1.6,
+     "y1": 3.5
+    },
+    {
+     "color": [
+      0.45,
+      0.5,
+      0.55
+     ],
+     "depth": 1.2,
+     "kind": "canopy",
+     "posts": [
+      3.15,
+      4.75
+     ],
+     "thick": 0.2,
+     "x0": 3.05,
+     "x1": 4.85,
+     "y": 3.5
+    },
+    {
+     "fill": "u",
+     "kind": "erase",
+     "x0": 0.2,
+     "x1": 1.35,
+     "y0": 1.6,
+     "y1": 2.55
+    },
+    {
+     "fill": "u",
+     "kind": "erase",
+     "x0": 1.8,
+     "x1": 3.0,
+     "y0": 1.6,
+     "y1": 2.7
+    },
+    {
+     "fill": "u",
+     "kind": "erase",
+     "x0": 4.9,
+     "x1": 5.6,
+     "y0": 1.6,
+     "y1": 2.6
+    },
+    {
+     "fill": "u",
+     "kind": "erase",
+     "x0": 7.5,
+     "x1": 9.0,
+     "y0": 1.6,
+     "y1": 2.7
+    },
+    {
+     "color": [
+      0.93,
+      0.93,
+      0.91
+     ],
+     "kind": "prop",
+     "out": 1.2,
+     "turn": 90,
+     "type": "aboard",
+     "x": 0.75
+    },
+    {
+     "color": [
+      0.7,
+      0.5,
+      0.25
+     ],
+     "kind": "prop",
+     "out": 1.0,
+     "type": "chair",
+     "x": 2.2
+    },
+    {
+     "color": [
+      0.7,
+      0.5,
+      0.25
+     ],
+     "kind": "prop",
+     "out": 1.0,
+     "type": "chair",
+     "x": 2.8
+    },
+    {
+     "color": [
+      0.75,
+      0.6,
+      0.35
+     ],
+     "kind": "prop",
+     "out": 1.0,
+     "turn": 90,
+     "type": "aboard",
+     "x": 5.2
+    },
+    {
+     "color": [
+      0.15,
+      0.2,
+      0.4
+     ],
+     "kind": "prop",
+     "out": 1.2,
+     "type": "table",
+     "x": 8.2
+    },
+    {
+     "color": [
+      0.15,
+      0.15,
+      0.16
+     ],
+     "kind": "prop",
+     "out": 0.8,
+     "type": "wheelie",
+     "x": 11.6
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Saltkraftverket front, brought back. Sign boards, garden chairs and a table stood in front: painted out from the wall above them and built as props. The small entrance roof is a canopy on posts.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.56,
+      0.13,
+      0.12
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 9.11
+    }
+   ]
+  },
+  "b319/4": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.25,
+     "x1": 3.6,
+     "y0": 2.85,
+     "y1": 3.85
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 6.65,
+     "x1": 8.0,
+     "y0": 2.9,
+     "y1": 3.95
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.4,
+     "x1": 2.85,
+     "y0": 0.5,
+     "y1": 1.75
+    },
+    {
+     "color": [
+      0.388,
+      0.49,
+      0.537
+     ],
+     "glazed": false,
+     "kind": "door",
+     "x0": 6.1,
+     "x1": 6.9,
+     "y0": 0.05,
+     "y1": 1.75
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 7.6,
+     "x1": 9.05,
+     "y0": 0.65,
+     "y1": 1.8
+    },
+    {
+     "box": true,
+     "kind": "gable",
+     "rise": 1.5,
+     "source": "by_eye",
+     "window": true,
+     "x0": 2.85,
+     "x1": 5.88
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Front with dormer (the dormer and roof stay in the photo above the eave and are not used).",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.74,
+      0.75,
+      0.73
+     ],
+     "class": "render",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 2.3
+    },
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber_v",
+     "source": "by_eye",
+     "y0": 2.3,
+     "y1": 9.65
+    }
+   ]
+  },
+  "b379/1": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.95,
+     "x1": 3.75,
+     "y0": 7.55,
+     "y1": 8.65
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 4.65,
+     "x1": 5.45,
+     "y0": 7.55,
+     "y1": 8.65
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.4,
+     "x1": 2.95,
+     "y0": 4.3,
+     "y1": 5.9
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 5.65,
+     "x1": 7.0,
+     "y0": 4.6,
+     "y1": 5.75
+    },
+    {
+     "fill": "u",
+     "kind": "erase",
+     "x0": 0.0,
+     "x1": 10.51,
+     "y0": 0.0,
+     "y1": 3.05
+    },
+    {
+     "color": [
+      0.35,
+      0.5,
+      0.6
+     ],
+     "h": 2.6,
+     "kind": "prop",
+     "out": 2.6,
+     "r": 1.8,
+     "type": "parasol",
+     "x": 2.6
+    },
+    {
+     "color": [
+      0.35,
+      0.5,
+      0.6
+     ],
+     "h": 2.6,
+     "kind": "prop",
+     "out": 2.6,
+     "r": 1.8,
+     "type": "parasol",
+     "x": 7.6
+    },
+    {
+     "color": [
+      0.3,
+      0.3,
+      0.32
+     ],
+     "kind": "prop",
+     "out": 2.9,
+     "type": "table",
+     "x": 2.6
+    },
+    {
+     "color": [
+      0.3,
+      0.3,
+      0.32
+     ],
+     "kind": "prop",
+     "out": 2.9,
+     "type": "table",
+     "x": 7.6
+    },
+    {
+     "color": [
+      0.2,
+      0.2,
+      0.22
+     ],
+     "kind": "prop",
+     "out": 2.9,
+     "turn": 90,
+     "type": "chair",
+     "x": 1.9
+    },
+    {
+     "color": [
+      0.2,
+      0.2,
+      0.22
+     ],
+     "kind": "prop",
+     "out": 2.9,
+     "turn": -90,
+     "type": "chair",
+     "x": 3.3
+    },
+    {
+     "color": [
+      0.2,
+      0.2,
+      0.22
+     ],
+     "kind": "prop",
+     "out": 2.9,
+     "turn": 90,
+     "type": "chair",
+     "x": 6.9
+    },
+    {
+     "color": [
+      0.2,
+      0.2,
+      0.22
+     ],
+     "kind": "prop",
+     "out": 2.9,
+     "turn": -90,
+     "type": "chair",
+     "x": 8.3
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Cafe front, brought back. Two parasols hide the whole ground floor in every photo: what is behind them is NOT KNOWN and is painted as plain wall from above; door and ground-floor windows are missing. Parasols, tables and chairs are props (number of tables and chairs GENERATED).",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 10.62
+    }
+   ]
+  },
+  "b379/7": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 3.25,
+     "x1": 3.95,
+     "y0": 5.1,
+     "y1": 5.65
+    },
+    {
+     "fill": "u",
+     "kind": "erase",
+     "x0": 1.2,
+     "x1": 5.1,
+     "y0": 0.0,
+     "y1": 0.9
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Gable end; a masked area at the foot is painted out. Heat pumps stay painted.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 10.6
+    }
+   ]
+  },
+  "b391/9": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.0,
+     "x1": 2.25,
+     "y0": 4.05,
+     "y1": 5.2
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 3.75,
+     "x1": 5.0,
+     "y0": 4.05,
+     "y1": 5.2
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 6.25,
+     "x1": 7.5,
+     "y0": 4.05,
+     "y1": 5.2
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 9.15,
+     "x1": 9.9,
+     "y0": 4.05,
+     "y1": 5.2
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 11.25,
+     "x1": 12.5,
+     "y0": 4.05,
+     "y1": 5.2
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 1.0,
+     "x1": 2.25,
+     "y0": 1.3,
+     "y1": 2.55
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 3.75,
+     "x1": 5.0,
+     "y0": 1.3,
+     "y1": 2.55
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 6.25,
+     "x1": 7.5,
+     "y0": 1.3,
+     "y1": 2.55
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": true
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 11.25,
+     "x1": 12.6,
+     "y0": 1.3,
+     "y1": 2.55
+    },
+    {
+     "color": [
+      0.45,
+      0.28,
+      0.16
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": false,
+     "kind": "door",
+     "x0": 9.05,
+     "x1": 10.0,
+     "y0": 0.85,
+     "y1": 2.65
+    },
+    {
+     "color": [
+      0.2,
+      0.2,
+      0.22
+     ],
+     "depth": 1.2,
+     "kind": "canopy",
+     "thick": 0.12,
+     "x0": 8.25,
+     "x1": 11.85,
+     "y": 3.0
+    },
+    {
+     "depth": 1.4,
+     "kind": "steps",
+     "rail": true,
+     "top": 0.85,
+     "x0": 8.5,
+     "x1": 11.0
+    }
+   ],
+   "frame": [
+    0.74,
+    0.75,
+    0.73
+   ],
+   "note": "Entrance with a canopy and steps with railings.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.82,
+      0.83,
+      0.8
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 8.37
+    }
+   ]
+  },
+  "b411/2": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 4.15,
+     "x1": 5.75,
+     "y0": 3.25,
+     "y1": 4.6
+    },
+    {
+     "kind": "sign",
+     "mural": true,
+     "stand_off": 0.01,
+     "x0": 0.6,
+     "x1": 7.8,
+     "y0": 0.3,
+     "y1": 5.6
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Painted gable: the mural is an image and is kept as one (like a sign), on a rendered wall.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "render",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 8.6
+    }
+   ]
+  },
+  "b411/3": {
+   "elements": [
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 2.4,
+     "x1": 4.0,
+     "y0": 3.9,
+     "y1": 5.1
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 2,
+      "rows": 1,
+      "t_post": false
+     },
+     "layout_source": "by_eye, one judgement for the wall",
+     "x0": 7.2,
+     "x1": 8.75,
+     "y0": 3.9,
+     "y1": 5.1
+    },
+    {
+     "kind": "sign",
+     "stand_off": 0.08,
+     "x0": 4.65,
+     "x1": 6.5,
+     "y0": 3.4,
+     "y1": 4.5
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 2.3,
+     "x1": 4.2,
+     "y0": 0.75,
+     "y1": 2.57
+    },
+    {
+     "color": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "door_source": "by_eye, one judgement for the wall",
+     "glazed": true,
+     "kind": "door",
+     "x0": 4.9,
+     "x1": 5.5,
+     "y0": 0.6,
+     "y1": 2.5
+    },
+    {
+     "kind": "window",
+     "layout": {
+      "cols": 1,
+      "rows": 1
+     },
+     "layout_source": "GENERATED",
+     "style": "shop",
+     "x0": 6.9,
+     "x1": 8.9,
+     "y0": 0.75,
+     "y1": 2.57
+    },
+    {
+     "kind": "erase",
+     "x0": 5.55,
+     "x1": 6.75,
+     "y0": 0.45,
+     "y1": 3.2
+    },
+    {
+     "kind": "erase",
+     "x0": 2.0,
+     "x1": 4.1,
+     "y0": 0.0,
+     "y1": 0.72
+    },
+    {
+     "kind": "erase",
+     "x0": 8.5,
+     "x1": 10.5,
+     "y0": 0.0,
+     "y1": 0.75
+    },
+    {
+     "color": [
+      0.9,
+      0.9,
+      0.88
+     ],
+     "kind": "prop",
+     "out": 1.4,
+     "type": "aboard",
+     "x": 6.1
+    },
+    {
+     "kind": "gable",
+     "rise": 1.87,
+     "source": "by_eye",
+     "to_ridge": true,
+     "x0": 6.05,
+     "x1": 9.94
+    },
+    {
+     "kind": "gable",
+     "rise": 1.87,
+     "source": "by_eye",
+     "to_ridge": true,
+     "x0": 0.86,
+     "x1": 4.97
+    }
+   ],
+   "frame": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "note": "Hairdresser and bar. A parking sign on a post and a banner in front of the door are painted out; an A-board stands in for them.",
+   "trim": [
+    0.93,
+    0.92,
+    0.89
+   ],
+   "zones": [
+    {
+     "albedo": [
+      0.88,
+      0.86,
+      0.76
+     ],
+     "class": "render",
+     "source": "by_eye",
+     "y0": 0.0,
+     "y1": 2.9
+    },
+    {
+     "albedo": [
+      0.93,
+      0.92,
+      0.89
+     ],
+     "class": "timber",
+     "source": "by_eye",
+     "y0": 2.9,
+     "y1": 8.6
+    }
+   ]
+  }
+ }
+}

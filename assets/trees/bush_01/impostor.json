@@ -1,0 +1,14 @@
+{
+ "id": "bush_01",
+ "source": "https://polyhaven.com/a/shrub_02",
+ "licence": "CC0 1.0",
+ "source_polygons": 230864,
+ "height_m": 1.7949,
+ "width_m": 3.2109,
+ "frames": 6,
+ "frame_w_m": 3.5138,
+ "frame_h_m": 3.5138,
+ "centre_y_m": 0.8975,
+ "centre_x_m": 0.0644,
+ "centre_z_m": -0.9477
+}
