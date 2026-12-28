@@ -223,3 +223,28 @@ func test_street_objects_from_nvdb(c) -> void:
 			"fewer than 9 in 10 sign plates have an official face or their real text")
 	c.note("sign faces: %d official drawing, %d real text from NVDB, %d drawn by the build" % [
 			cn["signs_official_face"], cn["signs_real_text"], cn["signs_drawn"]])
+
+
+func test_described_walls_are_built(c) -> void:
+	# Every wall described from a road photo (data/facade_elements.json) must be
+	# built as a described wall, facing outwards, on a building that exists.
+	# Guards against the fault where a sloping wall top silently skipped the
+	# description and left a plain wall (see docs/facade-review.md).
+	var w := world()
+	var want := {}
+	for key: String in _d.facade_elements:
+		var id := key.get_slice("/", 0)
+		want[id] = int(want.get(id, 0)) + 1
+	var built := 0
+	for rec in w["buildings"]["info"]:
+		if want.has(rec["id"]):
+			c.ok(int(rec.get("described", 0)) >= int(want[rec["id"]]),
+					"%s: %d described walls built, %d in the data" % [rec["id"], int(rec.get("described", 0)), int(want[rec["id"]])])
+			built += 1
+	c.eq(built, want.size(), "buildings with described walls")
+	for id: String in _d.facades:
+		for ph in _d.facades[id]:
+			var a := Vector2(ph["a"][0], ph["a"][1])
+			var b := Vector2(ph["b"][0], ph["b"][1])
+			c.ok(a.distance_to(b) > 1.0, "%s wall %d has no length" % [id, int(ph["edge"])])
+	c.note("%d walls on %d buildings are built from their description" % [_d.facade_elements.size(), want.size()])

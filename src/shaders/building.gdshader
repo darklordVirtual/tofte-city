@@ -66,6 +66,11 @@ void fragment() {
 		rough = mix(rough, 0.97, north * patchy);
 	}
 	ALBEDO = col;
+	if (is_roof < 0.5) {
+		// Light bounced from the ground and the houses opposite, which the scene's
+		// lighting does not compute: without it a wall in shade goes near black.
+		EMISSION = col * 0.045;
+	}
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
 	NORMAL_MAP_DEPTH = normal_strength;
 	ROUGHNESS = rough;

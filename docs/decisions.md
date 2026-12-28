@@ -587,3 +587,17 @@ photo-textured version was**:
 - panes reflect orange.
 It is committed because the owner asked for the method, with the faults stated;
 work continues building by building.
+
+## D-031 Described facades: verification fixed, colours and roofs by eye (2026-12-28)
+
+Follow-up to D-030. See "Photo against game, wall by wall" in
+`docs/facade-review.md` for what was wrong and the per-building verdicts. In
+short: the pair check was looking at the wrong walls and is replaced by
+`tests/capture_walls.gd` (orthographic, framed as the photo); 19 described walls
+had silently been built as plain walls and openings above the eave were dropped
+(fixed, with a test); colours, pane layouts, doors, roof shape and covering are
+now written by eye in `tools/facade_byeye.py`; front gables are built. By our own
+pairs 6 buildings are close to their photo, 20 recognisable with listed
+differences, 4 poor. Not reached: "identical". The largest remaining differences
+are full-height cross wings (built as small roof gables), dormers, per-window pane
+detail, and walls in shade reading much darker than their sunny photo.

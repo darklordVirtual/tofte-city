@@ -62,6 +62,8 @@ func _ready() -> void:
 		"panel": _building_mat("Plaster001", Color(1.05, 1.05, 1.05), 0.0, false, 0.3), "glass_clear": clear_glass,
 		"glass": window, "roof_red": _building_mat("RoofingTiles012A", Color(1, 1, 1), 0.0, true, 1.8),
 		"roof_dark": _building_mat("RoofingTiles013A", Color(1, 1, 1), 0.0, true, 1.8),
+		"roof_grey": _building_mat("RoofingTiles013A", Color(2.6, 2.6, 2.7), 0.0, true, 1.2),
+		"roof_brown": _building_mat("RoofingTiles012A", Color(0.50, 0.36, 0.32), 0.0, true, 1.8),
 		"roof_flat": _pbr("Gravel022", true, Color(0.55, 0.55, 0.56)),
 		"plaster": _building_mat("Plaster001", Color(1, 1, 1), 0.0, false, 1.0),
 		"steel": _building_mat("CorrugatedSteel005", Color(1, 1, 1), 0.0, false, 1.2),

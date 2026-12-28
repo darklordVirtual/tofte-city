@@ -23,7 +23,7 @@
     0.924,
     0.608
    ],
-   "roof_cover": "red_tile",
+   "roof_cover": "grey",
    "share": 0.76,
    "wall_rgb": [
     0.99,
@@ -137,6 +137,12 @@
    ]
   },
   "b089": {
+   "roof": {
+    "pitch_deg": 36.6,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
    "roof_cover": "dark_tile"
   },
   "b090": {
@@ -207,6 +213,11 @@
     0.547,
     0.577
    ],
+   "roof": {
+    "pitch_deg": 0.0,
+    "shape": "flat",
+    "source": "road photo, by eye"
+   },
    "share": 0.85,
    "wall_rgb": [
     0.93,
@@ -222,6 +233,11 @@
     0.312,
     0.316
    ],
+   "roof": {
+    "pitch_deg": 0.0,
+    "shape": "flat",
+    "source": "road photo, by eye"
+   },
    "roof_cover": "dark_tile",
    "share": 0.94,
    "wall_rgb": [
@@ -238,6 +254,13 @@
     0.651,
     0.682
    ],
+   "roof": {
+    "pitch_deg": 26.3,
+    "ridge_along": "short",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "dark_tile",
    "share": 0.64,
    "wall_rgb": [
     0.93,
@@ -388,6 +411,13 @@
     0.638,
     0.664
    ],
+   "roof": {
+    "pitch_deg": 30.4,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "dark_tile",
    "share": 0.41,
    "wall_rgb": [
     0.93,
@@ -418,6 +448,12 @@
     0.318,
     0.327
    ],
+   "roof": {
+    "pitch_deg": 20,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
    "roof_cover": "dark_tile",
    "share": 0.82,
    "wall_rgb": [
@@ -496,6 +532,11 @@
     0.399,
     0.411
    ],
+   "roof": {
+    "pitch_deg": 0.0,
+    "shape": "flat",
+    "source": "road photo, by eye"
+   },
    "share": 0.7,
    "wall_rgb": [
     0.66,
@@ -511,6 +552,11 @@
     0.439,
     0.462
    ],
+   "roof": {
+    "pitch_deg": 0.0,
+    "shape": "flat",
+    "source": "road photo, by eye"
+   },
    "share": 0.67,
    "wall_rgb": [
     0.93,
@@ -526,6 +572,12 @@
     0.42,
     0.378
    ],
+   "roof": {
+    "pitch_deg": 34.8,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
    "roof_cover": "dark_tile",
    "share": 0.65,
    "wall_rgb": [
@@ -557,6 +609,13 @@
     0.96,
     0.95
    ],
+   "roof": {
+    "pitch_deg": 23.1,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "red_tile",
    "share": 0.52,
    "wall_rgb": [
     0.93,
@@ -602,6 +661,13 @@
     0.526,
     0.564
    ],
+   "roof": {
+    "pitch_deg": 26.5,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "grey",
    "share": 0.77,
    "wall_rgb": [
     0.93,
@@ -662,6 +728,13 @@
     0.985,
     0.972
    ],
+   "roof": {
+    "pitch_deg": 32.0,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "grey",
    "share": 0.62,
    "wall_rgb": [
     0.93,
@@ -677,6 +750,12 @@
     0.988,
     0.974
    ],
+   "roof": {
+    "pitch_deg": 34.5,
+    "ridge_along": "short",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
    "roof_cover": "dark_tile",
    "share": 0.8,
    "wall_rgb": [
@@ -709,11 +788,12 @@
     0.957
    ],
    "roof": {
-    "pitch_deg": 38.0,
+    "pitch_deg": 38,
     "ridge_along": "long",
     "shape": "gable",
-    "source": "road photo: tiled pitched roof"
+    "source": "road photo, by eye"
    },
+   "roof_cover": "brown",
    "share": 0.36,
    "wall_rgb": [
     0.93,
@@ -729,6 +809,13 @@
     0.404,
     0.425
    ],
+   "roof": {
+    "pitch_deg": 48.0,
+    "ridge_along": "short",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "dark_tile",
    "share": 0.76,
    "wall_rgb": [
     0.66,
@@ -744,6 +831,13 @@
     0.987,
     0.977
    ],
+   "roof": {
+    "pitch_deg": 25.5,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "brown",
    "share": 0.56,
    "wall_rgb": [
     0.93,
@@ -774,7 +868,7 @@
     0.514,
     0.511
    ],
-   "roof_cover": "dark_tile",
+   "roof_cover": "red_tile",
    "share": 0.68,
    "wall_rgb": [
     0.93,
@@ -837,6 +931,11 @@
     0.338,
     0.356
    ],
+   "roof": {
+    "pitch_deg": 0.0,
+    "shape": "flat",
+    "source": "road photo, by eye"
+   },
    "share": 0.71,
    "wall_rgb": [
     0.66,
@@ -882,6 +981,13 @@
     0.994,
     0.986
    ],
+   "roof": {
+    "pitch_deg": 25.5,
+    "ridge_along": "short",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "dark_tile",
    "share": 0.5,
    "wall_rgb": [
     0.93,
@@ -988,6 +1094,13 @@
     0.984,
     0.97
    ],
+   "roof": {
+    "pitch_deg": 47.7,
+    "ridge_along": "short",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "dark_tile",
    "share": 0.89,
    "wall_rgb": [
     0.93,
@@ -1078,6 +1191,13 @@
     0.524,
     0.53
    ],
+   "roof": {
+    "pitch_deg": 24.0,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "red_tile",
    "share": 0.89,
    "wall_rgb": [
     0.93,
@@ -1093,6 +1213,11 @@
     0.44,
     0.453
    ],
+   "roof": {
+    "pitch_deg": 0.0,
+    "shape": "flat",
+    "source": "road photo, by eye"
+   },
    "share": 0.97,
    "wall_rgb": [
     0.93,
@@ -1123,6 +1248,13 @@
     0.501,
     0.509
    ],
+   "roof": {
+    "pitch_deg": 25.8,
+    "ridge_along": "long",
+    "shape": "gable",
+    "source": "road photo, by eye"
+   },
+   "roof_cover": "dark_tile",
    "share": 0.55,
    "wall_rgb": [
     0.93,

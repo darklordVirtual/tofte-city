@@ -296,3 +296,42 @@ Faults common to many:
   are not verified at all. Whether the wall is built wrongly or only viewed from
   the wrong side was not established.
 - The café (b379) has a stray white slab in front of it.
+
+## Photo against game, wall by wall, after describing by eye (2026-12-28)
+
+Tool: `tests/capture_walls.gd` (through `tools/one_godot.sh`). For every wall in
+`data/facades.json` it renders an orthographic view square on the wall, framed
+exactly as the rectified road photo, and puts the two side by side
+(`tests/out/walls/pairs_NN.png`; `big` gives one pair per image; `f6` lays the
+reference photos over the walls as the F6 key does — checked, it works).
+
+What was wrong before:
+- **The check looked at the wrong thing.** The earlier pairs used hand-typed
+  perspective cameras; for about ten buildings they showed another wall or the
+  inside of a wall. The walls themselves were not mirrored or misplaced.
+- **19 described walls were not built as described at all.** A wall whose top
+  sloped (mono-pitch roof, hip split) failed an "is the top level" test and fell
+  back to a plain wall with no openings. Openings above the eave were dropped on
+  every wall. Both are fixed; `test_described_walls_are_built` guards the first.
+- **Colours** came from an automatic median that called 44 of 54 walls the same
+  white. They are now set by eye per band (`tools/facade_byeye.py`), with frame,
+  trim and door colours, pane layout (one judgement per wall, not per window),
+  roof shape and ridge direction relative to the photographed wall, and roof
+  covering (red tile, dark tile, grey, brown).
+- **Shape:** front gables (also the arched one on b099) are built on the wall with
+  a small roof running back; gable-end walls carry their upper windows.
+- **Panes** reflected orange from the reflection probes; they now mirror a sky
+  computed in the shader.
+
+Verdicts from the pairs (all 54 looked at; sheets 02, 03, 06 and 07 before the
+last change to front gables and panes, which does not touch their walls' bands):
+
+| Verdict | Buildings | What still differs |
+|---|---|---|
+| Close: same colours, materials, opening count and place, roof shape and covering | b089, b097, b189, b198, b238, b313 | pane details; b189 has a hipped roof where the photo shows a low flat edge |
+| Recognisable, with differences | b015, b096, b099, b178, b180, b194, b196, b202, b213, b233, b234, b241, b292, b294, b298, b306, b319, b379, b391, b411 | b015: the flat-roofed bay on the right and the lower wing are missing. b099: the arch is narrower than the real one, windows lack their small top panes, dormers are generated. b096: right colour class but darker; the "bibliotek" lettering on the glazing is missing. b196: glazing is not blue, porch roofs are simple. b194: wall higher than in the photo. b202, b213, b241, b306, b411: the front gable is a small gable on the roof, where the real one is a full-height wing with its own ridge. b234, b319: the box dormer is missing. b379: the ground floor behind the parasols is invented. b391, b178: in shade the white reads grey. |
+| Poor | b094, b192, b240, b302 | b094: plain white walls, balcony only. b192: the brick part is one render colour. b240, b302: walls in deep shade read near black; colours unverified |
+
+Limits that apply to every wall: depths are generated; pane layout is one
+judgement per wall; colours are judged from one sunny photo; a wall facing away
+from the game's afternoon sun is much darker than its photo.

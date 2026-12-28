@@ -1,4 +1,5 @@
 shader_type spatial;
+render_mode ambient_light_disabled;
 // Window panes on generated houses. There is no room behind the glass, so the
 // shader draws one: a dark interior that shifts with the view angle, curtains
 // or a blind on some windows, a shadow under the head of the frame, and a
@@ -41,8 +42,16 @@ void fragment() {
 	// shadow of the frame's head and jamb on the pane
 	col *= 0.55 + 0.45 * smoothstep(0.0, 0.10, uv.y);
 	col *= 0.80 + 0.20 * smoothstep(0.0, 0.06, uv.x);
+	// The pane mirrors the sky: computed here, not taken from the reflection probes,
+	// which put the orange of nearby roofs and the ground into every window.
+	vec3 nw = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	vec3 vw = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
+	vec3 rw = reflect(-vw, nw);
+	vec3 sky = mix(vec3(0.62, 0.70, 0.78), vec3(0.20, 0.36, 0.62), clamp(rw.y * 1.6 + 0.15, 0.0, 1.0));
+	float fres = 0.05 + 0.95 * pow(1.0 - clamp(dot(nw, vw), 0.0, 1.0), 4.0);
 	ALBEDO = col;
-	ROUGHNESS = 0.04;
-	SPECULAR = 0.95;
+	EMISSION = sky * fres * 0.6;
+	ROUGHNESS = 0.06;
+	SPECULAR = 0.5;
 	METALLIC = 0.0;
 }
