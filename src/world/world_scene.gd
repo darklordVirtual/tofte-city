@@ -55,15 +55,22 @@ func _ready() -> void:
 	clear_glass.roughness = 0.05
 	clear_glass.metallic = 0.2
 	clear_glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var blue_glass := StandardMaterial3D.new()  # tinted curtain-wall glazing (b196, by eye)
+	blue_glass.albedo_color = Color(0.10, 0.30, 0.48)
+	blue_glass.roughness = 0.08
+	blue_glass.metallic = 0.55
+	blue_glass.emission_enabled = true
+	blue_glass.emission = Color(0.10, 0.28, 0.45)
+	blue_glass.emission_energy_multiplier = 0.35
 	var building_mats := {
 		"timber": _building_mat("Planks010", Color(1.45, 1.45, 1.42), 0.15, false, 1.3),
 		"brick": _building_mat("Bricks020", Color(1, 1, 1), 0.0, false, 1.2), "plain": _flat(0.85), "trim": _flat(0.6),
 		"timber_v": _building_mat("Planks010", Color(1.45, 1.45, 1.42), 0.0, false, 1.3),
 		"panel": _building_mat("Plaster001", Color(1.05, 1.05, 1.05), 0.0, false, 0.3), "glass_clear": clear_glass,
-		"glass": window, "roof_red": _building_mat("RoofingTiles012A", Color(1, 1, 1), 0.0, true, 1.8),
+		"glass_blue": blue_glass, "glass": window, "roof_red": _building_mat("RoofingTiles012A", Color(1, 1, 1), 0.0, true, 1.8),
 		"roof_dark": _building_mat("RoofingTiles013A", Color(1, 1, 1), 0.0, true, 1.8),
 		"roof_grey": _building_mat("RoofingTiles013A", Color(2.6, 2.6, 2.7), 0.0, true, 1.2),
-		"roof_brown": _building_mat("RoofingTiles012A", Color(0.50, 0.36, 0.32), 0.0, true, 1.8),
+		"roof_brown": _building_mat("RoofingTiles012A", Color(0.30, 0.21, 0.18), 0.0, true, 1.8),
 		"roof_flat": _pbr("Gravel022", true, Color(0.55, 0.55, 0.56)),
 		"plaster": _building_mat("Plaster001", Color(1, 1, 1), 0.0, false, 1.0),
 		"steel": _building_mat("CorrugatedSteel005", Color(1, 1, 1), 0.0, false, 1.2),
@@ -117,6 +124,7 @@ func _ready() -> void:
 	_add_trees()
 	_add_water()
 	_add_poi_labels()
+	_add_letterings()
 
 
 ## Roadside objects from NVDB (street_builder.gd).
@@ -733,3 +741,24 @@ func _sign_material() -> StandardMaterial3D:
 	m.roughness = 0.6
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	return m
+
+
+## Letters fixed to a facade (for example on glazing), as the road photo shows them.
+## Position and size are from the photo; the typeface is the engine's default.
+func _add_letterings() -> void:
+	for rec in world["buildings"]["info"]:
+		for lt in rec.get("letterings", []):
+			var n: Vector3 = lt["n"]
+			var right := Vector3(n.z, 0, -n.x)
+			var l := Label3D.new()
+			l.text = lt["text"]
+			l.modulate = Color(lt["color"][0], lt["color"][1], lt["color"][2])
+			l.outline_size = 10
+			l.outline_modulate = l.modulate
+			l.font_size = 128
+			l.pixel_size = float(lt["h"]) / 128.0
+			l.shaded = false
+			l.double_sided = false
+			l.position = (lt["p"] as Vector3) + n * 0.02
+			l.basis = Basis(right, Vector3.UP, n)
+			add_child(l)

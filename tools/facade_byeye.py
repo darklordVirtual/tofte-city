@@ -38,7 +38,7 @@ GREY = (0.62, 0.62, 0.60)
 DGREY = (0.20, 0.21, 0.22)
 PBLUE = (0.84, 0.89, 0.92)
 BLUEGREY = (0.74, 0.80, 0.84)
-GREYGREEN = (0.44, 0.49, 0.47)
+GREYGREEN = (0.58, 0.62, 0.60)
 SAGE = (0.72, 0.75, 0.68)
 BEIGE = (0.72, 0.71, 0.66)
 STEEL = (0.76, 0.78, 0.79)
@@ -55,13 +55,14 @@ WALLS = {
     "b089/5": dict(zones=[(None, "timber", SAGE)], trim=W, frame=DKRED_FRAME),
     "b094/0": dict(zones=[(None, "render", W)], trim=W),
     "b094/13": dict(zones=[(None, "render", W)], trim=W),
-    "b096/3": dict(zones=[(3.4, "panel", BEIGE), (None, "panel", GREY)], trim=DGREY, frame=DGREY),
+    "b096/3": dict(zones=[(3.4, "panel", BEIGE), (None, "panel", GREY)], trim=DGREY, frame=DGREY,
+                   lettering=[(0.44, 0.71, 5.7, "bibliotek", (0.10, 0.42, 0.38))]),
     "b097/3": dict(zones=[(None, "timber", W)], trim=W),
     "b097/4": dict(zones=[(None, "timber_v", PBLUE)], trim=W, frame=TURQ),
     "b099/0": dict(zones=[(None, "render", CREAM)], trim=W, frame=W),
     "b099/1": dict(zones=[(None, "render", CREAM)], trim=W, frame=W),
     "b099/3": dict(zones=[(None, "render", CREAM)], trim=W, frame=W),
-    "b099/4": dict(zones=[(None, "render", CREAM)], trim=W, frame=W, gables=[(0.36, 0.64, "arch")]),
+    "b099/4": dict(zones=[(None, "render", CREAM)], trim=W, frame=W, gables=[(0.33, 0.67, "arch")]),
     "b178/2": dict(zones=[(None, "timber", W)], trim=W, frame=W),
     "b178/3": dict(zones=[(None, "timber", W)], trim=W, frame=W),
     "b180/1": dict(zones=[(None, "timber_v", BLUEGREY)], trim=W, frame=W),
@@ -69,24 +70,25 @@ WALLS = {
     "b189/1": dict(zones=[(0.9, "render", W), (None, "timber", RED)], trim=W, frame=W),
     "b189/11": dict(zones=[(None, "timber", RED)], trim=W),
     "b189/12": dict(zones=[(3.15, "panel", DGREY), (3.5, "timber", RED), (None, "steel", STEEL)], trim=DGREY, frame=DGREY),
-    "b192/1": dict(zones=[(None, "render", (0.50, 0.49, 0.45))], trim=(0.30, 0.30, 0.30), frame=W),
+    "b192/1": dict(zones=[(None, "render", (0.50, 0.49, 0.45))], trim=(0.30, 0.30, 0.30), frame=W,
+                   patches=[(0.38, 0.55, 0.0, 7.0, "brick", (0.58, 0.28, 0.20)), (0.55, 0.92, 3.9, 6.3, "brick", (0.58, 0.28, 0.20))]),
     "b194/1": dict(zones=[(3.2, "render", LGREY), (None, "timber_v", W)], trim=W, frame=DGREY),
     "b194/8": dict(zones=[(None, "timber_v", (0.80, 0.80, 0.76))], trim=W),
-    "b196/2": dict(zones=[(None, "panel", (0.80, 0.82, 0.84))], trim=(0.25, 0.42, 0.55), frame=(0.25, 0.42, 0.55)),
+    "b196/2": dict(zones=[(None, "panel", (0.80, 0.82, 0.84))], trim=(0.25, 0.42, 0.55), frame=(0.25, 0.42, 0.55), glass="blue"),
     "b196/3": dict(zones=[(None, "render", W)], trim=W),
     "b198/0": dict(zones=[(3.2, "timber", LGREY), (None, "timber", OCHRE_L)], trim=W, frame=W),
     "b198/2": dict(zones=[(3.2, "timber", W), (None, "timber", OCHRE_L)], trim=W, frame=W),
     "b198/3": dict(zones=[(3.2, "timber", BEIGE), (None, "timber", OCHRE_L)], trim=W, frame=W),
     "b202/2": dict(zones=[(None, "timber", W)], trim=W, frame=W),
-    "b202/3": dict(zones=[(None, "timber", W)], trim=W, frame=W, gables=[(0.28, 0.72)]),
-    "b213/3": dict(zones=[(None, "timber", W)], trim=W, frame=W, gables=[(0.22, 0.78)]),
+    "b202/3": dict(zones=[(None, "timber", W)], trim=W, frame=W, gables=[(0.28, 0.72, "wing")]),
+    "b213/3": dict(zones=[(None, "timber", W)], trim=W, frame=W, gables=[(0.22, 0.78, "wing")]),
     "b233/2": dict(zones=[(None, "timber", W)], trim=W, frame=W),
-    "b234/0": dict(zones=[(2.2, "render", W), (None, "timber", W)], trim=W, frame=W),
+    "b234/0": dict(zones=[(2.2, "render", W), (None, "timber", W)], trim=W, frame=W, gables=[(0.38, 0.72, "box")]),
     "b234/1": dict(zones=[(2.2, "render", W), (None, "timber", W)], trim=W, frame=W),
     "b238/0": dict(zones=[(None, "timber", W)], trim=W, frame=W),
     "b240/0": dict(zones=[(None, "timber", (0.70, 0.72, 0.70))], trim=W, frame=W),
     "b240/4": dict(zones=[(None, "timber_v", (0.90, 0.89, 0.81))], trim=W, frame=W),
-    "b241/1": dict(zones=[(None, "timber", W)], trim=W, frame=W, gables=[(0.25, 0.72)]),
+    "b241/1": dict(zones=[(None, "timber", W)], trim=W, frame=W, gables=[(0.25, 0.72, "wing")]),
     "b292/1": dict(zones=[(4.6, "render", LGREY), (None, "render", (0.86, 0.80, 0.62))], trim=W, frame=W),
     "b292/2": dict(zones=[(None, "render", PALE)], trim=W, frame=W, gables=[(0.31, 0.53)]),
     "b294/1": dict(zones=[(None, "timber_v", W)], trim=W, frame=W),
@@ -95,17 +97,17 @@ WALLS = {
     "b302/1": dict(zones=[(None, "timber_v", PBLUE)], trim=W),
     "b302/10": dict(zones=[(None, "timber_v", GREYGREEN)], trim=W, frame=W),
     "b306/1": dict(zones=[(None, "timber", W)], trim=W),
-    "b306/2": dict(zones=[(None, "timber", W)], trim=W, frame=W, gables=[(0.18, 0.86)]),
+    "b306/2": dict(zones=[(None, "timber", W)], trim=W, frame=W, gables=[(0.18, 0.86, "wing")]),
     "b306/3": dict(zones=[(None, "timber", W)], trim=W, frame=W),
     "b313/5": dict(zones=[(None, "timber", RED)], trim=W),
     "b313/6": dict(zones=[(None, "timber", RED)], trim=W, frame=W),
-    "b319/4": dict(zones=[(2.3, "render", LGREY), (None, "timber_v", W)], trim=W, frame=W),
+    "b319/4": dict(zones=[(2.3, "render", LGREY), (None, "timber_v", W)], trim=W, frame=W, gables=[(0.30, 0.62, "box")]),
     "b379/1": dict(zones=[(None, "timber", W)], trim=W, frame=W),
     "b379/7": dict(zones=[(None, "timber", W)], trim=W, frame=W),
     "b391/9": dict(zones=[(None, "timber", (0.82, 0.83, 0.80))], trim=W, frame=LGREY),
     "b411/2": dict(zones=[(None, "render", W)], trim=W, frame=W),
     "b411/3": dict(zones=[(2.9, "render", (0.88, 0.86, 0.76)), (None, "timber", W)], trim=W, frame=W,
-                   gables=[(0.08, 0.44), (0.54, 0.92)]),
+                   gables=[(0.08, 0.44, "wing"), (0.54, 0.92, "wing")]),
 }
 
 # Window pane layout and door type as seen, one judgement per wall (not per window):
@@ -200,7 +202,9 @@ def main():
         wall["trim"] = list(spec["trim"])
         if "frame" in spec:
             wall["frame"] = list(spec["frame"])
-        wall["elements"] = [e for e in wall["elements"] if e["kind"] != "gable"]
+        wall["elements"] = [e for e in wall["elements"] if e["kind"] not in ("gable", "patch", "lettering")]
+        if "glass" in spec:
+            wall["glass"] = spec["glass"]
         if key in BARGE:
             wall["barge"] = list(BARGE[key])
         for e in wall["elements"]:
@@ -229,8 +233,14 @@ def main():
             # a front gable reaches about to the ridge (surface model), but no steeper than 60 degrees
             half = (f1 - f0) * ln / 2
             eave_h, ridge_h = blds[bid].get("eave_height_m"), blds[bid].get("ridge_height_m")
-            if el.get("arch"):
-                el["rise"] = round(half * 0.85, 2)
+            if len(g) > 2 and g[2] == "wing":
+                el["to_ridge"] = True       # a cross wing: full height, its own ridge near the main one
+            if len(g) > 2 and g[2] == "box":
+                el["box"] = True            # flat-roofed box dormer
+                el["window"] = True
+                el["rise"] = 1.5
+            elif el.get("arch"):
+                el["rise"] = round(half * 0.75, 2)
             elif len(g) > 2 and g[2] == "steep":
                 el["rise"] = round(half * 1.55, 2)
             elif eave_h and ridge_h and ridge_h > eave_h:
@@ -242,6 +252,16 @@ def main():
             if key in GABLE_WINDOWS:
                 el["window"] = True
             wall["elements"].append(el)
+        for f0, f1, y0, y1, cls, rgb in spec.get("patches", []):
+            a0, a1 = (1 - f1, 1 - f0) if mirrored else (f0, f1)
+            wall["elements"].append({"kind": "patch", "x0": round(a0 * ln, 2), "x1": round(a1 * ln, 2), "y0": y0, "y1": y1,
+                                     "class": cls, "color": list(rgb), "source": "by_eye"})
+        for f0, f1, yc, text, rgb in spec.get("lettering", []):
+            a0, a1 = (1 - f1, 1 - f0) if mirrored else (f0, f1)
+            h = (a1 - a0) * ln / (0.52 * len(text))   # letter height that makes the word about this wide
+            wall["elements"].append({"kind": "lettering", "x0": round(a0 * ln, 2), "x1": round(a1 * ln, 2),
+                                     "y0": round(yc - h / 2, 2), "y1": round(yc + h / 2, 2), "text": text,
+                                     "color": list(rgb), "source": "by_eye"})
 
     for bid, spec in ROOFS.items():
         rec = ov["buildings"].setdefault(bid, {})

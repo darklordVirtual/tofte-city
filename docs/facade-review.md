@@ -335,3 +335,44 @@ last change to front gables and panes, which does not touch their walls' bands):
 Limits that apply to every wall: depths are generated; pane layout is one
 judgement per wall; colours are judged from one sunny photo; a wall facing away
 from the game's afternoon sun is much darker than its photo.
+
+### Second pass on the differences (2026-12-28, later)
+
+Added: cross wings whose gable is taken up towards the main ridge, flat-roofed
+box dormers (b234, b319), b099's arch at its real width with a window, blue
+curtain-wall glazing on b196, the "bibliotek" lettering on the library's glazing
+(written as text in the engine's typeface, not a photo), a brick pier and band on
+b192, a stronger fill-light term so a white wall in shade reads white, generated
+side and back walls taking the described front's frame colour. All nine pair
+sheets were looked at after these changes; the last two tweaks (a browner brown
+roof tile, a lighter grey-green on b302) were made after that and are not seen.
+
+A building counts as matching only if opening count and place, colours, material
+class, roof shape and covering all agree in the pair.
+
+| Verdict | Buildings |
+|---|---|
+| Matching | b089, b097, b189, b198, b313 |
+| Differing | b015, b094, b096, b099, b178, b180, b192, b194, b196, b202, b213, b233, b234, b238, b240, b241, b292, b294, b298, b306, b319, b379, b391, b411 |
+| Poor | b302 |
+
+Why the differing ones differ:
+- **Cross wings (b202, b213, b241, b306, b411):** in reality the wing is a full
+  two-storey volume and the main roof starts lower beside it. The game has one
+  eave height per building, taken from the wing, so the wing can only be a gable
+  on the roof. It needs a building made of two volumes, which the footprint data
+  does not give.
+- **b238, b241:** brown tiles were rendering red; changed, not re-checked.
+- **b099:** dormer rhythm is generated; windows lack their small top panes.
+- **b015:** the flat-roofed bay and the lower wing on the right are not built.
+- **b096:** right layout and lettering; the panels are darker than in the photo.
+- **b196:** the pyramid porch roofs are simple; upper panes are single blue
+  fields.
+- **b192:** the brick pier is there but its place and tone are approximate.
+- **b194:** the wall stands higher than in the photo.
+- **b094, b233, b294, b298, b178, b180, b391, b240, b292, b234, b319, b379:**
+  layout and colours agree, but pane layouts and door types are still one
+  judgement per wall. Reading each of about 190 windows and 26 doors from its
+  photo was not done in this pass.
+- **b302 (poor):** one wall is in deep shade in the game and its colour is not
+  verified.

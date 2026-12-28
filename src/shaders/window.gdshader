@@ -48,9 +48,9 @@ void fragment() {
 	vec3 vw = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 	vec3 rw = reflect(-vw, nw);
 	vec3 sky = mix(vec3(0.62, 0.70, 0.78), vec3(0.20, 0.36, 0.62), clamp(rw.y * 1.6 + 0.15, 0.0, 1.0));
-	float fres = 0.05 + 0.95 * pow(1.0 - clamp(dot(nw, vw), 0.0, 1.0), 4.0);
+	float fres = 0.14 + 0.86 * pow(1.0 - clamp(dot(nw, vw), 0.0, 1.0), 4.0);
 	ALBEDO = col;
-	EMISSION = sky * fres * 0.6;
+	EMISSION = sky * fres * 0.8;
 	ROUGHNESS = 0.06;
 	SPECULAR = 0.5;
 	METALLIC = 0.0;

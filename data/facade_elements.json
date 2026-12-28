@@ -533,6 +533,20 @@
      "type": "crate",
      "w": 1.6,
      "x": 15.8
+    },
+    {
+     "color": [
+      0.1,
+      0.42,
+      0.38
+     ],
+     "kind": "lettering",
+     "source": "by_eye",
+     "text": "bibliotek",
+     "x0": 8.44,
+     "x1": 16.3,
+     "y0": 4.86,
+     "y1": 6.54
     }
    ],
    "frame": [
@@ -1265,11 +1279,11 @@
     {
      "arch": true,
      "kind": "gable",
-     "rise": 4.37,
+     "rise": 5.31,
      "source": "by_eye",
      "window": true,
-     "x0": 6.61,
-     "x1": 11.75
+     "x0": 6.06,
+     "x1": 12.3
     }
    ],
    "frame": [
@@ -2144,6 +2158,34 @@
      "x1": 3.35,
      "y0": 2.4,
      "y1": 2.75
+    },
+    {
+     "class": "brick",
+     "color": [
+      0.58,
+      0.28,
+      0.2
+     ],
+     "kind": "patch",
+     "source": "by_eye",
+     "x0": 4.08,
+     "x1": 5.9,
+     "y0": 0.0,
+     "y1": 7.0
+    },
+    {
+     "class": "brick",
+     "color": [
+      0.58,
+      0.28,
+      0.2
+     ],
+     "kind": "patch",
+     "source": "by_eye",
+     "x0": 5.9,
+     "x1": 9.88,
+     "y0": 3.9,
+     "y1": 6.3
     }
    ],
    "frame": [
@@ -2736,6 +2778,7 @@
     0.42,
     0.55
    ],
+   "glass": "blue",
    "note": "Shops under offices. The three glazed porch roofs are built as glass gables on steel frames (reach and exact shape GENERATED) and painted out of the wall. Panes whose photo held a masked person have a generated interior instead. Cafe furniture and A-boards are props.",
    "trim": [
     0.25,
@@ -3329,6 +3372,7 @@
      "kind": "gable",
      "rise": 1.93,
      "source": "by_eye",
+     "to_ridge": true,
      "x0": 2.89,
      "x1": 7.42
     }
@@ -3442,6 +3486,7 @@
      "kind": "gable",
      "rise": 2.51,
      "source": "by_eye",
+     "to_ridge": true,
      "x0": 2.32,
      "x1": 8.23
     }
@@ -3581,6 +3626,15 @@
      "x1": 10.9,
      "y0": 0.0,
      "y1": 2.0
+    },
+    {
+     "box": true,
+     "kind": "gable",
+     "rise": 1.5,
+     "source": "by_eye",
+     "window": true,
+     "x0": 4.18,
+     "x1": 7.93
     }
    ],
    "frame": [
@@ -4029,6 +4083,7 @@
      "kind": "gable",
      "rise": 2.08,
      "source": "by_eye",
+     "to_ridge": true,
      "window": true,
      "x0": 2.83,
      "x1": 7.57
@@ -4859,9 +4914,9 @@
    "zones": [
     {
      "albedo": [
-      0.44,
-      0.49,
-      0.47
+      0.58,
+      0.62,
+      0.6
      ],
      "class": "timber_v",
      "source": "by_eye",
@@ -4937,6 +4992,7 @@
      "kind": "gable",
      "rise": 2.52,
      "source": "by_eye",
+     "to_ridge": true,
      "x0": 1.57,
      "x1": 7.51
     }
@@ -5332,6 +5388,15 @@
      "x1": 9.05,
      "y0": 0.65,
      "y1": 1.8
+    },
+    {
+     "box": true,
+     "kind": "gable",
+     "rise": 1.5,
+     "source": "by_eye",
+     "window": true,
+     "x0": 2.85,
+     "x1": 5.88
     }
    ],
    "frame": [
@@ -5945,6 +6010,7 @@
      "kind": "gable",
      "rise": 1.87,
      "source": "by_eye",
+     "to_ridge": true,
      "x0": 6.05,
      "x1": 9.94
     },
@@ -5952,6 +6018,7 @@
      "kind": "gable",
      "rise": 1.87,
      "source": "by_eye",
+     "to_ridge": true,
      "x0": 0.86,
      "x1": 4.97
     }

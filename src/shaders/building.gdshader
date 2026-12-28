@@ -14,6 +14,7 @@ uniform sampler2D ao_tex : hint_default_white, filter_linear_mipmap_anisotropic,
 uniform vec3 tint = vec3(1.0);
 uniform float normal_strength = 1.0;
 uniform float is_roof = 0.0;
+uniform float fill = 0.11;       // bounced light the scene does not compute (keeps shaded white white)
 uniform float board_m = 0.15;     // height of one cladding board; 0 = no boards
 
 varying vec3 wpos;
@@ -69,7 +70,7 @@ void fragment() {
 	if (is_roof < 0.5) {
 		// Light bounced from the ground and the houses opposite, which the scene's
 		// lighting does not compute: without it a wall in shade goes near black.
-		EMISSION = col * 0.045;
+		EMISSION = col * fill;
 	}
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
 	NORMAL_MAP_DEPTH = normal_strength;
